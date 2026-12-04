@@ -29,7 +29,9 @@ too; otherwise they are left empty and a warning says so.
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `<scene>` | | A `.scene` file, a scene name in the project's `Assets/Scenes`, or a built-in test scene: `default`, `stress`, `physics`, `terrain`. |
+| `<scene>` | | A `.scene` file, a scene name in the project's `Assets/Scenes`, or a [built-in test scene](test-scenes.md): `default`, `stress`, `physics`, `characters`, `terrain`, `foliage`. |
+| `--set <key>=<value>` | | Change a built-in scene's setting, such as `--set grass.density=12`. Any number of times. |
+| `--help-scenes` | | List the built-in scenes and their settings. |
 | `--out <file.png>` | the scene's name | Where to write the image. |
 | `--size <W>x<H>` | `1280x720` | The image size in pixels. |
 | `--camera <name>` | the first camera | Render through the camera on the object with this name. |

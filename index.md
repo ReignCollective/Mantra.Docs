@@ -51,3 +51,4 @@ This manual is about making games with it, mostly through scripts.
 | --- | --- |
 | [Rendering from the command line](manual/tools/render.md) | `mrender`: a scene to a PNG with no editor or window |
 | [Counting GPU work](manual/tools/gpu-work.md) | Per-pass pixels, vertices and compute counts that are the same on every GPU |
+| [Built-in test scenes](manual/tools/test-scenes.md) | Scenes made for measuring, and changing their settings from the command line |
