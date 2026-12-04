@@ -29,12 +29,13 @@ follows the pointer: the outer ring is the brush's reach, the inner one its full
 | **Terrace** | Cuts the slopes into steps (2 m apart), with softened edges. |
 | **Paint** | Paints the chosen layer (1 to 4). Repeated strokes blend toward it. |
 | **Hole / Fill** | Opens the ground (Ctrl closes it again). Holes follow the grid, one square per sample spacing. |
+| **Ramp** | Press where a ramp starts, drag to where it ends and let go: a straight slope between the two heights, as wide as the brush. Roads, paths up a hill, access ramps. |
 | **Tiles** | Grows or shrinks the terrain a tile at a time (see below). |
 
 | Key | Action |
 | --- | --- |
 | Ctrl (Cmd on macOS) while stroking | Reverses the tool: Raise lowers, Hole fills. |
-| Shift while stroking | Smooths, whatever the tool (except Paint and Hole). |
+| Shift while stroking | Smooths, whatever the tool (except Paint and Hole). With Ramp, keeps the ramp level at its start's height. |
 | `[` and `]` | Brush size, smaller and larger. |
 | Shift + `[` and `]` | Brush strength, down and up. |
 | Escape while stroking | Cancels the stroke and puts the ground back. |
@@ -44,6 +45,14 @@ follows the pointer: the outer ring is the brush's reach, the inner one its full
 - Every stroke is one step of Edit > Undo, however long it was.
 - Sculpting is off while the game plays; stop first.
 - Saving the scene also writes every terrain changed since, to its own `.terrain` file.
+
+### Ramps
+
+With **Ramp** picked, the ring shows the ramp's width (the brush size is its half width). Press on the ground where the
+ramp should start and drag: an outline shows the ramp as it will be, with its edges at the slope's height and a fainter
+line where the ground is now. Nothing changes until you let go; then the ground between takes a straight slope from the
+start's height to the end's, its sides fading into the ground around. The ramp always reaches its slope, whatever the
+strength. Hold Shift to keep it level, for a flat road along a hillside. Escape while dragging cancels it.
 
 ### Painting by slope and height
 
@@ -96,6 +105,7 @@ public class HillMaker : Component
 | `MinSlope`, `MaxSlope` | `0`, `90` | Paint lands only where the ground's slope, in degrees, is in this range. |
 | `MinHeight`, `MaxHeight` | no limit | Paint lands only between these heights, in the terrain's own space. |
 | `Apply(data, x, z)` | | One dab centered at (x, z), in meters from the terrain's first sample. Returns the tiles it changed. |
+| `ApplyRamp(data, from, to)` | | A straight ramp from `from` to `to` (X and Z in meters from the terrain's first sample, Y the height), `Radius` wide on each side. Ignores `Tool`. Returns the tiles it changed. |
 | `ApplyEverywhere(data)` | | The tool once over every tile at full weight (no falloff). With Paint and the limits above, paints a whole terrain by rule. Returns the tiles it changed. |
 
 For example, rock on every slope steeper than 35 degrees:
