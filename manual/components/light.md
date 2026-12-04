@@ -82,7 +82,7 @@ public class DayNightCycle : Component
         if (_sun is null)
             return;
 
-        _time = (_time + Scene.DeltaTime) % SecondsPerDay;
+        _time = (_time + Time.DeltaTime) % SecondsPerDay;
         float dayFraction = _time / SecondsPerDay;              // 0 midnight, 0.25 sunrise, 0.5 noon
 
         // Elevation: 0 at sunrise (0.25) and sunset (0.75), 90 (shining straight down) at noon, below 0 at night.
@@ -133,7 +133,7 @@ public class FireLight : Component
         if (_light is null)
             return;
 
-        float t = Scene.ElapsedTime * FlickerSpeed + _seed;
+        float t = Time.ElapsedTime * FlickerSpeed + _seed;
         float noise = (MathF.Sin(t) + MathF.Sin(t * 2.3f + 1.7f) * 0.5f + MathF.Sin(t * 5.1f + 4.2f) * 0.25f) / 1.75f;
 
         _light.Intensity = BaseCandela * (1f + noise * FlickerAmount);
@@ -182,7 +182,7 @@ public class Flashlight : Component
             _on = !_on;
 
         if (_on)
-            Battery = MathF.Max(0f, Battery - Scene.DeltaTime / BatterySeconds);
+            Battery = MathF.Max(0f, Battery - Time.DeltaTime / BatterySeconds);
 
         // Dims as the battery gets low (below 20%).
         float strength = Math.Clamp(Battery / 0.2f, 0f, 1f);

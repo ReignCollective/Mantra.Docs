@@ -117,7 +117,7 @@ public class Dropper : Component
 
     protected override void Update()
     {
-        _timer -= Scene.DeltaTime;
+        _timer -= Time.DeltaTime;
         if (!Input.Action("Fire").IsPressed || _timer > 0f)
             return;
 

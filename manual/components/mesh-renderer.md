@@ -133,7 +133,7 @@ public class TrafficLight : Component
 
     protected override void Update()
     {
-        _timer += Scene.DeltaTime;
+        _timer += Time.DeltaTime;
         if (_timer < SecondsPerPhase)
             return;
 

@@ -73,13 +73,13 @@ public class FlyCamera : Component
             direction += Vector3.UnitY;
 
         float speed = _sprint.IsPressed ? Speed * SprintMultiplier : Speed;
-        Transform.Position += direction * speed * Scene.DeltaTime;
+        Transform.Position += direction * speed * Time.DeltaTime;
     }
 }
 ```
 
 `Look` is bound to both `Mouse/Delta` (pixels) and `Gamepad/RightStick` (-1 to 1). They are very different scales,
-so a game that supports both usually scales the stick by a speed and `Scene.DeltaTime`. Bind them to two actions
+so a game that supports both usually scales the stick by a speed and `Time.DeltaTime`. Bind them to two actions
 (`"Look"` and `"LookStick"`, say) when you need to treat them differently.
 
 ## The default actions
@@ -196,7 +196,7 @@ public class DebugKeys : Component
         if (Input.IsMouseButtonDown(MouseButton.Right) && Input.HasGamepad &&
             Input.GetGamepadAxis(GamepadAxis.RightTrigger) > 0.5f)
         {
-            Transform.Position += Vector3.UnitY * Scene.DeltaTime;
+            Transform.Position += Vector3.UnitY * Time.DeltaTime;
         }
     }
 }

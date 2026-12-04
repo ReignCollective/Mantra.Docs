@@ -63,7 +63,7 @@ a list) undo in `OnDisable`, so a disabled component leaves nothing behind.
 can run no fixed step at all, so `FixedUpdate` could miss the press.
 
 **FixedUpdate: physics.** Forces on a Rigidbody, anything that must run at a steady rate. Inside `FixedUpdate`,
-`Scene.DeltaTime` is the fixed step, so the same movement code is correct in both methods.
+`Time.DeltaTime` is the fixed step, so the same movement code is correct in both methods.
 
 **LateUpdate: follow-ups.** Cameras that follow, things that copy another object's final position for the frame.
 
@@ -141,7 +141,7 @@ public class Blinker : Component
         if (Target is null)
             return;
 
-        _timer += Scene.DeltaTime;
+        _timer += Time.DeltaTime;
         if (_timer >= Interval)
         {
             _timer -= Interval;
@@ -164,4 +164,4 @@ components still run, and the same method is called again next time.
 
 ## While paused
 
-While the game is paused, no `Start`, `FixedUpdate`, `Update` or `LateUpdate` runs, and `Scene.DeltaTime` is 0.
+While the game is paused, no `Start`, `FixedUpdate`, `Update` or `LateUpdate` runs, and `Time.DeltaTime` is 0.

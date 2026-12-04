@@ -1,23 +1,27 @@
 # Time
 
-Mantra keeps time per scene: everything is on the `Scene` your component is in (the `Scene` property). There is no
-global `Time` class.
+Scripts read the game clock through the static `Time` class: `Time.DeltaTime`, `Time.ElapsedTime` and the rest.
+
+**Each scene has its own clock.** Play starts it at zero and Stop throws it away, and pausing a scene stops its clock
+only. `Time` always reads the clock of the scene whose code is running, so a script never sees another scene's time.
+The same values are on the scene itself (`Scene.DeltaTime` and so on, through a component's `Scene` property), for
+code that holds a scene and is not running inside it, such as editor tools. Outside a playing scene, `Time` reads zero.
 
 | Property | What it is |
 | --- | --- |
-| `Scene.DeltaTime` | Seconds this frame covers. Inside `FixedUpdate` it is the fixed step instead, so the same code works in both. 0 while paused. |
-| `Scene.ElapsedTime` | Seconds since Play: the sum of every frame's delta time. |
-| `Scene.FixedDeltaTime` | Seconds per fixed step (1/60 by default). Settable, kept between 0.001 and 1. |
-| `Scene.FixedTime` | Game time of the latest fixed step, in seconds since Play: a whole number of steps. |
-| `Scene.MaximumDeltaTime` | The most game time one frame may advance the fixed steps by (0.1 s by default). Settable. |
-| `Scene.FixedStepsThisFrame` | How many fixed steps the latest frame ran: 0 at high frame rates, several at low ones. |
-| `Scene.IsInFixedStep` | True while `FixedUpdate` runs. |
-| `Scene.InterpolationFactor` | How far this frame is between the last fixed step and the next one, from 0 to 1. |
-| `Scene.IsPlaying`, `Scene.IsPaused` | Whether the scene is playing, and whether it is paused. |
+| `Time.DeltaTime` | Seconds this frame covers. Inside `FixedUpdate` it is the fixed step instead, so the same code works in both. 0 while paused. |
+| `Time.ElapsedTime` | Seconds since Play: the sum of every frame's delta time. |
+| `Time.FixedDeltaTime` | Seconds per fixed step (1/60 by default). Settable, kept between 0.001 and 1. |
+| `Time.FixedTime` | Game time of the latest fixed step, in seconds since Play: a whole number of steps. |
+| `Time.MaximumDeltaTime` | The most game time one frame may advance the fixed steps by (0.1 s by default). Settable. |
+| `Time.FixedStepsThisFrame` | How many fixed steps the latest frame ran: 0 at high frame rates, several at low ones. |
+| `Time.IsInFixedStep` | True while `FixedUpdate` runs. |
+| `Time.InterpolationFactor` | How far this frame is between the last fixed step and the next one, from 0 to 1. |
+| `Time.IsPlaying`, `Time.IsPaused` | Whether the game is playing, and whether it is paused. |
 
 ## Moving at a steady speed
 
-Frames are not all the same length. Multiply any per-second amount by `Scene.DeltaTime` and the speed is the same at
+Frames are not all the same length. Multiply any per-second amount by `Time.DeltaTime` and the speed is the same at
 30, 60 or 240 frames per second:
 
 ```csharp
@@ -36,10 +40,10 @@ public class Mover : Component
     protected override void Update()
     {
         // Per-second speed times frame length: frame-rate independent.
-        _distance += MetersPerSecond * Scene.DeltaTime;
+        _distance += MetersPerSecond * Time.DeltaTime;
 
         // Something that depends on the time itself: use ElapsedTime.
-        float sway = MathF.Sin(Scene.ElapsedTime * SwaysPerSecond * MathF.Tau) * SwayWidth;
+        float sway = MathF.Sin(Time.ElapsedTime * SwaysPerSecond * MathF.Tau) * SwayWidth;
 
         Transform.LocalPosition = new Vector3(sway, 0f, _distance);
     }
@@ -67,7 +71,7 @@ public class Weapon : Component
 
     protected override void Update()
     {
-        float dt = Scene.DeltaTime;
+        float dt = Time.DeltaTime;
         _cooldownLeft = MathF.Max(0f, _cooldownLeft - dt);
 
         // Refill one round each ReloadSeconds while not full.
@@ -105,18 +109,18 @@ the scene adds the frame's time to an accumulator and runs one fixed step for ea
 
 The physics simulation steps right after `FixedUpdate`, at the same rate. That makes `FixedUpdate` the place for
 forces and anything else that must happen at a steady rate. `Rigidbody` objects are drawn blended between their last
-two steps (see `Scene.InterpolationFactor`), so motion is smooth at any frame rate.
+two steps (see `Time.InterpolationFactor`), so motion is smooth at any frame rate.
 
-A very long frame (a hitch, a breakpoint) advances the fixed steps by at most `Scene.MaximumDeltaTime` (0.1 s by
+A very long frame (a hitch, a breakpoint) advances the fixed steps by at most `Time.MaximumDeltaTime` (0.1 s by
 default). The game slows down for that frame instead of running dozens of steps to catch up.
 
 The project's step rate is set in **Settings > Time** (`ProjectSettings/Time.json`): **Fixed Rate (Hz)** (60 means
 `FixedDeltaTime` = 1/60) and **Max Step (s)**. They apply at the next Play. A script can change
-`Scene.FixedDeltaTime` while playing.
+`Time.FixedDeltaTime` while playing.
 
 ## Counting time in FixedUpdate
 
-Code in `FixedUpdate` can use `Scene.DeltaTime` (it is the fixed step there) or `Scene.FixedDeltaTime`; they are the
+Code in `FixedUpdate` can use `Time.DeltaTime` (it is the fixed step there) or `Time.FixedDeltaTime`; they are the
 same inside it.
 
 ```csharp
@@ -144,7 +148,7 @@ public class Jetpack : Component
         if (_body is null)
             return;
 
-        float dt = Scene.DeltaTime;   // the fixed step here
+        float dt = Time.DeltaTime;   // the fixed step here
 
         if (Input.Action("Jump").IsPressed && _fuel > 0f)
         {

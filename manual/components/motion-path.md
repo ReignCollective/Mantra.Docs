@@ -181,7 +181,7 @@ public class RailRide : Component
 
         float throttle = Input.Action("Move").ReadVec2().Y;          // -1 to 1
         float speed = NormalSpeed + throttle * (MaxSpeed - NormalSpeed);
-        _path.Advance(speed * Scene.DeltaTime);                       // negative goes back
+        _path.Advance(speed * Time.DeltaTime);                       // negative goes back
     }
 }
 ```

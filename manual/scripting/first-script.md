@@ -43,8 +43,8 @@ public class Spinner : Component
 
     protected override void Update()
     {
-        // Scene.DeltaTime is the length of this frame in seconds, so the speed is the same at any frame rate.
-        float radians = DegreesPerSecond * MathF.PI / 180f * Scene.DeltaTime;
+        // Time.DeltaTime is the length of this frame in seconds, so the speed is the same at any frame rate.
+        float radians = DegreesPerSecond * MathF.PI / 180f * Time.DeltaTime;
         Quaternion step = Quaternion.CreateFromAxisAngle(Vector3.Normalize(Axis), radians);
 
         // Turning about the object's own axis: the current rotation, then the step (see "Vectors and rotations").
@@ -99,7 +99,7 @@ public class SpinOnFire : Component
         if (Input.Action("Sprint").IsPressed)
             speed *= SprintMultiplier;
 
-        float radians = speed * MathF.PI / 180f * Scene.DeltaTime;
+        float radians = speed * MathF.PI / 180f * Time.DeltaTime;
         Transform.LocalRotation *= Quaternion.CreateFromAxisAngle(Vector3.UnitY, radians);
     }
 }
