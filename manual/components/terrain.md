@@ -43,8 +43,11 @@ cover, the sample spacing and the lowest and highest ground. It follows your edi
 | --- | --- |
 | Ctrl (Cmd on macOS) while stroking | Reverses the tool: Raise lowers, Hole fills. With Flatten, a click picks up the ground's height to level to. |
 | Shift while stroking | Smooths, whatever the tool (except Paint and Hole). With Ramp, keeps the ramp level at its start's height. |
+| `1` to `9`, `0` | Pick a tool, in the toolbar's order: `1` Raise / Lower, `2` Smooth, `3` Flatten, `4` Roughen, `5` Terrace, `6` Erode, `7` Paint, `8` Hole / Fill, `9` Ramp, `0` Stamp. |
+| `Q`, `E`, `R` | Back to the move, rotate or scale handle (the Select tool). |
 | `[` and `]` | Brush size, smaller and larger. |
 | Shift + `[` and `]` | Brush strength, down and up. |
+| Ctrl + `[` and `]` | Brush softness, down and up. |
 | Escape while stroking | Cancels the stroke and puts the ground back. |
 
 - **Size** is the brush radius in meters; **Strength** goes from 0 to 1. A held brush builds up at the same rate on
