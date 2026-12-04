@@ -43,7 +43,7 @@ MyGame/
 
 Every `.cs` file anywhere under `Assets/` is a script. Make one from the Assets panel with right click >
 **Create > Script**: the name you give is the class name, and the file starts as an empty component. Double-click a
-script to open it in your code editor.
+script to open it in your code editor (which one: see [Logging and the Console](logging.md#which-code-editor-opens)).
 
 **The class must have the same name as its file.** `Assets/Scripts/Bobber.cs` holds `public class Bobber : Component`.
 A file may hold other classes too (helpers, enums), but the editor finds the component by the file's name.
@@ -52,8 +52,8 @@ A file may hold other classes too (helpers, enums), but the editor finds the com
 
 The editor watches `Assets/` and rebuilds the scripts with the .NET SDK whenever one changes, in the background, while
 the game is stopped. The status bar says **Compiling scripts...** while it works. If a script has an error, the
-errors are listed in the Console panel with their file and line, the previous build stays loaded, and Play is refused
-until the errors are fixed.
+errors are listed in the Console panel with their file and line (double-click one to open the script there), the
+previous build stays loaded, and Play is refused until the errors are fixed.
 
 The editor writes `MyGame.csproj` into the project folder so that Visual Studio Code, Rider or Visual Studio know which
 files are scripts and where `Mantra.Engine` is. That gives you code completion and the engine's own documentation
@@ -88,14 +88,14 @@ Play and the editor makes a copy of the scene and plays the copy; press Stop and
 a script did while playing changes the scene you are editing.
 
 When a script throws an exception, the Console shows the object, the component and the method
-(`Player (PlayerController.Update) threw: ...`) with the stack trace, and the game keeps running.
+(`Player (PlayerController.Update) threw NullReferenceException: ...`) with the stack trace, and the game keeps
+running. Double-click the message to open the script at the line that threw.
 
 ## Printing messages
 
-Mantra does not have a logging call for scripts yet (Unity's `Debug.Log`): nothing a script prints reaches the
-editor's Console panel. `Console.WriteLine` writes to the terminal the editor was started from, which works when you
-start it with `dotnet run --project src/Mantra.Editor`. Until a logging call exists, debug with a debugger attached
-to the editor, or show values in the inspector with a public property you set from code.
+`Debug.Log("...")` writes a message to the Console panel (`Debug.LogWarning` and `Debug.LogError` for warnings and
+errors). Double-click a message to open your script at the line that logged it. See
+[Logging and the Console](logging.md).
 
 ## Where to go next
 

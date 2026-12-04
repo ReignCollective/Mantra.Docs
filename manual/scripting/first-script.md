@@ -54,7 +54,7 @@ public class Spinner : Component
 ```
 
 Save the file. The editor's status bar shows **Compiling scripts...** for a moment. If you made a typo, the Console
-lists the error with its line number; fix it and save again.
+lists the error with its line number; double-click it to jump there, fix it and save again.
 
 ## 3. Attach it
 

@@ -71,7 +71,7 @@ GameObject.GetComponents(_colliders);    // List<Collider> _colliders = new();
 
 // Every component, in order (index 0 is always the Transform).
 for (int i = 0; i < GameObject.ComponentCount; i++)
-    Console.WriteLine(GameObject.GetComponentAt(i).GetType().Name);
+    Debug.Log(GameObject.GetComponentAt(i).GetType().Name);
 ```
 
 `GetComponent` asks one GameObject. To look at another object, get hold of it first: the usual way is a reference

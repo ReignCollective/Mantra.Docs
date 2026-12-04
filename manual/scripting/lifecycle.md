@@ -158,8 +158,9 @@ Do not use a constructor for setup: when it runs, the component is not attached 
 
 ## Exceptions
 
-If a lifecycle method throws, the editor logs it to the Console with the object, the component and the method, and
-the game carries on: the other components still run, and the same method is called again next time.
+If a lifecycle method throws, the editor logs it to the Console as an error with the object, the component, the
+method and the stack trace (double-click it to open the line that threw), and the game carries on: the other
+components still run, and the same method is called again next time.
 
 ## While paused
 
