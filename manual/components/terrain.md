@@ -14,6 +14,72 @@ Right click in the Hierarchy > **Create 3D Object > Terrain**. This makes a new 
 current folder (one flat tile, 128 x 128 m at 0.5 m between samples) and an object with a Terrain and a Terrain
 Collider, centered on the parent (or the world origin).
 
+## Sculpting and painting
+
+Select a terrain and the Scene view shows the terrain toolbar. Pick a tool, then press and drag on the ground. A ring
+follows the pointer: the outer ring is the brush's reach, the inner one its full-strength middle.
+
+| Tool | What it does |
+| --- | --- |
+| **Select** | No brush: the object's move handle, as for any object. |
+| **Raise / Lower** | Pushes the ground up. Hold still to keep building. Hold Ctrl to lower instead. |
+| **Smooth** | Evens out bumps and sharp edges. |
+| **Flatten** | Levels the ground to the height where the stroke began: paths, building plots, ledges. |
+| **Roughen** | Adds natural-looking bumps, sized to the brush. |
+| **Terrace** | Cuts the slopes into steps (2 m apart), with softened edges. |
+| **Paint** | Paints the chosen layer (1 to 4). Repeated strokes blend toward it. |
+| **Hole / Fill** | Opens the ground (Ctrl closes it again). Holes follow the grid, one square per sample spacing. |
+
+| Key | Action |
+| --- | --- |
+| Ctrl (Cmd on macOS) while stroking | Reverses the tool: Raise lowers, Hole fills. |
+| Shift while stroking | Smooths, whatever the tool (except Paint and Hole). |
+| `[` and `]` | Brush size, smaller and larger. |
+| Shift + `[` and `]` | Brush strength, down and up. |
+| Escape while stroking | Cancels the stroke and puts the ground back. |
+
+- **Size** is the brush radius in meters; **Strength** goes from 0 to 1. A held brush builds up at the same rate on
+  any machine, however fast it draws.
+- Every stroke is one step of Edit > Undo, however long it was.
+- Sculpting is off while the game plays; stop first.
+- Saving the scene also writes every terrain changed since, to its own `.terrain` file.
+
+Brushes are available in code too, as `TerrainBrush`:
+
+```csharp
+using Mantra.Engine;
+
+// Raises a soft hill, 20 m across, in the middle of the terrain on the same object, when the game starts.
+public class HillMaker : Component
+{
+    protected override void Start()
+    {
+        TerrainData? data = GameObject.GetComponent<Terrain>()?.TerrainData;
+        if (data is null)
+            return;
+
+        var brush = new TerrainBrush { Tool = TerrainBrushTool.Raise, Radius = 10f, Strength = 1f };
+        for (int i = 0; i < 20; i++)
+            brush.Apply(data, 64f, 64f);   // in meters from the terrain's first sample
+    }
+}
+```
+
+| `TerrainBrush` member | Default | Description |
+| --- | --- | --- |
+| `Tool` | `Raise` | `Raise`, `Lower`, `Smooth`, `Flatten`, `Noise`, `Terrace`, `Paint`, `Hole` or `Fill`. |
+| `Radius` | `8` | Meters. |
+| `Strength` | `0.5` | 0..1. Raise and Lower move the middle by a tenth of the radius at full strength. |
+| `Falloff` | `0.7` | The soft share of the radius: 0 is a hard-edged disc, 1 fades from the very middle. |
+| `TargetHeight` | `0` | Flatten's height, in the terrain's own space. |
+| `TerraceStep` | `2` | Terrace's step height in meters. |
+| `NoiseSize` | `6` | Roughen's bump size in meters. |
+| `Layer` | `0` | Paint's layer, 0..3 (layers 1 to 4). |
+| `Apply(data, x, z)` | | One dab centered at (x, z), in meters from the terrain's first sample. Returns the tiles it changed. |
+
+A dab changes only the samples under it, and only those are sent to the GPU again, so even a large terrain stays
+fast to sculpt.
+
 ## How a terrain is stored
 
 A terrain file holds a grid of **samples**: a height in meters every `Spacing` meters (0.5 m by default) across the
