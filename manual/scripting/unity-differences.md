@@ -25,6 +25,7 @@ This page lists what is spelled differently, and what is not in Mantra yet.
 | `[SerializeField]` | `[SerializeField]` |
 | `[HideInInspector]`, `[NonSerialized]` | `[DontSerialize]` (or `[NonSerialized]` on a field) |
 | Public fields show in the inspector | Public fields **and public `{ get; set; }` properties** show in the inspector |
+| `Debug.Log`, `LogWarning`, `LogError`, `LogException`, `Debug.Assert` | the same names on `Mantra.Engine.Debug`; the context argument is a `GameObject` or a component. See [Logging and the Console](logging.md) |
 
 ### Time
 
@@ -114,7 +115,6 @@ These are worth knowing before you plan a feature around them. The workaround co
 
 | Unity feature | Workaround today |
 | --- | --- |
-| `Debug.Log` to the editor Console | None that reaches the Console panel. `Console.WriteLine` goes to the terminal the editor runs in; watch values with a public property in the inspector. |
 | Prefabs and `Instantiate` | Build objects in code with `CreateGameObject` and `AddComponent`; `ModelInstances.Instantiate` for FBX models. |
 | `GameObject.Find`, tags, `FindObjectsOfType` | Inspector references, or walk the hierarchy (`SceneSearch` in [GameObjects and components](gameobjects.md#finding-objects-in-the-scene)). |
 | `GetComponentInChildren`, `GetComponentInParent` | Walk `GetChild` / `Parent` (`SceneSearch.FindInChildren`). |
