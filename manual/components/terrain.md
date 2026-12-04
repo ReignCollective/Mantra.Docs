@@ -29,6 +29,7 @@ follows the pointer: the outer ring is the brush's reach, the inner one its full
 | **Terrace** | Cuts the slopes into steps (2 m apart), with softened edges. |
 | **Paint** | Paints the chosen layer (1 to 4). Repeated strokes blend toward it. |
 | **Hole / Fill** | Opens the ground (Ctrl closes it again). Holes follow the grid, one square per sample spacing. |
+| **Tiles** | Grows or shrinks the terrain a tile at a time (see below). |
 
 | Key | Action |
 | --- | --- |
@@ -43,6 +44,13 @@ follows the pointer: the outer ring is the brush's reach, the inner one its full
 - Every stroke is one step of Edit > Undo, however long it was.
 - Sculpting is off while the game plays; stop first.
 - Saving the scene also writes every terrain changed since, to its own `.terrain` file.
+
+### Growing the terrain
+
+With **Tiles** picked, the Scene view outlines the terrain's tiles and the free places along its edges. Click a free
+place to add a tile there: it starts from its neighbours' edges (heights, paint and holes), so the ground carries on
+without a step, and inside it blends smoothly between them. Ctrl+click a tile to remove it; the last tile always stays.
+Each click is one undo step. Build any shape this way, from a single field to a long valley or an island chain.
 
 Brushes are available in code too, as `TerrainBrush`:
 
@@ -170,7 +178,7 @@ meters from its first sample.
 | --- | --- |
 | `new TerrainData(float spacing = 0.5f)` | An empty terrain with that many meters between samples. |
 | `Spacing`, `TileSize` | Meters between samples, and across one tile (256 x `Spacing`). |
-| `AddTile(int x, int z, float height = 0)` | Adds tile (x, z). A tile next to existing ones starts from their edges, so it joins them smoothly; a lone tile is flat at `height`. |
+| `AddTile(int x, int z, float height = 0)` | Adds tile (x, z). A tile next to existing ones starts from their edges (heights, paint and holes), so it joins them smoothly; a lone tile is flat at `height`. |
 | `RemoveTile(int x, int z)` | Removes a tile. |
 | `GetTile(int x, int z)`, `Tiles`, `TileCount` | The tiles. A `TerrainTile` has `Heights`, `Holes` and `Paint` arrays of 257 x 257 samples. |
 | `SetHeight(long sx, long sz, float height)` | Sets one sample's height, counted in samples from the first one, in every tile that shares it. |
