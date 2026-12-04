@@ -14,6 +14,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Mesh Renderer](mesh-renderer.md) | Draws a mesh (built-in or from an FBX model) with a material. |
 | [Camera](camera.md) | What the player sees: projection, field of view, exposure, screen effects. |
 | [Light](light.md) | Directional, point and spot lights in physical units, with hard or soft shadows. |
+| [Terrain and Terrain Collider](terrain.md) | Large or small ground from a height map: painted layers, holes for caves, generated hills, solid to physics. |
 | [Rigidbody](rigidbody.md) | Makes an object a physics body: dynamic or kinematic. |
 | [Colliders](colliders.md) | Box, Sphere, Capsule, Cylinder and Mesh colliders, triggers and physics materials. |
 | [Character Controller](character-controller.md) | Walks a player or creature: slopes, steps, platforms, jumping. |
@@ -35,6 +36,6 @@ Light light = gameObject.AddComponent<Light>();
 light.Type = LightType.Point;
 ```
 
-Right click in the Hierarchy for ready-made objects: **Create 3D Object** (Cube, Sphere, Floor), **Create Lighting**
+Right click in the Hierarchy for ready-made objects: **Create 3D Object** (Cube, Sphere, Floor, Terrain), **Create Lighting**
 (Light Probe Volume, Reflection Probe) and **Create Motion Path**. For anything else, **Create Empty** and add the
 components.
