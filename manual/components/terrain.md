@@ -32,7 +32,7 @@ cover, the sample spacing and the lowest and highest ground. It follows your edi
 | **Flatten** | Levels the ground to the height where the stroke began: paths, building plots, ledges. Tick **Level to** to level every stroke to one height instead (a level ring shows it); Ctrl+click the ground to pick one up. |
 | **Roughen** | Adds natural-looking bumps, sized to the brush. |
 | **Terrace** | Cuts the slopes into steps, **Step** meters apart (2 by default), with softened edges. |
-| **Erode** | Weathers the ground as rain would: water runs downhill and carves branching gullies, leaving sediment where it slows. Hold to wear deeper. **Erode All** does the whole terrain at once. |
+| **Erode** | Weathers the ground as rain would: water runs downhill and carves branching gullies, leaving sediment where it slows. Hold to wear deeper. **Erode All** does the whole terrain at once. Switch **Water** to **Crumble** to let steep ground slide down instead (see below). |
 | **Paint** | Paints the chosen layer (1 to 4). Repeated strokes blend toward it. |
 | **Hole / Fill** | Opens the ground (Ctrl closes it again). Holes follow the grid, one square per sample spacing. |
 | **Ramp** | Press where a ramp starts, drag to where it ends and let go: a straight slope between the two heights, as wide as the brush. Roads, paths up a hill, access ramps. |
@@ -67,6 +67,16 @@ little. Strength sets how much rain falls each moment; erosion only ever wears g
 
 With Erode picked, **Erode All** under the toolbar rains on the whole terrain at once, as one undo step. Click it again
 to weather further. On a large terrain this takes a moment.
+
+### Crumbling cliffs
+
+With **Erode** picked, set its first field from **Water** to **Crumble**. Wherever the ground is steeper than **Angle**
+(40 degrees to start), it now slides down to its foot: crests round off, sheer walls lean back, and scree heaps up
+beneath them. Hold the brush to let a spot settle further; it never goes below the angle. **Crumble All** settles the
+whole terrain in one step, which turns a stamped mesa into a rubble-skirted butte or knocks the walls off a too-sharp
+mountain. Loose rock rests at about 35 degrees; try 50 or more to keep rugged cliffs and only break up the sheerest
+faces. The angle varies a little from place to place, so slopes settle rough rather than into perfect cones, and no
+ground is lost: what leaves the top lands at the bottom.
 
 ### Ramps
 
@@ -134,12 +144,13 @@ public class HillMaker : Component
 
 | `TerrainBrush` member | Default | Description |
 | --- | --- | --- |
-| `Tool` | `Raise` | `Raise`, `Lower`, `Smooth`, `Flatten`, `Noise`, `Terrace`, `Paint`, `Hole`, `Fill` or `Erode`. |
+| `Tool` | `Raise` | `Raise`, `Lower`, `Smooth`, `Flatten`, `Noise`, `Terrace`, `Paint`, `Hole`, `Fill`, `Erode` or `Crumble`. |
 | `Radius` | `8` | Meters. |
 | `Strength` | `0.5` | 0..1. Raise and Lower move the middle by a tenth of the radius at full strength. |
 | `Falloff` | `0.7` | The soft share of the radius: 0 is a hard-edged disc, 1 fades from the very middle. |
 | `TargetHeight` | `0` | Flatten's height, in the terrain's own space. |
 | `TerraceStep` | `2` | Terrace's step height in meters. |
+| `TalusAngle` | `40` | The steepest slope Crumble leaves, in degrees. |
 | `NoiseSize` | `6` | Roughen's bump size in meters. |
 | `Layer` | `0` | Paint's layer, 0..3 (layers 1 to 4). |
 | `MinSlope`, `MaxSlope` | `0`, `90` | Paint lands only where the ground's slope, in degrees, is in this range. |
@@ -147,7 +158,7 @@ public class HillMaker : Component
 | `Apply(data, x, z)` | | One dab centered at (x, z), in meters from the terrain's first sample. Returns the tiles it changed. |
 | `ApplyRamp(data, from, to)` | | A straight ramp from `from` to `to` (X and Z in meters from the terrain's first sample, Y the height), `Radius` wide on each side. Ignores `Tool`. Returns the tiles it changed. |
 | `ApplyStamp(data, center, shape, height)` | | Adds a `TerrainStampShape` (`Hill`, `Mountain`, `Mesa`, `Crater`, `Volcano`) around `center` (terrain space), `Radius` across and `height` meters high at full `Strength`, on top of the ground. A negative height carves it in. Ignores `Tool`. Returns the tiles it changed. |
-| `ApplyEverywhere(data)` | | The tool once over every tile at full weight (no falloff). With Paint and the limits above, paints a whole terrain by rule; with Erode, rains on all of it (tiles together, so gullies cross their edges). Returns the tiles it changed. |
+| `ApplyEverywhere(data)` | | The tool once over every tile at full weight (no falloff). With Paint and the limits above, paints a whole terrain by rule; with Erode, rains on all of it (tiles together, so gullies cross their edges); with Crumble, settles all of it until no slope is steeper than `TalusAngle`. Returns the tiles it changed. |
 
 For example, rock on every slope steeper than 35 degrees:
 
