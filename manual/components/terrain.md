@@ -45,6 +45,16 @@ follows the pointer: the outer ring is the brush's reach, the inner one its full
 - Sculpting is off while the game plays; stop first.
 - Saving the scene also writes every terrain changed since, to its own `.terrain` file.
 
+### Painting by slope and height
+
+With **Paint** picked, a second row of the toolbar limits where paint lands. **Slope** takes a range in degrees
+(0 is flat ground, 90 a sheer wall), and **Heights**, when ticked, a range of world heights in meters. Both edges are
+soft, so paint fades in over a few degrees and half a meter rather than stopping in a hard line. The brush keeps those
+limits too, so you can sweep a large brush over a whole mountainside and only the cliffs turn to rock.
+
+**Paint All** paints the chosen layer everywhere those limits allow, across every tile, as one undo step. A typical
+pass on fresh hills: layer 2 with slope 30 to 90 for rock, then layer 4 with Heights from 60 up for snow.
+
 ### Growing the terrain
 
 With **Tiles** picked, the Scene view outlines the terrain's tiles and the free places along its edges. Click a free
@@ -83,7 +93,25 @@ public class HillMaker : Component
 | `TerraceStep` | `2` | Terrace's step height in meters. |
 | `NoiseSize` | `6` | Roughen's bump size in meters. |
 | `Layer` | `0` | Paint's layer, 0..3 (layers 1 to 4). |
+| `MinSlope`, `MaxSlope` | `0`, `90` | Paint lands only where the ground's slope, in degrees, is in this range. |
+| `MinHeight`, `MaxHeight` | no limit | Paint lands only between these heights, in the terrain's own space. |
 | `Apply(data, x, z)` | | One dab centered at (x, z), in meters from the terrain's first sample. Returns the tiles it changed. |
+| `ApplyEverywhere(data)` | | The tool once over every tile at full weight (no falloff). With Paint and the limits above, paints a whole terrain by rule. Returns the tiles it changed. |
+
+For example, rock on every slope steeper than 35 degrees:
+
+```csharp
+using Mantra.Engine;
+
+public class RockOnCliffs : Component
+{
+    protected override void Start()
+    {
+        if (GameObject.GetComponent<Terrain>()?.TerrainData is { } data)
+            new TerrainBrush { Tool = TerrainBrushTool.Paint, Layer = 1, Strength = 1f, MinSlope = 35f }.ApplyEverywhere(data);
+    }
+}
+```
 
 A dab changes only the samples under it, and only those are sent to the GPU again, so even a large terrain stays
 fast to sculpt.
