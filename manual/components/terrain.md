@@ -133,6 +133,53 @@ flat ground, snow (layer 4) above the snow line. The same seed and settings alwa
 `TerrainGenerator.Paint(data, snowLine)` repaints from the heights alone, and `TerrainGenerator.Pack(a, b, c, d)` turns
 four layer weights into the value a `Paint` sample holds.
 
+## Heightmaps
+
+A heightmap is a grayscale image of a terrain seen from above: black is the lowest ground, white the highest. Most
+terrain tools and map sites can make one.
+
+**Importing.** Put the image in the project (a PNG, or a RAW/R16 file of 16-bit little-endian values with as many rows
+as columns), right-click it in the Assets panel and pick **Create Terrain from Heightmap...**. Choose the spacing between
+samples in meters and the heights black and white stand for, then **Create**. The terrain file goes beside the image,
+with one sample per pixel and as many tiles as cover it (a 1025 x 1025 image makes 4 x 4 tiles of 256 quads; a 1024 x
+1024 one too, its last row repeated), and a new object shows it, centred, with a Terrain Collider. Edit > Undo removes
+the object. The top row of the image becomes the terrain's +Z edge, so the map reads as seen from above with +Z up the page. Use a 16-bit PNG where you can:
+an 8-bit image has only 256 height steps, which shows as terracing on tall terrain.
+
+**Exporting.** Pick **Export Heightmap** from the Terrain component's menu (the dots at its right). It writes a 16-bit
+PNG of every tile beside the terrain file, black at the terrain's lowest point and white at its highest, and the
+status bar says which heights those are. The file remembers them too, so importing it again starts with the same
+values and rebuilds the same ground.
+
+From code, `TerrainHeightmap` does the same:
+
+```csharp
+using Mantra.Engine;
+
+public static class HeightmapTools
+{
+    // A 2 km island from a 2049 x 2049 heightmap: 1 m apart, sea floor at -20 m, peaks at 600 m.
+    public static TerrainData Island(string path) => TerrainHeightmap.Load(path).ToTerrain(1f, -20f, 600f);
+
+    // The terrain's heights as a 16-bit PNG, and the heights black and white stand for.
+    public static (float Min, float Max) Export(TerrainData data, string path)
+    {
+        TerrainHeightmap map = TerrainHeightmap.FromTerrain(data);
+        System.IO.File.WriteAllBytes(path, map.EncodePng());
+        return map.Range!.Value;
+    }
+}
+```
+
+| `TerrainHeightmap` member | Description |
+| --- | --- |
+| `Load(path)`, `Decode(bytes, extension)` | Reads a PNG (any bit depth; gray, or the red channel of color) or RAW/R16 file. |
+| `Width`, `Height`, `Values` | The size, and the values row by row, 0 (black) to 65535 (white). |
+| `Range` | For a PNG written by `EncodePng`, the heights black and white stand for; otherwise null. |
+| `ToTerrain(spacing, minHeight, maxHeight)` | A new `TerrainData` with one sample per pixel. |
+| `FromTerrain(data)` | The heightmap of a terrain's heights, over all its tiles. |
+| `EncodePng()`, `EncodeRaw()` | The heightmap as a 16-bit gray PNG (with its `Range`) or as RAW. |
+
 ## Examples
 
 ### A generated island of hills
