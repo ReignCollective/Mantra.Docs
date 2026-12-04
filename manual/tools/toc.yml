@@ -1,0 +1,4 @@
+- name: Rendering from the command line
+  href: render.md
+- name: Counting GPU work
+  href: gpu-work.md
