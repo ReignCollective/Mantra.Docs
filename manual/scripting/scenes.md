@@ -42,15 +42,33 @@ A component reaches its world through its scene: `Scene.World`.
 
 | Member | What it does |
 | --- | --- |
-| `World.LoadScene(path)` | Reads a scene file (a path from the `Assets` folder, or the scene's asset ID) and loads it into the world. Returns the new `Scene`. |
+| `World.LoadScene(scene)` | Reads the scene a [`SceneReference`](#scene-fields) names and loads it into the world. Returns the new `Scene`. A path from the `Assets` folder (`"Scenes/Shop.scene"`) works too. |
+| `World.IsLoaded(scene)` | Whether a scene from that file is loaded. |
+| `World.FindScene(scene)` | The loaded scene that came from that file, or `null`. |
 | `World.Add(scene)` | Loads a `Scene` you already have (one that is on its own, such as a `new Scene()`) into the world. |
-| `World.Unload(scene)` | Takes a scene out of the world at the end of the frame. |
+| `World.Unload(scene)` | Takes a scene out of the world at the end of the frame. Give it the loaded `Scene`, or a `SceneReference` to unload every copy of that file. |
 | `World.Scenes` | The loaded scenes, in load order. |
 | `World.ActiveScene` | The scene whose Scene Lighting the cameras use. Settable to any loaded scene. |
 | `World.FindScene(name)` | The first loaded scene with this name, or `null`. |
 | `World.FindById(id)` | An object with this ID in any loaded scene, or `null`. (`Scene.FindById` only looks in its own scene.) |
 | `World.IsPlaying`, `World.IsPaused` | Whether the world is playing, and whether it is paused. `Pause()` and `Resume()` change it. |
 | `World.Physics` | The world's physics: the same object as every loaded scene's `Scene.Physics`. |
+
+## Scene fields
+
+To point a script at a scene, give it a `SceneReference` field. In the **Properties** panel it is a slot: drag a
+scene from the **Assets** panel into it, or click it to pick from the project's scenes. It is saved as the scene
+file's ID, so renaming or moving the file never breaks it. There are no scene names or numbers to keep in step.
+
+| Member | What it is |
+| --- | --- |
+| `IsNone` | True when no scene was set (the default, also `SceneReference.None`). |
+| `Name` | The scene's file name, without `.scene`. |
+| `Exists` | Whether the file is there. |
+| `SceneReference.FromPath("Scenes/Shop.scene")` | A reference made in code, from a path in the `Assets` folder. |
+| `Scene.Source` | The file a loaded scene came from, as a `SceneReference`; `None` for a scene made in code. |
+
+Two references to the same file are equal (`==`), however each was made.
 
 ## Loading a scene on top of the current one
 
@@ -61,23 +79,18 @@ using Mantra.Engine;
 // Put it on an object with a Collider whose Is Trigger is on.
 public class SceneZone : Component
 {
-    public string ScenePath { get; set; } = "Scenes/Shop.scene";   // from the Assets folder
-
-    private Scene? _loaded;
+    public SceneReference Shop { get; set; }   // drag the shop's scene in here
 
     protected override void OnTriggerEnter(Collider other)
     {
-        if (_loaded is null && other.GameObject.Name == "Player")
-            _loaded = Scene.World.LoadScene(ScenePath);
+        if (other.GameObject.Name == "Player" && !Shop.IsNone && !Scene.World.IsLoaded(Shop))
+            Scene.World.LoadScene(Shop);
     }
 
     protected override void OnTriggerExit(Collider other)
     {
-        if (_loaded is not null && other.GameObject.Name == "Player")
-        {
-            Scene.World.Unload(_loaded);
-            _loaded = null;
-        }
+        if (other.GameObject.Name == "Player")
+            Scene.World.Unload(Shop);
     }
 }
 ```
