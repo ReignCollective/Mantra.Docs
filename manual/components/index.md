@@ -1,0 +1,38 @@
+# Components
+
+Every built-in component, with all of its properties and working examples. Each page lists:
+
+- what the component does, and the rules it follows;
+- its **properties**: name, type, default and meaning, exactly as a script sees them (the inspector shows the same
+  names with spaces: `FieldOfViewDegrees` is **Field Of View Degrees**);
+- its **methods**, and the run-time values that only mean something while playing;
+- **examples**: complete scripts you can drop into a project.
+
+| Component | What it does |
+| --- | --- |
+| [Transform](transform.md) | Position, rotation, scale, and the parent/child hierarchy. Every GameObject has one. |
+| [Mesh Renderer](mesh-renderer.md) | Draws a mesh (built-in or from an FBX model) with a material. |
+| [Camera](camera.md) | What the player sees: projection, field of view, exposure, screen effects. |
+| [Light](light.md) | Directional, point and spot lights in physical units, with hard or soft shadows. |
+| [Rigidbody](rigidbody.md) | Makes an object a physics body: dynamic or kinematic. |
+| [Colliders](colliders.md) | Box, Sphere, Capsule, Cylinder and Mesh colliders, triggers and physics materials. |
+| [Character Controller](character-controller.md) | Walks a player or creature: slopes, steps, platforms, jumping. |
+| [Joints](joints.md) | Fixed, Ball, Hinge, Slider and Distance joints between Rigidbodies. |
+| [Motion Path](motion-path.md) | Moves an object along a smooth path of nodes; camera fly-throughs. Includes Path Node. |
+| [Probe Volume and Reflection Probe](probes.md) | Baked bounce light and reflections. |
+
+Your own scripts are components too: see [Scripting](../scripting/index.md).
+
+## Adding a component
+
+In the editor, select an object and press **Add Component** in the Properties panel. From a script:
+
+<!-- fragment -->
+```csharp
+Light light = gameObject.AddComponent<Light>();
+light.Type = LightType.Point;
+```
+
+Right click in the Hierarchy for ready-made objects: **Create 3D Object** (Cube, Sphere, Floor), **Create Lighting**
+(Light Probe Volume, Reflection Probe) and **Create Motion Path**. For anything else, **Create Empty** and add the
+components.

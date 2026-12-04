@@ -1,0 +1,164 @@
+# Mesh Renderer
+
+Draws a mesh at its GameObject's Transform, with a material.
+
+A mesh is drawn when its object is active in the hierarchy, the Mesh Renderer is enabled and it has a mesh. Meshes
+are in local space, so the Transform's position, rotation and scale place them in the world.
+
+## Properties
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Mesh` | `MeshHandle` | none | The mesh to draw: one of the built-in meshes, or, when `Model` is set, the model's mesh number `ModelMesh` (then reading it returns the model's mesh, and setting it changes nothing). |
+| `Model` | `string` (asset, `.fbx`) | `""` | An imported model whose mesh this draws, or `""` to draw `Mesh`. |
+| `ModelMesh` | `int` | `0` | Which of the model's meshes to draw. |
+| `Material` | `string` (asset, `.mat`) | `""` | The material to draw with. `""`: the mesh's own vertex colors, on a rough, non-metallic surface that does not glow. |
+| `CastShadows` | `bool` | `true` | Whether the mesh casts shadows from lights that have them. |
+| `ReceiveShadows` | `bool` | `true` | Whether shadows (and contact shadows) fall on the mesh. |
+
+`Model` and `Material` hold asset references: an asset ID, or a path relative to the `Assets` folder such as
+`"Materials/Gold.mat"`. See [Asset references](../scripting/inspector-fields.md#asset-references).
+
+## Built-in meshes
+
+`BuiltinMeshes` has the meshes every renderer knows:
+
+| Mesh | What it is |
+| --- | --- |
+| `BuiltinMeshes.Cube` | A 1 x 1 x 1 cube centered on the origin, one flat color per face. |
+| `BuiltinMeshes.Sphere` | A smooth sphere 1 unit across (radius 0.5), centered on the origin, white. |
+| `BuiltinMeshes.Floor` | A 12 x 12 checkerboard of 1 x 1 tiles on the XZ plane, centered on the origin. |
+| `BuiltinMeshes.Triangle` | A flat colored triangle, about 1 unit big, in the XY plane. |
+
+`MeshHandle.None` (the default) means no mesh. `handle.IsNone` tests for it.
+
+## Materials
+
+A material is a `.mat` file in the project (Assets panel > right click > **Create > Material**): base color, metallic,
+roughness, normal, occlusion and emissive maps, alpha. Set a Mesh Renderer's material by picking it in the inspector,
+by dragging the material onto the object, or from a script by assigning the reference.
+
+A material file is shared by every renderer that uses it, and scripts cannot change one renderer's material values
+(its color, say) on their own yet. To change how one object looks, switch it to another material file. The renderer
+picks up a changed reference on the next frame, and a material file edited on disk is reloaded automatically.
+
+## Examples
+
+### Building a visible object from code
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Builds a little tower of cubes when the game starts. Pick a material for the cubes in the inspector (optional).
+public class TowerBuilder : Component
+{
+    public int Height { get; set; } = 5;
+    [Asset(".mat")] public string CubeMaterial { get; set; } = "";
+
+    protected override void Start()
+    {
+        for (int i = 0; i < Height; i++)
+        {
+            GameObject cube = Scene.CreateGameObject($"Block {i + 1}", Transform);   // a child of this object
+            cube.Transform.LocalPosition = new Vector3(0f, i + 0.5f, 0f);
+            cube.Transform.LocalRotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, i * 0.2f);
+
+            MeshRenderer renderer = cube.AddComponent<MeshRenderer>();
+            renderer.Mesh = BuiltinMeshes.Cube;
+            renderer.Material = CubeMaterial;
+        }
+    }
+}
+```
+
+### Spawning an imported model
+
+An FBX file imports as a tree of nodes and one or more meshes; `ModelMesh` picks which mesh a renderer draws.
+`ModelInstances.Instantiate` builds the whole model as GameObjects, with a Mesh Renderer per mesh, the same way
+dragging an FBX into the scene does:
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Spawns a copy of an imported model in front of this object each time Interact is pressed. Pick the .fbx.
+public class ModelSpawner : Component
+{
+    [Asset(".fbx")] public string Model { get; set; } = "";
+    [Asset(".mat")] public string Material { get; set; } = "";   // used for every mesh; "" for vertex colors
+
+    private int _spawned;
+
+    protected override void Update()
+    {
+        if (!Input.Action("Interact").WasPressedThisFrame || Model.Length == 0)
+            return;
+
+        // Loads (and imports, the first time) the model; null if the file is missing or broken.
+        if (ModelLibrary.Load(Model) is not { } data)
+            return;
+
+        _spawned++;
+        GameObject copy = ModelInstances.Instantiate(Scene, data, Model, $"Model {_spawned}",
+            materialFor: _ => Material);   // gets each mesh's FBX material name; returns the .mat to use
+
+        copy.Transform.Position = Transform.Position + Transform.Forward * (2f + _spawned);
+    }
+}
+```
+
+`ModelLibrary.Load(reference)` returns the model's `ModelData`: its `Meshes` (each with a `Name`, the FBX
+`MaterialName` and its vertices) and its `Nodes` (the FBX hierarchy).
+
+### Hiding, showing and swapping
+
+```csharp
+using Mantra.Engine;
+
+// A traffic light: cycles three lamp objects through materials. Pick the lamps and the two materials.
+public class TrafficLight : Component
+{
+    public MeshRenderer? Red { get; set; }
+    public MeshRenderer? Amber { get; set; }
+    public MeshRenderer? Green { get; set; }
+    [Asset(".mat")] public string LitMaterial { get; set; } = "";
+    [Asset(".mat")] public string UnlitMaterial { get; set; } = "";
+    public float SecondsPerPhase { get; set; } = 3f;
+
+    private float _timer;
+    private int _phase;
+
+    protected override void Start() => Show();
+
+    protected override void Update()
+    {
+        _timer += Scene.DeltaTime;
+        if (_timer < SecondsPerPhase)
+            return;
+
+        _timer = 0f;
+        _phase = (_phase + 1) % 3;
+        Show();
+    }
+
+    private void Show()
+    {
+        Set(Green, _phase == 0);
+        Set(Amber, _phase == 1);
+        Set(Red, _phase == 2);
+    }
+
+    private void Set(MeshRenderer? lamp, bool lit)
+    {
+        if (lamp is not null)
+            lamp.Material = lit ? LitMaterial : UnlitMaterial;
+    }
+}
+```
+
+To hide an object without destroying it, disable its renderer (`renderer.Enabled = false`): it stops being drawn,
+while its colliders and scripts carry on. To switch the whole object off, use `GameObject.SetActive(false)`.
+
+For a material that glows, set its **Emissive** color and intensity. Emissive surfaces light up in the image but do not
+light other objects, except through baked lighting ([Probe Volume](probes.md)).

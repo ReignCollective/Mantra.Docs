@@ -1,0 +1,224 @@
+# Light
+
+A light source. Its position and direction come from its GameObject's Transform: directional and spot lights shine
+along the object's +Z axis, the way a Camera looks.
+
+Mantra's lighting is physical and starts **absolutely dark**: a new scene with no lights, no emissive surfaces and no
+environment light renders exactly black. Light only comes from Lights, emissive materials, the scene's environment
+(sky and ambient, in the Scene Lighting panel) and baked lighting.
+
+## Units
+
+Intensities are physical, the same units as glTF's lights:
+
+- A **directional** light's `Intensity` is illuminance in **lux**: how much light falls on a surface facing it.
+  Direct sunlight is about 100,000 lux; an overcast day about 1,000; a lit office about 500.
+- A **point** or **spot** light's `Intensity` is luminous intensity in **candela**: how bright it is in a direction.
+  A candle is about 1 cd; a 60 W bulb about 70 cd.
+
+How bright that looks depends on the [Camera](camera.md)'s exposure. At the default exposure (EV100 0), a white surface
+facing a 3 lux light is close to display white; for a sunlit scene, raise the camera's `Exposure` to about 15, or use
+auto exposure.
+
+Point and spot light falls off with the inverse square of the distance, and is windowed to reach exactly 0 at
+`Range`: nothing beyond it is lit.
+
+## Properties
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Type` | `LightType` | `Directional` | `Directional` (parallel rays, like the sun; position does not matter), `Point` (every direction from its position) or `Spot` (a cone along +Z). |
+| `Color` | `Vector3` (color) | `(1, 1, 1)` | Linear RGB, usually 0 to 1 per channel; brightness goes in `Intensity`. Never negative. |
+| `Intensity` | `float` | `3` | Lux for a directional light, candela for point and spot lights. 0 is off; never negative. |
+| `Range` | `float` | `10` | Point and spot: the distance in meters at which the light reaches 0. At least 0.01. |
+| `InnerAngle` | `float` | `30` | Spot: the full angle in degrees of the cone's bright core. 0 to 179. |
+| `OuterAngle` | `float` | `45` | Spot: the full angle in degrees of the whole cone; nothing outside it is lit. 1 to 179. |
+| `Shadows` | `LightShadows` | `None` | `None`, `Hard` (sharp, edge smoothed) or `Soft` (sharp near the caster, softer further away, from `SourceSize`). |
+| `ShadowResolution` | `int` | `0` | Point and spot: the shadow map tile size in pixels, a power of two from 128 to 2048, or 0 for Auto (sized by how much of the view the light covers). A point light uses six tiles. Directional lights use the view's cascades instead. |
+| `ShadowBias` | `float` | `1` | How far, in shadow map texels, a surface is moved toward the light before it is tested, against shadow "acne". 0 to 10. |
+| `NormalBias` | `float` | `1.5` | How far, in texels, a surface is moved out along its normal before it is tested. 0 to 10. |
+| `SourceSize` | `float` | `0.5` | How big the light is, which sets how soft `Soft` shadows get: the diameter in degrees as seen from the scene for a directional light (the sun is about 0.5), the radius in meters for point and spot lights. 0 to 20. |
+
+Values that cannot be right are kept in range by the setters: a negative intensity becomes 0, an inner angle is
+clamped, and so on.
+
+## Notes
+
+- Every property can be changed while playing and takes effect on the next frame.
+- Shadows only ever take light away. Mesh Renderers choose whether they cast and receive them (`CastShadows`,
+  `ReceiveShadows`).
+- Many lights are cheap with Forward+ rendering, but every shadow-casting light costs shadow map draws. Give shadows to
+  the lights that need them.
+- Baked lighting ([Probe Volume](probes.md)) records the lights as they were when baked; it does not follow lights that
+  change while playing.
+
+## Examples
+
+### A day and night cycle
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Turns a directional light around the sky over a day, dims it at night, and warms its color near the horizon.
+// Put it on the sun (a directional light).
+public class DayNightCycle : Component
+{
+    public float SecondsPerDay { get; set; } = 120f;
+    public float NoonLux { get; set; } = 100_000f;
+    public float StartHour { get; set; } = 8f;
+
+    private Light? _sun;
+    private float _time;
+
+    protected override void Awake()
+    {
+        _sun = GameObject.GetComponent<Light>();
+        _time = StartHour / 24f * SecondsPerDay;
+    }
+
+    protected override void Update()
+    {
+        if (_sun is null)
+            return;
+
+        _time = (_time + Scene.DeltaTime) % SecondsPerDay;
+        float dayFraction = _time / SecondsPerDay;              // 0 midnight, 0.25 sunrise, 0.5 noon
+
+        // Elevation: 0 at sunrise (0.25) and sunset (0.75), 90 (shining straight down) at noon, below 0 at night.
+        // The heading turns a full circle over the day.
+        float elevationDegrees = MathF.Sin((dayFraction - 0.25f) * MathF.Tau) * 90f;
+        Transform.EulerAngles = new Vector3(elevationDegrees, -90f + dayFraction * 360f, 0f);
+
+        // Brightness follows the sun's height; nothing below the horizon.
+        float height = MathF.Max(0f, MathF.Sin(elevationDegrees * MathF.PI / 180f));
+        _sun.Intensity = NoonLux * height;
+
+        // Warmer (more red, less blue) near the horizon.
+        _sun.Color = Vector3.Lerp(new Vector3(1f, 0.5f, 0.25f), new Vector3(1f, 0.97f, 0.92f), MathF.Sqrt(height));
+    }
+}
+```
+
+Positive X Euler angles pitch an object's forward downward, so a positive elevation makes the sun shine down. Pair it
+with a camera on auto exposure, so the image adapts from noon to dusk.
+
+### A flickering fire
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Makes a point light flicker like a fire: smooth noise on its intensity, and a small wobble in position.
+public class FireLight : Component
+{
+    public float BaseCandela { get; set; } = 40f;
+    public float FlickerAmount { get; set; } = 0.35f;     // fraction of the base
+    public float FlickerSpeed { get; set; } = 8f;
+    public float Wobble { get; set; } = 0.03f;            // meters
+
+    private Light? _light;
+    private Vector3 _home;
+    private float _seed;
+
+    protected override void Awake()
+    {
+        _light = GameObject.GetComponent<Light>();
+        _home = Transform.LocalPosition;
+        _seed = Random.Shared.NextSingle() * 100f;        // fires next to each other do not flicker in step
+    }
+
+    protected override void Update()
+    {
+        if (_light is null)
+            return;
+
+        float t = Scene.ElapsedTime * FlickerSpeed + _seed;
+        float noise = (MathF.Sin(t) + MathF.Sin(t * 2.3f + 1.7f) * 0.5f + MathF.Sin(t * 5.1f + 4.2f) * 0.25f) / 1.75f;
+
+        _light.Intensity = BaseCandela * (1f + noise * FlickerAmount);
+        Transform.LocalPosition = _home + new Vector3(MathF.Sin(t * 1.3f), MathF.Sin(t * 1.7f), 0f) * Wobble;
+    }
+}
+```
+
+### A flashlight
+
+```csharp
+using Mantra.Engine;
+
+// A spot light that the Interact action switches on and off, with a battery that runs down.
+// Put it on a child of the camera, with a Light set to Spot.
+public class Flashlight : Component
+{
+    public float FullCandela { get; set; } = 300f;
+    public float BatterySeconds { get; set; } = 60f;
+
+    public float Battery { get; set; } = 1f;     // 0 to 1, shown in the inspector while playing
+
+    private Light? _light;
+    private bool _on = true;
+
+    protected override void Awake()
+    {
+        _light = GameObject.GetComponent<Light>();
+        if (_light is null)
+            return;
+
+        _light.Type = LightType.Spot;
+        _light.InnerAngle = 20f;
+        _light.OuterAngle = 40f;
+        _light.Range = 25f;
+        _light.Shadows = LightShadows.Soft;
+        _light.SourceSize = 0.05f;   // a small bulb: crisp shadows
+    }
+
+    protected override void Update()
+    {
+        if (_light is null)
+            return;
+
+        if (Input.Action("Interact").WasPressedThisFrame)
+            _on = !_on;
+
+        if (_on)
+            Battery = MathF.Max(0f, Battery - Scene.DeltaTime / BatterySeconds);
+
+        // Dims as the battery gets low (below 20%).
+        float strength = Math.Clamp(Battery / 0.2f, 0f, 1f);
+        _light.Intensity = _on ? FullCandela * strength : 0f;
+    }
+}
+```
+
+### Lights from code
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Lines a corridor with point lights when the game starts, alternating two colors.
+public class CorridorLights : Component
+{
+    public int Count { get; set; } = 8;
+    public float Spacing { get; set; } = 4f;
+    public float Height { get; set; } = 2.5f;
+    [Color] public Vector3 ColorA { get; set; } = new(1f, 0.85f, 0.6f);
+    [Color] public Vector3 ColorB { get; set; } = new(0.6f, 0.8f, 1f);
+
+    protected override void Start()
+    {
+        for (int i = 0; i < Count; i++)
+        {
+            GameObject lamp = Scene.CreateGameObject($"Lamp {i + 1}", Transform);
+            lamp.Transform.LocalPosition = new Vector3(0f, Height, i * Spacing);
+
+            Light light = lamp.AddComponent<Light>();
+            light.Type = LightType.Point;
+            light.Intensity = 60f;
+            light.Range = Spacing * 1.5f;
+            light.Color = i % 2 == 0 ? ColorA : ColorB;
+        }
+    }
+}
+```

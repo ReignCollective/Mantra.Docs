@@ -1,0 +1,223 @@
+# Camera
+
+What the player sees. A Camera takes its position and direction from its GameObject's Transform and adds the lens
+(projection, field of view or size, clip planes), the exposure and the screen-space effects.
+
+A camera looks along its object's +Z axis, so an unrotated camera at `(0, 0, -3)` faces the origin. Scale on the
+Transform is ignored.
+
+**Which camera the game uses:** the Game view shows the first Camera that is enabled and whose object is active, in
+hierarchy order (top to bottom in the Hierarchy panel). To switch cameras, enable one and disable the others (or
+deactivate their objects). See the example below.
+
+## Properties
+
+### Lens
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Projection` | `CameraProjection` | `Perspective` | `Perspective`: things further away look smaller. `Orthographic`: parallel view, size does not change with distance. |
+| `FieldOfViewDegrees` | `float` | `60` | Perspective only: the vertical field of view. The horizontal one follows from the aspect ratio. |
+| `OrthographicSize` | `float` | `5` | Orthographic only: half the height of the view, in meters. |
+| `NearClip` | `float` | `0.1` | Nothing closer than this is drawn, in meters. |
+| `FarClip` | `float` | `1000` | Nothing further than this is drawn, in meters. |
+
+### Exposure
+
+Lights in Mantra use physical units, so the camera needs an exposure, like a real one.
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Exposure` | `float` | `0` | Manual exposure as EV100. Higher is darker: about 15 for direct sunlight (~100,000 lux), 7 for a lit interior, 0 for lights of a few lux. No exposure makes a scene with no light anything but black. |
+| `ExposureMode` | `ExposureMode` | `Manual` | `Manual` uses `Exposure`. `Auto` adapts to what the camera sees, like an eye, starting from `Exposure`. *Advanced.* |
+| `AutoExposureMin` | `float` | `-6` | Auto: the darkest scene it adapts to (EV100), the most it brightens. *Advanced.* |
+| `AutoExposureMax` | `float` | `18` | Auto: the brightest scene it adapts to (EV100), the most it darkens. *Advanced.* |
+| `AutoExposureSpeed` | `float` | `2` | Auto: how fast it adapts (0 freezes it). *Advanced.* |
+| `AutoExposureCompensation` | `float` | `0` | Auto: stops added to what it measures; positive is brighter. *Advanced.* |
+
+### Effects
+
+None of these ever adds light: a scene that is absolutely dark stays black with every effect on.
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `AmbientOcclusion` | `bool` | `true` | Darkens ambient light in creases and corners (GTAO). Never direct light. *Advanced.* |
+| `AmbientOcclusionRadius` | `float` | `0.6` | How far, in meters, it looks for what blocks ambient light. *Advanced.* |
+| `AmbientOcclusionIntensity` | `float` | `1` | 0 none, 1 as measured, above 1 darker. *Advanced.* |
+| `ContactShadows` | `bool` | `true` | Small sharp shadows where things touch, for every shadow-casting light. *Advanced.* |
+| `ContactShadowLength` | `float` | `0.25` | How far contact shadows reach, in meters. *Advanced.* |
+| `ScreenSpaceReflections` | `bool` | `true` | Smooth surfaces reflect what is on screen. |
+| `Bloom` | `bool` | `true` | Bright light glows. It spreads light, never adds any. |
+| `BloomIntensity` | `float` | `0.04` | How much of the image's light goes into the glow (0 to 1). |
+| `AntiAliasing` | `AntiAliasing` | `Temporal` | `Temporal` (TAA: smooth edges, a little softer) or `None`. |
+| `Dithering` | `bool` | `true` | Hides banding in dark gradients. Never touches black pixels. |
+
+## Methods
+
+| Method | Description |
+| --- | --- |
+| `GetView()` | The camera's current world position, rotation, lens, exposure and effects as a `CameraView`, the value the renderer draws from. |
+| `GetEffects()` | Just the effect settings, as a `CameraEffects` record. |
+
+## Notes
+
+- Changing any property while playing takes effect on the next frame.
+- A [Motion Path](motion-path.md) can fly a camera along a path and animate its field of view.
+- There is no screen-to-world ray (`ScreenPointToRay`) yet.
+
+## Examples
+
+### Zooming with the mouse wheel
+
+```csharp
+using Mantra.Engine;
+
+// Scroll to zoom: narrows or widens the field of view, or the orthographic size, within limits.
+public class ScrollZoom : Component
+{
+    public float MinFieldOfView { get; set; } = 20f;
+    public float MaxFieldOfView { get; set; } = 80f;
+    public float DegreesPerStep { get; set; } = 5f;
+    public float MinOrthographicSize { get; set; } = 1f;
+    public float MaxOrthographicSize { get; set; } = 20f;
+
+    private Camera? _camera;
+
+    protected override void Awake() => _camera = GameObject.GetComponent<Camera>();
+
+    protected override void Update()
+    {
+        float steps = Input.MouseScroll.Y;
+        if (_camera is null || steps == 0f)
+            return;
+
+        if (_camera.Projection == CameraProjection.Perspective)
+        {
+            _camera.FieldOfViewDegrees = Math.Clamp(_camera.FieldOfViewDegrees - steps * DegreesPerStep,
+                MinFieldOfView, MaxFieldOfView);
+        }
+        else
+        {
+            _camera.OrthographicSize = Math.Clamp(_camera.OrthographicSize * MathF.Pow(0.9f, steps),
+                MinOrthographicSize, MaxOrthographicSize);
+        }
+    }
+}
+```
+
+### Switching between cameras
+
+```csharp
+using Mantra.Engine;
+
+// Cycles through a list of cameras with the Interact action: exactly one is enabled at a time.
+// Put it anywhere, and pick the cameras in the inspector.
+public class CameraSwitcher : Component
+{
+    public Camera? First { get; set; }
+    public Camera? Second { get; set; }
+    public Camera? Third { get; set; }
+
+    private int _current;
+
+    protected override void Start() => Show(0);
+
+    protected override void Update()
+    {
+        if (Input.Action("Interact").WasPressedThisFrame)
+            Show((_current + 1) % 3);
+    }
+
+    private void Show(int index)
+    {
+        Camera?[] cameras = [First, Second, Third];
+        if (cameras[index] is null)
+            index = 0;
+
+        _current = index;
+        for (int i = 0; i < cameras.Length; i++)
+        {
+            if (cameras[i] is { } camera)
+                camera.Enabled = i == index;
+        }
+    }
+}
+```
+
+The inspector does not edit lists yet, so the cameras are three separate slots here.
+
+### Screen shake
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Shakes the camera for a moment when Shake() is called (from an explosion script, say).
+// Put it on the camera. It shakes around wherever other scripts put the camera this frame.
+public class CameraShake : Component
+{
+    public float Strength { get; set; } = 0.15f;      // meters at the start of a shake
+    public float Duration { get; set; } = 0.4f;
+
+    private float _timeLeft;
+    private Vector3 _applied;
+    private readonly Random _random = new();
+
+    public void Shake() => _timeLeft = Duration;
+
+    protected override void Update()
+    {
+        // Debug: Fire shakes it.
+        if (Input.Action("Fire").WasPressedThisFrame)
+            Shake();
+    }
+
+    protected override void LateUpdate()
+    {
+        // Undo last frame's offset, then add this frame's.
+        Transform.LocalPosition -= _applied;
+        _applied = Vector3.Zero;
+
+        if (_timeLeft <= 0f)
+            return;
+
+        _timeLeft -= Scene.DeltaTime;
+        float amount = Strength * MathF.Max(0f, _timeLeft / Duration);   // fades out
+        _applied = new Vector3(_random.NextSingle() - 0.5f, _random.NextSingle() - 0.5f, 0f) * 2f * amount;
+        Transform.LocalPosition += _applied;
+    }
+}
+```
+
+### Exposure for day and night
+
+```csharp
+using Mantra.Engine;
+
+// Lets the camera adapt to light automatically, and Interact toggles back to a fixed exposure for comparison.
+public class ExposureToggle : Component
+{
+    public float ManualExposure { get; set; } = 12f;   // EV100: a bright overcast day
+
+    private Camera? _camera;
+
+    protected override void Awake()
+    {
+        _camera = GameObject.GetComponent<Camera>();
+        if (_camera is null)
+            return;
+
+        _camera.Exposure = ManualExposure;   // Auto starts from here
+        _camera.ExposureMode = ExposureMode.Auto;
+        _camera.AutoExposureSpeed = 1.5f;
+    }
+
+    protected override void Update()
+    {
+        if (_camera is not null && Input.Action("Interact").WasPressedThisFrame)
+        {
+            _camera.ExposureMode = _camera.ExposureMode == ExposureMode.Auto ? ExposureMode.Manual : ExposureMode.Auto;
+        }
+    }
+}
+```

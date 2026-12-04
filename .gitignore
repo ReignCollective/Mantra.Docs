@@ -1,0 +1,5 @@
+# Build output of tools/verify-examples.cs and of DocFX
+obj/
+bin/
+_site/
+api/

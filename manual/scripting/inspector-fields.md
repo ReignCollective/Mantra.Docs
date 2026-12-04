@@ -1,0 +1,188 @@
+# Inspector fields
+
+Some of a script's values are **saved with the scene** and **shown in the Properties panel**, where you can edit them.
+The two always go together: a value is shown exactly when it is saved. This page covers which values those are, what
+types work, and the attributes that change how they look.
+
+## What is saved and shown
+
+| Member | Saved and shown? |
+| --- | --- |
+| A public property with a public getter and a public setter: `public float Speed { get; set; }` | Yes |
+| A public field: `public float Speed;` | Yes |
+| A private or protected field marked `[SerializeField]` | Yes |
+| A property without a public setter, a computed property, a `readonly` field, a `const` | No |
+| A private field without `[SerializeField]` | No |
+| Anything marked `[DontSerialize]` (or `[NonSerialized]` on a field) | No |
+| A member whose type is not in the table below | No |
+
+Properties are the usual choice: they are what the built-in components use, and they let you check a value when it is
+set. The default value comes from the initializer.
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+public class Enemy : Component
+{
+    // Shown and saved.
+    public float Health { get; set; } = 100f;
+    public float MoveSpeed;                       // public fields work too
+    [SerializeField] private int _scoreValue = 10;
+
+    // A property that keeps its value in range.
+    private float _attackRange = 2f;
+    public float AttackRange
+    {
+        get => _attackRange;
+        set => _attackRange = Math.Clamp(value, 0.5f, 20f);
+    }
+
+    // Not shown, not saved.
+    public bool IsDead => Health <= 0f;           // no setter
+    public Vector3 LastSeenPlayerAt { get; private set; }   // the setter is private
+    [DontSerialize] public float DebugTimer { get; set; }   // opted out
+
+    public int ScoreValue => _scoreValue;
+}
+```
+
+The label is the member's name with spaces before capitals: `MoveSpeed` shows as **Move Speed**. A field named
+`_scoreValue` shows as **_score Value**, so prefer properties, or give the field a clean saved name with
+`[SerializeField(Name = "ScoreValue")]`.
+
+## Supported types
+
+| Type | How the inspector shows it |
+| --- | --- |
+| `bool` | A checkbox |
+| `int`, `long`, `byte`, `float`, `double` | A number field (drag its label to scrub) |
+| `string` | A text field |
+| An `enum` | A dropdown of its values |
+| `Vector2`, `Vector3` | Two or three number fields |
+| `Vector3` marked `[Color]` | A color swatch and picker (linear RGB) |
+| `string` marked `[Asset(".ext")]` | A list of the project's files with that extension |
+| `GameObject` | A list of the scene's objects to pick from |
+| A component type (`Light`, `Rigidbody`, one of your scripts) | A list of the objects that have one |
+| `Quaternion`, `MeshHandle`, arrays (`T[]`) and lists (`List<T>`) of any type above | Saved, and listed read-only: set them from code |
+
+`[Flags]` enums are saved but shown read-only.
+
+## References to objects and components
+
+A `GameObject` or component property holds a reference to something else in the same scene. In the inspector, pick
+the object from the slot's list (it lists only objects that have the right component, and leaves out the script's own
+object). The reference is saved by the object's ID, so renaming or moving the object does not break it, and when the
+game plays it points at the play copy of that object.
+
+```csharp
+using Mantra.Engine;
+
+// Turns on a light when a switch object is close to the player. Pick all three in the inspector.
+public class ProximitySwitch : Component
+{
+    public Transform? Player { get; set; }
+    public Light? Lamp { get; set; }
+    public float Distance { get; set; } = 2f;
+
+    protected override void Update()
+    {
+        if (Player is null || Lamp is null)
+            return;
+
+        float distance = System.Numerics.Vector3.Distance(Player.Position, Transform.Position);
+        Lamp.Enabled = distance < Distance;
+    }
+}
+```
+
+A reference to an object that is later destroyed is not `null`: check `IsDestroyed`. See
+[GameObjects and components](gameobjects.md#destroying-objects-and-components).
+
+## Attributes
+
+All of these live in `Mantra.Engine`. Apart from `[SerializeField]` and `[DontSerialize]`, they change only how the
+inspector shows a value, never how it is saved.
+
+| Attribute | Use it on | What it does |
+| --- | --- | --- |
+| `[SerializeField]` | A private or protected field | Saves and shows it. `Name = "..."` saves (and labels) it under another name. |
+| `[DontSerialize]` | A public field or property | Keeps it out of the scene file and the inspector. |
+| `[Color]` | A `Vector3` | Edits it with a color picker. The value is linear RGB, 0 to 1 per channel. |
+| `[Asset(".mat")]` | A `string` | Picks a file of the project with that extension (`.mat`, `.physmat`, `.fbx`, `.png`, `.hdr`, `.scene`...). |
+| `[Advanced]` | Any shown member | Moves it under a collapsed **Advanced** foldout at the end of the component. |
+| `[ShowWhen("Other", value)]` | Any shown member | Shows it only while the member named `Other` equals `value`. |
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+public enum PatrolMode { PingPong, Loop, Random }
+
+// A patrol that uses every inspector attribute.
+public class Guard : Component
+{
+    public PatrolMode Mode { get; set; } = PatrolMode.PingPong;
+
+    // Only meaningful for Random, so only shown then.
+    [ShowWhen(nameof(Mode), PatrolMode.Random)]
+    public int RandomSeed { get; set; } = 1;
+
+    // A color picker; the value is linear RGB.
+    [Color]
+    public Vector3 AlertColor { get; set; } = new(1f, 0.2f, 0.1f);
+
+    // A material file from the project, used when the guard is alerted.
+    [Asset(".mat")]
+    public string AlertMaterial { get; set; } = "";
+
+    // Rarely changed: tucked under Advanced.
+    [Advanced]
+    public float ReactionTime { get; set; } = 0.3f;
+
+    [Advanced]
+    public bool DrawDebugPath { get; set; }
+}
+```
+
+## Asset references
+
+A `string` marked `[Asset(".ext")]` holds a reference to a file in the project's `Assets` folder. The inspector lists
+the files with that extension. The value it stores is the asset's ID (from the file's `.meta`), so renaming or moving
+the file keeps the reference working. You can also set a path relative to `Assets`, with `/` separators, from code:
+`"Materials/Gold.mat"`.
+
+The built-in components take references the same way: `MeshRenderer.Material`, `MeshRenderer.Model`,
+`Collider.Material`. So a script can swap a material by copying one reference into another:
+
+```csharp
+using Mantra.Engine;
+
+// Swaps its object's material while the Fire action is held. Pick both materials in the inspector.
+public class MaterialSwap : Component
+{
+    [Asset(".mat")] public string Normal { get; set; } = "";
+    [Asset(".mat")] public string Highlighted { get; set; } = "";
+
+    private MeshRenderer? _renderer;
+
+    protected override void Awake() => _renderer = GameObject.GetComponent<MeshRenderer>();
+
+    protected override void Update()
+    {
+        if (_renderer is not null)
+            _renderer.Material = Input.Action("Fire").IsPressed ? Highlighted : Normal;
+    }
+}
+```
+
+## Values while playing
+
+When you press Play, the editor copies the scene by saving it to data and loading the copy. So in play mode **only
+saved values are copied**: a private field without `[SerializeField]`, or a `[DontSerialize]` property, starts at its
+initializer's value in the play copy, whatever it was in the edit scene. Set such values in `Awake` or `Start`.
+
+Changes made while playing, in the inspector or by scripts, are thrown away at Stop.
+
+The inspector follows values that scripts change while playing, so a public property doubles as a way to watch a
+value: set it from code and watch it in the Properties panel.
