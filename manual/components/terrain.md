@@ -36,6 +36,7 @@ cover, the sample spacing and the lowest and highest ground. It follows your edi
 | **Paint** | Paints the chosen layer (1 to 4). Repeated strokes blend toward it. |
 | **Hole / Fill** | Opens the ground (Ctrl closes it again). Holes follow the grid, one square per sample spacing. |
 | **Ramp** | Press where a ramp starts, drag to where it ends and let go: a straight slope between the two heights, as wide as the brush. Roads, paths up a hill, access ramps. |
+| **Stamp** | Adds a whole landform with one click, as wide as the brush: a hill, mountain, mesa, crater or volcano. Ctrl+click carves it in. |
 | **Tiles** | Grows or shrinks the terrain a tile at a time (see below). |
 
 | Key | Action |
@@ -71,6 +72,24 @@ ramp should start and drag: an outline shows the ramp as it will be, with its ed
 line where the ground is now. Nothing changes until you let go; then the ground between takes a straight slope from the
 start's height to the end's, its sides fading into the ground around. The ramp always reaches its slope, whatever the
 strength. Hold Shift to keep it level, for a flat road along a hillside. Escape while dragging cancels it.
+
+### Stamps
+
+**Stamp** builds a landform in one click. Pick its shape and **Height** on the second toolbar row; **Size** sets how
+far it spreads and **Strength** scales its height (at 1 it rises the full Height). Under the pointer, an outline across
+its middle shows the shape it will add. The landform is added on top of the ground already there, so a hill stamped on
+a slope keeps the slope, and stamping again on the same spot builds higher.
+
+| Shape | What it adds |
+| --- | --- |
+| **Hill** | A round, smooth hill. |
+| **Mountain** | A pointed summit with ridges and gullies down its sides. Every place gives different ridges. |
+| **Mesa** | A flat-topped plateau with steep sides and a gentle apron at its foot. |
+| **Crater** | A bowl sunk below the ground, ringed by a raised rim. |
+| **Volcano** | A cone scored by gullies, with a sunken caldera at the top. |
+
+Ctrl+click carves the shape in instead: a mountain becomes a pit, a crater a mound with a moat. A few stamps, then
+**Erode**, make a convincing range in a minute.
 
 ### Painting by slope and height
 
@@ -124,6 +143,7 @@ public class HillMaker : Component
 | `MinHeight`, `MaxHeight` | no limit | Paint lands only between these heights, in the terrain's own space. |
 | `Apply(data, x, z)` | | One dab centered at (x, z), in meters from the terrain's first sample. Returns the tiles it changed. |
 | `ApplyRamp(data, from, to)` | | A straight ramp from `from` to `to` (X and Z in meters from the terrain's first sample, Y the height), `Radius` wide on each side. Ignores `Tool`. Returns the tiles it changed. |
+| `ApplyStamp(data, center, shape, height)` | | Adds a `TerrainStampShape` (`Hill`, `Mountain`, `Mesa`, `Crater`, `Volcano`) around `center` (terrain space), `Radius` across and `height` meters high at full `Strength`, on top of the ground. A negative height carves it in. Ignores `Tool`. Returns the tiles it changed. |
 | `ApplyEverywhere(data)` | | The tool once over every tile at full weight (no falloff). With Paint and the limits above, paints a whole terrain by rule; with Erode, rains on all of it (tiles together, so gullies cross their edges). Returns the tiles it changed. |
 
 For example, rock on every slope steeper than 35 degrees:
