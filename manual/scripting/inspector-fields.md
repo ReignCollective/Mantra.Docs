@@ -62,7 +62,7 @@ The label is the member's name with spaces before capitals: `MoveSpeed` shows as
 | `Vector2`, `Vector3` | Two or three number fields |
 | `Vector3` marked `[Color]` | A color swatch and picker (linear RGB) |
 | `string` marked `[Asset(".ext")]` | A list of the project's files with that extension |
-| `GameObject` | A list of the scene's objects to pick from |
+| `GameObject` | A list of the scene's objects, then the project's prefabs, to pick from |
 | A component type (`Light`, `Rigidbody`, one of your scripts) | A list of the objects that have one |
 | `Quaternion`, `MeshHandle`, arrays (`T[]`) and lists (`List<T>`) of any type above | Saved, and listed read-only: set them from code |
 
@@ -74,6 +74,10 @@ A `GameObject` or component property holds a reference to something else in the 
 the object from the slot's list (it lists only objects that have the right component, and leaves out the script's own
 object). The reference is saved by the object's ID, so renaming or moving the object does not break it, and when the
 game plays it points at the play copy of that object.
+
+You can also drag an object from the Hierarchy onto a slot. A `GameObject` slot also takes a **prefab**, dragged from
+the Assets panel or picked from the list; it is saved by the prefab's ID, and a script copies it into the scene with
+`Scene.Instantiate`. See [Prefabs](prefabs.md#spawning-prefabs-from-a-script).
 
 ```csharp
 using Mantra.Engine;

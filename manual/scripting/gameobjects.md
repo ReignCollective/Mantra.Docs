@@ -281,8 +281,9 @@ public class DestroyAfter : Component
 }
 ```
 
-Mantra has no prefabs yet, so objects made at run time are built in code like this. To copy a "template" object,
-read its components' values and set them on the new object.
+Building an object in code suits simple things. For anything you would rather set up in the editor, make it a
+prefab and copy it with `Scene.Instantiate`, which also copies any object of the scene: see
+[Prefabs](prefabs.md#spawning-prefabs-from-a-script).
 
 ## Destroying objects and components
 

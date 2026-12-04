@@ -2,12 +2,16 @@
   href: index.md
 - name: Your first script
   href: first-script.md
+- name: Setting up your code editor
+  href: code-editor.md
 - name: The script lifecycle
   href: lifecycle.md
 - name: GameObjects and components
   href: gameobjects.md
 - name: Inspector fields
   href: inspector-fields.md
+- name: Prefabs
+  href: prefabs.md
 - name: Logging and the Console
   href: logging.md
 - name: Time

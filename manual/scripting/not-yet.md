@@ -5,7 +5,6 @@ feature around them. The second column says what to do today.
 
 | Feature | What to do today |
 | --- | --- |
-| Prefabs (saved, reusable objects you copy at run time) | Build objects in code with `Scene.CreateGameObject` and `AddComponent`; `ModelInstances.Instantiate` for FBX models. See [Creating objects](gameobjects.md#creating-objects). |
 | Finding objects by name or tag | Inspector references, or walk the hierarchy (`SceneSearch` in [GameObjects and components](gameobjects.md#finding-objects-in-the-scene)). |
 | Getting a component from an object's children or parents | Walk `GetChild` / `Parent` (`SceneSearch.FindInChildren`). |
 | Coroutines and delayed or repeating calls | Timers in `Update` (see [Time](time.md#timers-and-cooldowns)). |
@@ -27,6 +26,8 @@ feature around them. The second column says what to do today.
 - **Lifecycle methods are real overrides**: `protected override void Update()`, checked by the compiler, not found by
   name. A component that does not override `Update`, `FixedUpdate` or `LateUpdate` costs nothing per frame.
 - **Public properties show in the inspector**, not only public fields. See [Inspector fields](inspector-fields.md).
+- **`Instantiate` belongs to the scene**: `Scene.Instantiate(prefab, position, rotation)`. See
+  [Prefabs](prefabs.md#spawning-prefabs-from-a-script).
 - **Each scene has its own clock and physics.** `Time.DeltaTime` reads the clock of the scene running your code, and
   queries go through `Scene.Physics.Raycast(...)`; there is no global `Physics` class. See [Time](time.md).
 - **Math is .NET's own** `System.Numerics`: `Vector3.UnitY` for up, `Length()` for a vector's length, angles in
