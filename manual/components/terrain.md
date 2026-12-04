@@ -17,7 +17,12 @@ Collider, centered on the parent (or the world origin).
 ## Sculpting and painting
 
 Select a terrain and the Scene view shows the terrain toolbar. Pick a tool, then press and drag on the ground. A ring
-follows the pointer: the outer ring is the brush's reach, the inner one its full-strength middle.
+follows the pointer: the outer ring is the brush's reach, the inner one its full-strength middle. Its color says what a
+stroke would do with the keys you hold: blue for the tool itself, orange when Ctrl reverses it (Lower, Fill), green
+when Shift smooths.
+
+Under the Terrain component's header, the Properties panel says what its file holds: how many tiles, the area they
+cover, the sample spacing and the lowest and highest ground. It follows your edits as you sculpt.
 
 | Tool | What it does |
 | --- | --- |
