@@ -2,3 +2,5 @@
   href: render.md
 - name: Counting GPU work
   href: gpu-work.md
+- name: Built-in test scenes
+  href: test-scenes.md

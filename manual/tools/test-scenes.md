@@ -1,0 +1,44 @@
+# Built-in test scenes
+
+Mantra has a few built-in scenes made for measuring: lots of lights, a pile of physics bodies, a large terrain, a
+meadow full of grass. They are made in code, so they are the same on every machine and every run, and need no project.
+Use them to profile a change before and after, or to render a quick picture of a feature.
+
+Open one in a command-line profiling run with `--profile-scene`, or render it with [`mrender`](render.md):
+
+    Mantra.Editor --profile-run 300 --profile-scene foliage
+    mrender foliage --out meadow.png
+
+## Changing their settings
+
+Each scene has settings, such as how many lights or how dense the grass is. Change them with `--profile-set` (in a
+profiling run) or `--set` (in `mrender`), as `key=value`, as many times as you need:
+
+    # How does grass cost grow with density? Three runs, then compare them.
+    Mantra.Editor --profile-run 300 --profile-scene foliage --profile-set grass.density=3
+    Mantra.Editor --profile-run 300 --profile-scene foliage --profile-set grass.density=12
+    Mantra.Editor --profile-run 300 --profile-scene foliage --profile-set grass.shadows=true
+
+    # The light stress scene with 2,000 lights
+    mrender stress --set lights=2000 --out lights.png
+
+The settings show in the scene's name (`Foliage Test (grass.density=12)`), so the report and the capture say what was
+measured. A key the scene doesn't have, or a value that can't be read, is reported and left at its default.
+`mrender --help-scenes` prints this list.
+
+| Scene | What it is | Settings (default) |
+| --- | --- | --- |
+| `default` | The scene a new project starts with. | none |
+| `stress` | Hundreds of small point and spot lights over a floor of pillars, no sun. | `lights` (512) |
+| `physics` | Boxes and spheres dropped onto ramps. Add `--profile-play` to profile the simulation. | `boxes` (2000), `spheres` (500), `characters` (0) |
+| `characters` | The physics scene with character controllers wandering among the bodies. | `boxes` (2000), `spheres` (500), `characters` (200) |
+| `terrain` | A generated 4 x 4 km terrain seen from a slope. | `tiles` per side (16), `spacing` between samples in meters (1) |
+| `foliage` | Meadows of grass, tall grass and flowers with patches of forest, seen from the grass. | `tiles` per side (4), `grass.density` per square meter (6), `grass.distance` in meters (70), `grass.shadows` (false), `trees.spacing` in meters, 0 for none (7), `trees.shadows` (true) |
+
+## On a software GPU
+
+On a software GPU such as Mesa's llvmpipe, pass times say little about real hardware (see
+[Counting GPU work](gpu-work.md)). There is one more thing to know there: it draws the triangles of a render pass when
+the pass ends, so their time shows on the pass as a whole, not on the smaller passes timed inside it. For example, the
+grass drawn into the shadow maps adds to `GPU.Shadows`, while `GPU.Foliage.Shadows` stays small. On a real GPU each
+timing holds what it says.
