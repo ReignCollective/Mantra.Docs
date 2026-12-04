@@ -40,8 +40,9 @@ Each sample also holds:
 | --- | --- | --- | --- |
 | `Data` | `string` (asset, `.terrain`) | `""` | The terrain file to draw. |
 | `RuntimeData` | `TerrainData` | `null` | A terrain made or loaded in code. When set, it is drawn instead of `Data`. Not saved with the scene. |
-| `Layer1Material` .. `Layer4Material` | `string` (asset, `.mat`) | `""` | Each layer's material. `""`: a plain surface in the layer's color. |
-| `Layer1Color` .. `Layer4Color` | `Vector3` (color) | green, grey, brown, white | Multiplies the layer's material color (linear RGB). |
+| `Layer1Material` .. `Layer4Material` | `string` (asset, `.mat`) | `""` | Each layer's material. `""`: the layer's built-in surface (see below). |
+| `Layer1Color` .. `Layer4Color` | `Vector3` (color) | white | Multiplies the layer's colors (linear RGB). White keeps them as they are. |
+| `BuiltinSurfaces` | `bool` | `true` | Whether layers with no material use the built-in surfaces. Off, they are plain surfaces in the layer's color: set the colors for flat-shaded or stylized ground. |
 | `Layer1Size` .. `Layer4Size` | `float` | 4, 8, 4, 8 | How many meters the layer's textures span before they repeat. |
 | `CastShadows` | `bool` | `true` | Whether the terrain casts shadows from the sun. |
 | `Detail` | `float` (advanced) | `1` | How far each detail level reaches: 1 is the least detail that still blends seamlessly, 2 keeps full detail twice as far. Clamped to 1..4. |
@@ -51,6 +52,23 @@ meters and its grid lines up with the world. The first sample of tile (0, 0) sit
 
 Layer textures are tiled across the world, not per tile, so they continue across tile edges without a break. A
 layer's material can use every map a material has (base color, metallic and roughness, normal, occlusion).
+
+## Built-in surfaces
+
+A new terrain looks like ground straight away: each layer with no material uses a built-in surface, with a color
+image, a normal map and roughness, made by the engine itself when it is first needed (nothing to import or license).
+
+| Layer | Built-in surface |
+| --- | --- |
+| 1 | Grass: short grass in clumps, with yellowed and darker patches. |
+| 2 | Rock: weathered stone with cracks, grain and a little lichen. |
+| 3 | Dirt: packed earth with pebbles and half-buried stones. |
+| 4 | Snow: soft drifts, slightly blue in the hollows. |
+
+Tint a surface with its layer's color (a drier grass, a redder rock), change how often it repeats with the layer's
+size, or replace it with a material of your own. `TerrainLayerTextures.Generate(TerrainSurface.Rock, 1024)` returns the
+images themselves, to save or to use elsewhere. The ground also gets a slow light and dark variation over tens to
+hundreds of meters, so the repeating textures do not show as a pattern.
 
 ## Terrain methods
 
