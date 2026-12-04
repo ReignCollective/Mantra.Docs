@@ -136,7 +136,7 @@ public class Turret : Component
             return;
 
         Quaternion goal = Rotations.LookRotation(toTarget, Vector3.UnitY);
-        Transform.Rotation = Rotations.RotateTowards(Transform.Rotation, goal, DegreesPerSecond * Scene.DeltaTime);
+        Transform.Rotation = Rotations.RotateTowards(Transform.Rotation, goal, DegreesPerSecond * Time.DeltaTime);
     }
 }
 ```
@@ -165,7 +165,7 @@ public class FollowCamera : Component
         if (Target is null)
             return;
 
-        float t = 1f - MathF.Exp(-Smoothing * Scene.DeltaTime);
+        float t = 1f - MathF.Exp(-Smoothing * Time.DeltaTime);
 
         Vector3 goalPosition = Target.TransformPoint(Offset);
         Transform.Position = Vector3.Lerp(Transform.Position, goalPosition, t);

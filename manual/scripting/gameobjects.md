@@ -115,7 +115,7 @@ public class DoorOpener : Component
         // Move a step toward the goal, never past it.
         Vector3 current = Door.Transform.Position;
         Vector3 toGoal = goal - current;
-        float step = Speed * Scene.DeltaTime;
+        float step = Speed * Time.DeltaTime;
         Door.Transform.Position = toGoal.Length() <= step ? goal : current + Vector3.Normalize(toGoal) * step;
     }
 }
@@ -274,7 +274,7 @@ public class DestroyAfter : Component
 
     protected override void Update()
     {
-        _age += Scene.DeltaTime;
+        _age += Time.DeltaTime;
         if (_age >= Seconds)
             GameObject.Destroy();
     }
@@ -327,7 +327,7 @@ public class Follower : Component
 
         Vector3 toTarget = Target.Transform.Position - Transform.Position;
         if (toTarget.Length() > 0.1f)
-            Transform.Position += Vector3.Normalize(toTarget) * Speed * Scene.DeltaTime;
+            Transform.Position += Vector3.Normalize(toTarget) * Speed * Time.DeltaTime;
     }
 }
 ```

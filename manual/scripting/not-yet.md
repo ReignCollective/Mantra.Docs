@@ -27,8 +27,8 @@ feature around them. The second column says what to do today.
 - **Lifecycle methods are real overrides**: `protected override void Update()`, checked by the compiler, not found by
   name. A component that does not override `Update`, `FixedUpdate` or `LateUpdate` costs nothing per frame.
 - **Public properties show in the inspector**, not only public fields. See [Inspector fields](inspector-fields.md).
-- **Time and physics belong to the scene**: `Scene.DeltaTime`, `Scene.Physics.Raycast(...)`. There is no global
-  `Time` or `Physics` class.
+- **Each scene has its own clock and physics.** `Time.DeltaTime` reads the clock of the scene running your code, and
+  queries go through `Scene.Physics.Raycast(...)`; there is no global `Physics` class. See [Time](time.md).
 - **Math is .NET's own** `System.Numerics`: `Vector3.UnitY` for up, `Length()` for a vector's length, angles in
   radians for `Quaternion.CreateFromAxisAngle`. See [Vectors and rotations](math.md).
 - **`CharacterController.Move` takes a velocity** in m/s that it keeps until changed, not a distance for this frame.

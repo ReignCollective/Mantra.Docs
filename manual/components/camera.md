@@ -181,7 +181,7 @@ public class CameraShake : Component
         if (_timeLeft <= 0f)
             return;
 
-        _timeLeft -= Scene.DeltaTime;
+        _timeLeft -= Time.DeltaTime;
         float amount = Strength * MathF.Max(0f, _timeLeft / Duration);   // fades out
         _applied = new Vector3(_random.NextSingle() - 0.5f, _random.NextSingle() - 0.5f, 0f) * 2f * amount;
         Transform.LocalPosition += _applied;

@@ -23,7 +23,7 @@ public class Bobber : Component
 
     protected override void Update()
     {
-        float offset = MathF.Sin(Scene.ElapsedTime * Speed) * Height;
+        float offset = MathF.Sin(Time.ElapsedTime * Speed) * Height;
         Transform.Position = _start + new Vector3(0f, offset, 0f);
     }
 }

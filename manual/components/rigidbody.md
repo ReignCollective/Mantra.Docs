@@ -155,7 +155,7 @@ public class MovingPlatform : Component
             return;
 
         // 0 → 1 → 0 smoothly, using the fixed step's own clock.
-        float t = (1f - MathF.Cos(Scene.FixedTime / SecondsEachWay * MathF.PI)) / 2f;
+        float t = (1f - MathF.Cos(Time.FixedTime / SecondsEachWay * MathF.PI)) / 2f;
         _body.MovePosition(_start + Offset * t);
     }
 }

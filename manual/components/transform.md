@@ -82,7 +82,7 @@ public class TankControls : Component
     protected override void Update()
     {
         Vector2 input = Input.Action("Move").ReadVec2();
-        float dt = Scene.DeltaTime;
+        float dt = Time.DeltaTime;
 
         // Turn about the world's up axis.
         float turn = input.X * TurnDegreesPerSecond * MathF.PI / 180f * dt;
@@ -113,7 +113,7 @@ public class Orbit : Component
     protected override void Update()
     {
         Vector3 center = Center?.Position ?? Vector3.Zero;
-        _angle += DegreesPerSecond * MathF.PI / 180f * Scene.DeltaTime;
+        _angle += DegreesPerSecond * MathF.PI / 180f * Time.DeltaTime;
 
         Transform.Position = center + new Vector3(MathF.Sin(_angle) * Radius, Height, MathF.Cos(_angle) * Radius);
 
