@@ -4,7 +4,7 @@ A collider gives an object a solid shape for physics. Mantra has five: **Box Col
 **Capsule Collider**, **Cylinder Collider** and **Mesh Collider**. They all derive from the abstract `Collider` class.
 (The [Character Controller](character-controller.md) is a collider too.)
 
-Which body a collider belongs to follows Unity's rules:
+Which body a collider belongs to:
 
 - A collider on a GameObject with a [Rigidbody](rigidbody.md), or on a child of one (with no Rigidbody of its own in
   between), is part of that Rigidbody. Several colliders on one Rigidbody make one compound body.

@@ -107,8 +107,7 @@ stream, with their stack traces.
 ## `Debug` and `System.Diagnostics`
 
 .NET has its own `Debug` class in `System.Diagnostics`. If a script has `using System.Diagnostics;` (for `Stopwatch`,
-say) as well as `using Mantra.Engine;`, the name `Debug` is ambiguous and the script does not compile. Unity has the
-same clash. Leave out the `using` and write the full name for the other class (`System.Diagnostics.Stopwatch`), or
+say) as well as `using Mantra.Engine;`, the name `Debug` is ambiguous and the script does not compile. Leave out the `using` and write the full name for the other class (`System.Diagnostics.Stopwatch`), or
 give one of them an alias:
 
 ```csharp

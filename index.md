@@ -9,8 +9,8 @@ This manual is about making games with it, mostly through scripts.
 
 - New to Mantra scripting? Read [Your first script](manual/scripting/first-script.md), then
   [The script lifecycle](manual/scripting/lifecycle.md).
-- Coming from Unity? [Mantra for Unity users](manual/scripting/unity-differences.md) maps what you know to what is
-  here, and lists what is not here yet.
+- Used another engine before? [Not in Mantra yet](manual/scripting/not-yet.md) lists what is not here yet, and the
+  things that may surprise you.
 - Looking up a component? [Components](manual/components/index.md) has a page for each, with every property and
   working examples.
 
@@ -27,7 +27,7 @@ This manual is about making games with it, mostly through scripts.
 | [Input](manual/scripting/input.md) | Input actions, bindings, keyboard, mouse and gamepad |
 | [Vectors and rotations](manual/scripting/math.md) | Coordinates, `Vector3`, `Quaternion`, Euler angles, turning to face things |
 | [Collisions, triggers and raycasts](manual/scripting/physics.md) | Physics messages, queries and layers |
-| [Mantra for Unity users](manual/scripting/unity-differences.md) | The differences, side by side |
+| [Not in Mantra yet](manual/scripting/not-yet.md) | Missing features, workarounds, and surprises |
 
 ## Components
 
