@@ -43,3 +43,10 @@ This manual is about making games with it, mostly through scripts.
 | [Joints](manual/components/joints.md) | Fixed, Ball, Hinge, Slider and Distance joints |
 | [Motion Path](manual/components/motion-path.md) | Moves an object smoothly along a path of nodes |
 | [Probe Volume and Reflection Probe](manual/components/probes.md) | Baked indirect light and reflections |
+
+## Tools
+
+| Page | What it covers |
+| --- | --- |
+| [Rendering from the command line](manual/tools/render.md) | `mrender`: a scene to a PNG with no editor or window |
+| [Counting GPU work](manual/tools/gpu-work.md) | Per-pass pixels, vertices and compute counts that are the same on every GPU |

@@ -1,0 +1,48 @@
+# Rendering from the command line
+
+`mrender` renders a scene through a camera to a PNG, with no editor and no window: for screenshots in docs and store
+pages, before/after pictures of a change, and checking scenes in build scripts. It runs on any Vulkan device, a
+software one included, so it works on servers and CI machines without a GPU.
+
+It is built with Mantra (`src/Mantra.RenderTool`); run it with `dotnet mrender.dll` from its build folder, or put that
+folder on your path.
+
+## Examples
+
+    # The scene's first camera, 1280 x 720, to Level.png
+    mrender Assets/Scenes/Level.scene
+
+    # Full HD through the object named "Trailer Camera", to a chosen file
+    mrender Assets/Scenes/Level.scene --camera "Trailer Camera" --size 1920x1080 --out shots/trailer.png
+
+    # A camera placed by hand, with the terrain's contour lines drawn
+    mrender Assets/Scenes/Island.scene --from 0,300,-400 --to 0,0,0 --fov 50 --terrain contours
+
+    # After two seconds of physics (and scripts, when the project's scripts are built)
+    mrender Assets/Scenes/Tower.scene --simulate 2
+
+A scene's project is the folder above its `Assets` folder; its materials, textures, skies, models, prefabs and terrains
+are found there. When the project's scripts have been built (by opening it in the editor), their components load
+too; otherwise they are left empty and a warning says so.
+
+## Options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `<scene>` | | A `.scene` file, a scene name in the project's `Assets/Scenes`, or a built-in test scene: `default`, `stress`, `physics`, `terrain`. |
+| `--out <file.png>` | the scene's name | Where to write the image. |
+| `--size <W>x<H>` | `1280x720` | The image size in pixels. |
+| `--camera <name>` | the first camera | Render through the camera on the object with this name. |
+| `--from <x,y,z>` `--to <x,y,z>` | | Place the camera by hand: its position, and the point it looks at. |
+| `--fov <degrees>` | `60` | The field of view for `--from`. |
+| `--exposure <ev100>` | the camera's | Override the exposure. |
+| `--lighting <mode>` | `lit` | `lit`, `unlit`, `headlight` (lit plus a light at the camera) or `lightcount` (the light heat map). |
+| `--terrain <overlay>` | `none` | Draw a terrain overlay: `hillshade`, `slope` or `contours` (see [Terrain](../components/terrain.md#seeing-the-shape)). |
+| `--contours <meters>` | from the view | The contour spacing for `--terrain contours`. |
+| `--frames <n>` | `8` | Frames rendered before the image is kept, so anti-aliasing and auto exposure settle. |
+| `--simulate <seconds>` | `0` | Play the scene this long before the picture. |
+| `--project <folder>` | | The project, when the scene file is not inside one. |
+| `--verbose` | | Also print the graphics setup steps. |
+
+It prints one line naming the file it wrote. The exit code is 0 on success, 1 for a mistake in the options and 2 when
+the scene or the camera can't be found.
