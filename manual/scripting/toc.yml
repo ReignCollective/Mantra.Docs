@@ -12,6 +12,8 @@
   href: inspector-fields.md
 - name: Prefabs
   href: prefabs.md
+- name: Scenes and the world
+  href: scenes.md
 - name: Logging and the Console
   href: logging.md
 - name: Time

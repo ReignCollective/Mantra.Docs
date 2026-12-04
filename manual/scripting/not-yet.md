@@ -28,8 +28,9 @@ feature around them. The second column says what to do today.
 - **Public properties show in the inspector**, not only public fields. See [Inspector fields](inspector-fields.md).
 - **`Instantiate` belongs to the scene**: `Scene.Instantiate(prefab, position, rotation)`. See
   [Prefabs](prefabs.md#spawning-prefabs-from-a-script).
-- **Each scene has its own clock and physics.** `Time.DeltaTime` reads the clock of the scene running your code, and
-  queries go through `Scene.Physics.Raycast(...)`; there is no global `Physics` class. See [Time](time.md).
+- **The clock and physics belong to the world**, which every loaded scene shares. `Time.DeltaTime` reads the world's
+  clock, and queries go through `Scene.Physics.Raycast(...)` (the world's physics, which sees every loaded scene);
+  there is no global `Physics` class. See [Scenes and the world](scenes.md) and [Time](time.md).
 - **Math is .NET's own** `System.Numerics`: `Vector3.UnitY` for up, `Length()` for a vector's length, angles in
   radians for `Quaternion.CreateFromAxisAngle`. See [Vectors and rotations](math.md).
 - **`CharacterController.Move` takes a velocity** in m/s that it keeps until changed, not a distance for this frame.
