@@ -203,6 +203,12 @@ meters and its grid lines up with the world. The first sample of tile (0, 0) sit
 Layer textures are tiled across the world, not per tile, so they continue across tile edges without a break. A
 layer's material can use every map a material has (base color, metallic and roughness, normal, occlusion).
 
+On steep ground the layers are laid from the sides as well as from above, so a cliff's texture is not stretched into
+streaks down it; gentle ground is textured from above only, at no extra cost. Where paint mixes two layers, the one
+standing higher at each point shows: the bright parts of a texture (stones, tufts, ridges in snow) count as raised. Rock
+then breaks through grass in ragged clumps rather than fading through it, so paint at 30% shows as scattered patches,
+not a grey tint.
+
 ## Built-in surfaces
 
 A new terrain looks like ground straight away: each layer with no material uses a built-in surface, with a color
