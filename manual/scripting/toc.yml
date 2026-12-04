@@ -8,6 +8,8 @@
   href: gameobjects.md
 - name: Inspector fields
   href: inspector-fields.md
+- name: Prefabs
+  href: prefabs.md
 - name: Logging and the Console
   href: logging.md
 - name: Time
