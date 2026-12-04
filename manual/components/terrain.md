@@ -290,7 +290,9 @@ meters from its first sample.
 In the editor, pick **Generate...** from the Terrain component's menu (the dots at its right). The dialog shows the
 settings below, already sized to your terrain (a 128 m field gets hills, a few kilometres get mountain ranges), and
 **New Seed** picks a different landscape with the same character. **Generate** fills every tile and paints it, as one
-undo step; the dialog remembers your settings for next time. Follow with **Erode All** to weather it.
+undo step; the dialog remembers your settings for next time. **Erosion** weathers the land by rain before it is
+painted (0.3 to start; 0 keeps the raw shape, 1 takes a few seconds on a large terrain); **Erode All** weathers it
+further afterwards.
 
 From code, `TerrainGenerator.Generate(data, settings)` fills every tile with hills, ridged mountains and valleys from a seed, and
 paints them: grass (layer 1) by default, rock (layer 2) on slopes steeper than about 35 degrees, dirt (layer 3) on low
@@ -304,6 +306,7 @@ flat ground, snow (layer 4) above the snow line. The same seed and settings alwa
 | `Ridges` | `0.6` | 0: only rolling hills; 1: only sharp ridged mountains. |
 | `Warp` | `0.35` | How much shapes are bent into natural curves. |
 | `SnowLine` | `300` | Height above which snow is painted. |
+| `Erosion` | `0` | How weathered the land is, 0..1: up to 10 passes of water erosion over everything before painting. |
 
 `TerrainGenerator.Paint(data, snowLine)` repaints from the heights alone, and `TerrainGenerator.Pack(a, b, c, d)` turns
 four layer weights into the value a `Paint` sample holds.
