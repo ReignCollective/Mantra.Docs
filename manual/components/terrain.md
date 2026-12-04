@@ -17,7 +17,7 @@ Collider, centered on the parent (or the world origin).
 ## Sculpting and painting
 
 Select a terrain and the Scene view shows the terrain toolbar. Pick a tool, then press and drag on the ground. A ring
-follows the pointer: the outer ring is the brush's reach, the inner one its full-strength middle. Its color says what a
+follows the pointer: the outer ring is the brush's reach, the inner one its full-strength middle (it grows as **Soft** goes down). Its color says what a
 stroke would do with the keys you hold: blue for the tool itself, orange when Ctrl reverses it (Lower, Fill), green
 when Shift smooths.
 
@@ -29,9 +29,9 @@ cover, the sample spacing and the lowest and highest ground. It follows your edi
 | **Select** | No brush: the object's move handle, as for any object. |
 | **Raise / Lower** | Pushes the ground up. Hold still to keep building. Hold Ctrl to lower instead. |
 | **Smooth** | Evens out bumps and sharp edges. |
-| **Flatten** | Levels the ground to the height where the stroke began: paths, building plots, ledges. |
+| **Flatten** | Levels the ground to the height where the stroke began: paths, building plots, ledges. Tick **Level to** to level every stroke to one height instead (a level ring shows it); Ctrl+click the ground to pick one up. |
 | **Roughen** | Adds natural-looking bumps, sized to the brush. |
-| **Terrace** | Cuts the slopes into steps (2 m apart), with softened edges. |
+| **Terrace** | Cuts the slopes into steps, **Step** meters apart (2 by default), with softened edges. |
 | **Erode** | Weathers the ground as rain would: water runs downhill and carves branching gullies, leaving sediment where it slows. Hold to wear deeper. **Erode All** does the whole terrain at once. |
 | **Paint** | Paints the chosen layer (1 to 4). Repeated strokes blend toward it. |
 | **Hole / Fill** | Opens the ground (Ctrl closes it again). Holes follow the grid, one square per sample spacing. |
@@ -40,7 +40,7 @@ cover, the sample spacing and the lowest and highest ground. It follows your edi
 
 | Key | Action |
 | --- | --- |
-| Ctrl (Cmd on macOS) while stroking | Reverses the tool: Raise lowers, Hole fills. |
+| Ctrl (Cmd on macOS) while stroking | Reverses the tool: Raise lowers, Hole fills. With Flatten, a click picks up the ground's height to level to. |
 | Shift while stroking | Smooths, whatever the tool (except Paint and Hole). With Ramp, keeps the ramp level at its start's height. |
 | `[` and `]` | Brush size, smaller and larger. |
 | Shift + `[` and `]` | Brush strength, down and up. |
@@ -48,6 +48,8 @@ cover, the sample spacing and the lowest and highest ground. It follows your edi
 
 - **Size** is the brush radius in meters; **Strength** goes from 0 to 1. A held brush builds up at the same rate on
   any machine, however fast it draws.
+- **Soft** is how much of the brush fades out toward its edge: 0 is a hard-edged disc for crisp cliffs and plateaus,
+  1 fades all the way from the middle for gentle hills. It is 0.7 to start.
 - Every stroke is one step of Edit > Undo, however long it was.
 - Sculpting is off while the game plays; stop first.
 - Saving the scene also writes every terrain changed since, to its own `.terrain` file.
