@@ -62,6 +62,7 @@ The label is the member's name with spaces before capitals: `MoveSpeed` shows as
 | `Vector2`, `Vector3` | Two or three number fields |
 | `Vector3` marked `[Color]` | A color swatch and picker (linear RGB) |
 | `string` marked `[Asset(".ext")]` | A list of the project's files with that extension |
+| `SceneReference` | A slot for a scene file: drag one from the Assets panel, or pick it from a list. See [Scenes and the world](scenes.md#scene-fields) |
 | `GameObject` | A list of the scene's objects, then the project's prefabs, to pick from |
 | A component type (`Light`, `Rigidbody`, one of your scripts) | A list of the objects that have one |
 | `Quaternion`, `MeshHandle`, arrays (`T[]`) and lists (`List<T>`) of any type above | Saved, and listed read-only: set them from code |
