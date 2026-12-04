@@ -5,6 +5,9 @@ Position, rotation and scale of a GameObject, and its place in the parent/child 
 Every GameObject has exactly one Transform, from creation until it is destroyed. It cannot be added or removed. In a
 script, `Transform` (or `GameObject.Transform`) gets it.
 
+UI objects have a [RectTransform](ui.md#recttransform) instead: a Transform with a rectangle, anchors and a pivot. It
+has everything on this page too.
+
 Conventions: left-handed, +X right, +Y up, +Z forward, meters, rotations as quaternions, Euler angles in degrees.
 See [Vectors and rotations](../scripting/math.md).
 

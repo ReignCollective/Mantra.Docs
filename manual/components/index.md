@@ -22,6 +22,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Joints](joints.md) | Fixed, Ball, Hinge, Slider and Distance joints between Rigidbodies. |
 | [Motion Path](motion-path.md) | Moves an object along a smooth path of nodes; camera fly-throughs. Includes Path Node. |
 | [Probe Volume and Reflection Probe](probes.md) | Baked bounce light and reflections. |
+| [Game UI](ui.md) | Canvas, Canvas Scaler, RectTransform, Image and Canvas Group: menus and HUDs. |
 
 Your own scripts are components too: see [Scripting](../scripting/index.md).
 
@@ -38,5 +39,5 @@ light.Type = LightType.Point;
 ```
 
 Right click in the Hierarchy for ready-made objects: **Create 3D Object** (Cube, Sphere, Floor, Terrain), **Create Lighting**
-(Light Probe Volume, Reflection Probe) and **Create Motion Path**. For anything else, **Create Empty** and add the
+(Light Probe Volume, Reflection Probe), **Create UI** (Canvas, Panel, Image) and **Create Motion Path**. For anything else, **Create Empty** and add the
 components.

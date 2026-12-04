@@ -61,6 +61,8 @@ The label is the member's name with spaces before capitals: `MoveSpeed` shows as
 | An `enum` | A dropdown of its values |
 | `Vector2`, `Vector3` | Two or three number fields |
 | `Vector3` marked `[Color]` | A color swatch and picker (linear RGB) |
+| `Vector4` marked `[Color]` | A color swatch and picker with alpha (linear RGB, alpha in W) |
+| A number marked `[Range(min, max)]` | A slider with a number field, both kept between min and max |
 | `string` marked `[Asset(".ext")]` | A list of the project's files with that extension |
 | `SceneReference` | A slot for a scene file: drag one from the Assets panel, or pick it from a list. See [Scenes and the world](scenes.md#scene-fields) |
 | `GameObject` | A list of the scene's objects, then the project's prefabs, to pick from |
@@ -113,7 +115,8 @@ inspector shows a value, never how it is saved.
 | --- | --- | --- |
 | `[SerializeField]` | A private or protected field | Saves and shows it. `Name = "..."` saves (and labels) it under another name. |
 | `[DontSerialize]` | A public field or property | Keeps it out of the scene file and the inspector. |
-| `[Color]` | A `Vector3` | Edits it with a color picker. The value is linear RGB, 0 to 1 per channel. |
+| `[Color]` | A `Vector3` or `Vector4` | Edits it with a color picker. The value is linear RGB, 0 to 1 per channel (a `Vector4` has alpha in W). |
+| `[Range(0f, 1f)]` | A number | Edits it with a slider between the two values. Scripts can still set any value. |
 | `[Asset(".mat")]` | A `string` | Picks a file of the project with that extension (`.mat`, `.physmat`, `.fbx`, `.png`, `.hdr`, `.scene`...). |
 | `[Advanced]` | Any shown member | Moves it under a collapsed **Advanced** foldout at the end of the component. |
 | `[ShowWhen("Other", value)]` | Any shown member | Shows it only while the member named `Other` equals `value`. |
