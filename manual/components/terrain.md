@@ -245,14 +245,19 @@ meters from its first sample.
 
 ## Generating terrain
 
-`TerrainGenerator.Generate(data, settings)` fills every tile with hills, ridged mountains and valleys from a seed, and
+In the editor, pick **Generate...** from the Terrain component's menu (the dots at its right). The dialog shows the
+settings below, already sized to your terrain (a 128 m field gets hills, a few kilometres get mountain ranges), and
+**New Seed** picks a different landscape with the same character. **Generate** fills every tile and paints it, as one
+undo step; the dialog remembers your settings for next time. Follow with **Erode All** to weather it.
+
+From code, `TerrainGenerator.Generate(data, settings)` fills every tile with hills, ridged mountains and valleys from a seed, and
 paints them: grass (layer 1) by default, rock (layer 2) on slopes steeper than about 35 degrees, dirt (layer 3) on low
 flat ground, snow (layer 4) above the snow line. The same seed and settings always make the same terrain.
 
 | Setting | Default | Description |
 | --- | --- | --- |
 | `Seed` | `1` | Picks the shape. |
-| `Height` | `400` | The height of the tallest mountains, in meters. |
+| `Height` | `400` | The scale of the heights, in meters: the highest peaks reach about half of it, most ground much less. |
 | `FeatureSize` | `2000` | The size of the largest features (mountain ranges), in meters. |
 | `Ridges` | `0.6` | 0: only rolling hills; 1: only sharp ridged mountains. |
 | `Warp` | `0.35` | How much shapes are bent into natural curves. |
