@@ -26,6 +26,7 @@ This manual is about making games with it, mostly through scripts.
 | [Time](manual/scripting/time.md) | Delta time, fixed steps, timers, pausing, frame rate |
 | [Input](manual/scripting/input.md) | Input actions, bindings, keyboard, mouse and gamepad |
 | [Vectors and rotations](manual/scripting/math.md) | Coordinates, `Vector3`, `Quaternion`, Euler angles, turning to face things |
+| [Noise](manual/scripting/noise.md) | Smooth random patterns for terrain, textures and motion: fractal, ridged, warped, cellular |
 | [Collisions, triggers and raycasts](manual/scripting/physics.md) | Physics messages, queries and layers |
 | [Not in Mantra yet](manual/scripting/not-yet.md) | Missing features, workarounds, and surprises |
 
