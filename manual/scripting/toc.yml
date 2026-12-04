@@ -10,6 +10,8 @@
   href: gameobjects.md
 - name: Inspector fields
   href: inspector-fields.md
+- name: The Add Component menu
+  href: component-menu.md
 - name: Prefabs
   href: prefabs.md
 - name: Scenes and the world
