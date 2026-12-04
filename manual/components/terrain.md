@@ -268,6 +268,21 @@ the same GameObject, so `Center` is not used.
 - When the terrain is edited, only the tiles that changed are rebuilt, on the next physics step.
 - Raycasts and other queries (`Scene.Physics.Raycast`, ...) hit it like any collider.
 
+## Seeing the shape
+
+The Scene view's **Terrain** dropdown (in its toolbar) draws the land's shape over every terrain, to judge it at a
+glance whatever the lighting and materials:
+
+| Overlay | What it shows |
+| --- | --- |
+| **Normal** | The terrain as the view's lighting shows it. |
+| **Hillshade** | Grey relief shading from a fixed light in the north-west, 45 degrees up, as on a map. Every ridge, gully and brush stroke shows. |
+| **Slope** | Steepness bands over the relief: green below 15 degrees (walkable), yellow to 30, orange to 45, red to 60 and purple above (cliffs). |
+| **Contours** | Lines of equal height over the normal look: thin lines every interval, a bold one every fifth. The interval follows the zoom (1, 2 or 5 times a power of ten meters). |
+
+The dropdown is highlighted while an overlay is on. It is a view setting, saved with the editor layout and never in
+the scene, and the Game view never shows it.
+
 ## TerrainData
 
 `TerrainData` is the terrain itself, the same thing a `.terrain` file holds. Make one in code and give it to a
@@ -283,11 +298,57 @@ meters from its first sample.
 | `GetTile(int x, int z)`, `Tiles`, `TileCount` | The tiles. A `TerrainTile` has `Heights`, `Holes` and `Paint` arrays of 257 x 257 samples. |
 | `SetHeight(long sx, long sz, float height)` | Sets one sample's height, counted in samples from the first one, in every tile that shares it. |
 | `SetHole(long sx, long sz, bool open)` | Opens or closes the ground at one sample. |
+| `SampleAt(float x, float z)` | The sample nearest a point, as `(X, Z)` sample numbers for the calls below. |
+| `GetHeights(long x0, long z0, int width, int depth, Span<float> heights, float missing = NaN)` | Copies a rectangle of heights, row by row (`width` samples along X, then the next row in Z), across tile edges. Samples with no tile get `missing`. Returns how many had a tile. Much faster than one call per sample. |
+| `SetHeights(long x0, long z0, int width, int depth, ReadOnlySpan<float> heights, beforeChange = null)` | Writes a rectangle of heights laid out the same way, into every tile that shares them. NaN entries and samples with no tile are left alone. Only the part written is sent to the GPU and the collider again. `beforeChange` is called with each tile before it first changes (to keep an undo copy with `Capture`). Returns the tiles that changed. |
+| `GetPaint(...)`, `SetPaint(...)` | The same for paint weights (`uint`, four layers of 0..255, layer 1 in the lowest byte). |
 | `MarkChanged(TerrainTile tile)` | Call after writing a tile's arrays directly, so the terrain is drawn and collided with again. |
 | `TryGetHeight(float x, float z, out float height)` | The height at a point; false off the terrain or over a hole. |
 | `GetNormal(float x, float z)`, `IsHole(float x, float z)` | The surface direction, and whether a point is open. |
 | `Raycast(Ray ray, float maxDistance, out float distance)` | The first hit along a ray, in the terrain's space. |
 | `Save(string path)`, `Load(string path)` | Writes and reads `.terrain` files (compressed). |
+
+Read, change and write back a whole area in one go with `GetHeights` and `SetHeights`. This script digs a round pond
+wherever it is placed on a terrain:
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+public class Pond : Component
+{
+    public Terrain? Ground;
+    public float Radius = 6f;    // meters
+    public float Depth = 1.5f;   // meters below the ground at the middle
+
+    protected override void Start()
+    {
+        if (Ground?.TerrainData is not { } data)
+            return;
+
+        // This object's position in the terrain's own space (meters from its first sample).
+        Vector3 center = Ground.Transform.InverseTransformPoint(Transform.Position);
+
+        int r = (int)MathF.Ceiling(Radius / data.Spacing);
+        (long cx, long cz) = data.SampleAt(center.X, center.Z);
+        int size = 2 * r + 1;
+        var heights = new float[size * size];
+        data.GetHeights(cx - r, cz - r, size, size, heights);
+
+        for (int z = 0; z < size; z++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float d = MathF.Sqrt((x - r) * (x - r) + (z - r) * (z - r)) * data.Spacing / Radius;
+                if (d < 1f)
+                    heights[z * size + x] -= Depth * (0.5f + 0.5f * MathF.Cos(d * MathF.PI));   // a smooth bowl
+            }
+        }
+
+        data.SetHeights(cx - r, cz - r, size, size, heights);
+    }
+}
+```
 
 ## Generating terrain
 
