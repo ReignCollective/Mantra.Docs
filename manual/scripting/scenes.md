@@ -18,6 +18,24 @@ Lighting. The world has one **active scene** (the first one loaded, unless you c
 light and background are what the cameras see. Lights, renderers and baked lighting come from every loaded scene.
 The Game view uses the first camera of the active scene, or of the other scenes if it has none.
 
+## Several scenes in the editor
+
+The editor can open scenes alongside the one you are editing:
+
+- **File > Open Additive** lists the project's scenes; or right-click a scene in the **Assets** panel and choose
+  **Open Additive**.
+- The **Hierarchy** then shows a row for each open scene, with its objects under it. A `*` before a scene's name
+  means it has unsaved changes, and `(active)` marks the active scene.
+- Right-click a scene's row for **Set Active Scene**, **Save Scene** and **Close Scene**. The Create items there add
+  the new object to that scene. Otherwise new objects go to the active scene (or under the selected object), and
+  so do models and prefabs dropped into the Scene view.
+- **Save** (Ctrl+S) saves every open scene that has changes. Undo works across all of them.
+- **Play** runs every open scene together, in one world, exactly as a game would load them.
+- The **Scene Lighting** panel edits the active scene's lighting.
+- The scenes stay open the next time the project opens. **File > Open** and **New Scene** start over with one scene.
+
+Objects can be dragged anywhere within their own scene, but not into another scene yet.
+
 ## Reaching the world from a script
 
 A component reaches its world through its scene: `Scene.World`.
