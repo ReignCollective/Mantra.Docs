@@ -16,7 +16,11 @@ Collider, centered on the parent (or the world origin).
 
 ## Sculpting and painting
 
-Select a terrain and the Scene view shows the terrain toolbar. Pick a tool, then press and drag on the ground. A ring
+Select a terrain and the Scene view shows the **Terrain Tools** panel, floating at its top left. From top to bottom it
+holds the tool list, the **Add / Remove Tiles** button, the brush's **Size**, **Strength** and **Soft**, and under a line
+the picked tool's own settings. Drag the panel's title to move it out of the way.
+
+Pick a tool, then press and drag on the ground. A ring
 follows the pointer: the outer ring is the brush's reach, the inner one its full-strength middle (it grows as **Soft** goes down). Its color says what a
 stroke would do with the keys you hold: blue for the tool itself, orange when Ctrl reverses it (Lower, Fill), green
 when Shift smooths.
@@ -37,13 +41,12 @@ cover, the sample spacing and the lowest and highest ground. It follows your edi
 | **Hole / Fill** | Opens the ground (Ctrl closes it again). Holes follow the grid, one square per sample spacing. |
 | **Ramp** | Press where a ramp starts, drag to where it ends and let go: a straight slope between the two heights, as wide as the brush. Roads, paths up a hill, access ramps. |
 | **Stamp** | Adds a whole landform with one click, as wide as the brush: a hill, mountain, mesa, crater or volcano. Ctrl+click carves it in. |
-| **Tiles** | Grows or shrinks the terrain a tile at a time (see below). |
 
 | Key | Action |
 | --- | --- |
 | Ctrl (Cmd on macOS) while stroking | Reverses the tool: Raise lowers, Hole fills. With Flatten, a click picks up the ground's height to level to. |
 | Shift while stroking | Smooths, whatever the tool (except Paint and Hole). With Ramp, keeps the ramp level at its start's height. |
-| `1` to `9`, `0` | Pick a tool, in the toolbar's order: `1` Raise / Lower, `2` Smooth, `3` Flatten, `4` Roughen, `5` Terrace, `6` Erode, `7` Paint, `8` Hole / Fill, `9` Ramp, `0` Stamp. |
+| `1` to `9`, `0` | Pick a tool, in the list's order: `1` Raise / Lower, `2` Smooth, `3` Flatten, `4` Roughen, `5` Terrace, `6` Erode, `7` Paint, `8` Hole / Fill, `9` Ramp, `0` Stamp. |
 | `Q`, `E`, `R` | Back to the move, rotate or scale handle (the Select tool). |
 | `[` and `]` | Brush size, smaller and larger. |
 | Shift + `[` and `]` | Brush strength, down and up. |
@@ -65,7 +68,7 @@ droplets start under the brush, run downhill, pick up soil where they speed up a
 ground flattens. Over a few seconds of holding, the slopes gain branching gullies and ridges and the valleys fill a
 little. Strength sets how much rain falls each moment; erosion only ever wears ground down and moves it downhill.
 
-With Erode picked, **Erode All** under the toolbar rains on the whole terrain at once, as one undo step. Click it again
+With Erode picked, **Erode All** at the bottom of the panel rains on the whole terrain at once, as one undo step. Click it again
 to weather further. On a large terrain this takes a moment.
 
 ### Crumbling cliffs
@@ -88,7 +91,7 @@ strength. Hold Shift to keep it level, for a flat road along a hillside. Escape 
 
 ### Stamps
 
-**Stamp** builds a landform in one click. Pick its shape and **Height** on the second toolbar row; **Size** sets how
+**Stamp** builds a landform in one click. Pick its **Shape** and **Height** at the bottom of the panel; **Size** sets how
 far it spreads and **Strength** scales its height (at 1 it rises the full Height). Under the pointer, an outline across
 its middle shows the shape it will add. The landform is added on top of the ground already there, so a hill stamped on
 a slope keeps the slope, and stamping again on the same spot builds higher.
@@ -106,20 +109,21 @@ Ctrl+click carves the shape in instead: a mountain becomes a pit, a crater a mou
 
 ### Painting by slope and height
 
-With **Paint** picked, a second row of the toolbar limits where paint lands. **Slope** takes a range in degrees
-(0 is flat ground, 90 a sheer wall), and **Heights**, when ticked, a range of world heights in meters. Both edges are
+With **Paint** picked, the bottom of the panel limits where paint lands. **Slope** takes a range in degrees
+(0 is flat ground, 90 a sheer wall), and **Only between heights**, when ticked, a range of world heights in meters. Both edges are
 soft, so paint fades in over a few degrees and half a meter rather than stopping in a hard line. The brush keeps those
 limits too, so you can sweep a large brush over a whole mountainside and only the cliffs turn to rock.
 
 **Paint All** paints the chosen layer everywhere those limits allow, across every tile, as one undo step. A typical
-pass on fresh hills: layer 2 with slope 30 to 90 for rock, then layer 4 with Heights from 60 up for snow.
+pass on fresh hills: layer 2 with slope 30 to 90 for rock, then layer 4 between heights 60 and up for snow.
 
 ### Growing the terrain
 
-With **Tiles** picked, the Scene view outlines the terrain's tiles and the free places along its edges. Click a free
+Click **Add / Remove Tiles** in the panel and it lights up blue: the Scene view outlines the terrain's tiles and the free places along its edges. Click a free
 place to add a tile there: it starts from its neighbours' edges (heights, paint and holes), so the ground carries on
 without a step, and inside it blends smoothly between them. Ctrl+click a tile to remove it; the last tile always stays.
-Each click is one undo step. Build any shape this way, from a single field to a long valley or an island chain.
+Each click is one undo step. Build any shape this way, from a single field to a long valley or an island chain. Click
+the button again (or pick a tool, or press a tool's key) to go back to sculpting.
 
 Brushes are available in code too, as `TerrainBrush`:
 
