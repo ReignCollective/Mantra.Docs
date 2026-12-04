@@ -6,7 +6,7 @@ Mantra uses .NET's own math types from `System.Numerics`: `Vector2`, `Vector3`, 
 
 ## Coordinates and units
 
-Mantra's conventions are Unity's:
+Mantra's conventions:
 
 - **Left-handed, Y up**: +X is right, +Y is up, +Z is forward.
 - **Meters** for distances, **seconds** for time, **kilograms** for mass.

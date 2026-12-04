@@ -201,5 +201,5 @@ public class FrameRateCycler : Component
 
 ## Not here yet
 
-There is no time scale (Unity's `Time.timeScale`) for slow motion, and no real-time clock that keeps running while the
+There is no time scale for slow motion, and no real-time clock that keeps running while the
 game is paused. For a real-time clock, `System.Diagnostics.Stopwatch` works.

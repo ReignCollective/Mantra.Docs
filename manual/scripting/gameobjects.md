@@ -175,7 +175,7 @@ public static class SceneSearch
             Collect(scene.GetRoot(i), results, scratch);
     }
 
-    /// <summary>The first component of type T on this object or below it, or null (Unity's GetComponentInChildren).</summary>
+    /// <summary>The first component of type T on this object or below it, or null.</summary>
     public static T? FindInChildren<T>(Transform root) where T : Component
     {
         if (root.GameObject.GetComponent<T>() is { } here)
@@ -301,9 +301,8 @@ if (GameObject.GetComponent<Light>() is { } light)
 
 A Transform cannot be removed on its own: destroy its GameObject instead.
 
-**A destroyed object is not `null`.** Unlike Unity, where a destroyed object compares equal to `null`, a Mantra
-reference to a destroyed object stays a normal reference. Check `IsDestroyed` (on the GameObject or the component)
-when you hold references to objects that might go away:
+**A destroyed object is not `null`.** A reference to a destroyed object stays a normal reference. Check `IsDestroyed`
+(on the GameObject or the component) when you hold references to objects that might go away:
 
 ```csharp
 using System.Numerics;

@@ -1,0 +1,37 @@
+# Not in Mantra yet
+
+Mantra is young. These features are not in the engine yet; they are worth knowing about before you plan a game
+feature around them. The second column says what to do today.
+
+| Feature | What to do today |
+| --- | --- |
+| Prefabs (saved, reusable objects you copy at run time) | Build objects in code with `Scene.CreateGameObject` and `AddComponent`; `ModelInstances.Instantiate` for FBX models. See [Creating objects](gameobjects.md#creating-objects). |
+| Finding objects by name or tag | Inspector references, or walk the hierarchy (`SceneSearch` in [GameObjects and components](gameobjects.md#finding-objects-in-the-scene)). |
+| Getting a component from an object's children or parents | Walk `GetChild` / `Parent` (`SceneSearch.FindInChildren`). |
+| Coroutines and delayed or repeating calls | Timers in `Update` (see [Time](time.md#timers-and-cooldowns)). |
+| A time scale for slow motion | None yet. |
+| Loading another scene from a script | None yet. |
+| `LookAt`, `Translate` and `Rotate` helpers on Transform | Set `Position` and `Rotation`; `Rotations.LookRotation` in [Vectors and rotations](math.md#turning-to-face-something). |
+| Converting between screen points and rays or world points | None yet. |
+| Mouse-over and click messages on objects | Raycast from the camera yourself. |
+| Changing one renderer's material values (its color, say) | Switch between material files. |
+| Header, tooltip and range attributes for the inspector | None yet. |
+| Editing arrays and lists in the inspector | Saved, but read-only in the inspector; set them from code. |
+| Locking or hiding the cursor, gamepad rumble, several gamepads | None yet. |
+| Audio, animation, particles, in-game UI | Not in the engine yet. |
+
+## Things that may surprise you
+
+- **A destroyed object is not `null`.** A reference to a destroyed GameObject or component stays a normal reference:
+  check `IsDestroyed`. See [Destroying objects](gameobjects.md#destroying-objects-and-components).
+- **Lifecycle methods are real overrides**: `protected override void Update()`, checked by the compiler, not found by
+  name. A component that does not override `Update`, `FixedUpdate` or `LateUpdate` costs nothing per frame.
+- **Public properties show in the inspector**, not only public fields. See [Inspector fields](inspector-fields.md).
+- **Time and physics belong to the scene**: `Scene.DeltaTime`, `Scene.Physics.Raycast(...)`. There is no global
+  `Time` or `Physics` class.
+- **Math is .NET's own** `System.Numerics`: `Vector3.UnitY` for up, `Length()` for a vector's length, angles in
+  radians for `Quaternion.CreateFromAxisAngle`. See [Vectors and rotations](math.md).
+- **`CharacterController.Move` takes a velocity** in m/s that it keeps until changed, not a distance for this frame.
+- **Light intensities are physical**: lux and candela. See [Light](../components/light.md).
+- **A sleeping Rigidbody's contacts end**, so `OnCollisionExit` runs when a body falls asleep. See
+  [Collisions, triggers and raycasts](physics.md#collision-messages).

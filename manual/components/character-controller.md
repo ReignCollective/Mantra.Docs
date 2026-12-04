@@ -55,8 +55,8 @@ Setting the Transform's position teleports the character.
 
 - How high a jump goes: a jump speed `v` reaches `v² / (2 × 9.81)` meters under normal gravity, so 5 m/s is about
   1.3 m. To jump `h` meters, use `MathF.Sqrt(2f * 9.81f * h)`.
-- Unlike Unity's, Mantra's `Move` takes a velocity, not a distance for this frame, and it is remembered. Do not
-  multiply it by `Scene.DeltaTime`.
+- `Move` takes a velocity, not a distance for this frame, and it is remembered. Do not multiply it by
+  `Scene.DeltaTime`.
 - A camera for a first-person player goes on a child object at eye height, so it turns and moves with the player.
 
 ## Examples
