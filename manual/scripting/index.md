@@ -77,7 +77,9 @@ Mantra uses .NET's own `System.Numerics` types for math, not types of its own. S
 
 Any of these adds a script to an object:
 
-- Select the object, then in the Properties panel press **Add Component** and pick the script.
+- Select the object, then in the Properties panel press **Add Component** and pick the script from the Scripts folder,
+  or type its name. See [The Add Component menu](component-menu.md), which also shows how to file it in a folder of
+  your own.
 - Drag the script from the Assets panel onto the object in the Hierarchy (or onto it in the Scene view).
 - Select the object, then right click the script in the Assets panel > **Add to Selected Object**.
 

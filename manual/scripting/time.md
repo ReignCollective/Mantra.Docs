@@ -2,10 +2,12 @@
 
 Scripts read the game clock through the static `Time` class: `Time.DeltaTime`, `Time.ElapsedTime` and the rest.
 
-**Each scene has its own clock.** Play starts it at zero and Stop throws it away, and pausing a scene stops its clock
-only. `Time` always reads the clock of the scene whose code is running, so a script never sees another scene's time.
-The same values are on the scene itself (`Scene.DeltaTime` and so on, through a component's `Scene` property), for
-code that holds a scene and is not running inside it, such as editor tools. Outside a playing scene, `Time` reads zero.
+**The clock belongs to the world.** A running game is a [world](scenes.md): one or more scenes loaded together,
+sharing one clock, one update loop and one physics simulation. Play starts the clock at zero and Stop throws it away;
+pausing pauses every scene in the world. `Time` reads the clock of the world whose code is running, so every script
+in every loaded scene sees the same time. The same values are on the world itself (`Scene.World.DeltaTime` and so on)
+and, as a shortcut, on each scene (`Scene.DeltaTime`), for code that holds a scene and is not running inside it, such
+as editor tools. Outside a playing world, `Time` reads zero.
 
 | Property | What it is |
 | --- | --- |

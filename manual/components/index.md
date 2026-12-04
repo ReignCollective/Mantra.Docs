@@ -25,7 +25,9 @@ Your own scripts are components too: see [Scripting](../scripting/index.md).
 
 ## Adding a component
 
-In the editor, select an object and press **Add Component** in the Properties panel. From a script:
+In the editor, select an object and press **Add Component** in the Properties panel. Components are sorted into
+folders (Colliders, Lighting, Physics and so on), and you can type to search them all: see
+[The Add Component menu](../scripting/component-menu.md). From a script:
 
 <!-- fragment -->
 ```csharp
