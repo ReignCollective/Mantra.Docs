@@ -32,6 +32,7 @@ cover, the sample spacing and the lowest and highest ground. It follows your edi
 | **Flatten** | Levels the ground to the height where the stroke began: paths, building plots, ledges. |
 | **Roughen** | Adds natural-looking bumps, sized to the brush. |
 | **Terrace** | Cuts the slopes into steps (2 m apart), with softened edges. |
+| **Erode** | Weathers the ground as rain would: water runs downhill and carves branching gullies, leaving sediment where it slows. Hold to wear deeper. **Erode All** does the whole terrain at once. |
 | **Paint** | Paints the chosen layer (1 to 4). Repeated strokes blend toward it. |
 | **Hole / Fill** | Opens the ground (Ctrl closes it again). Holes follow the grid, one square per sample spacing. |
 | **Ramp** | Press where a ramp starts, drag to where it ends and let go: a straight slope between the two heights, as wide as the brush. Roads, paths up a hill, access ramps. |
@@ -50,6 +51,16 @@ cover, the sample spacing and the lowest and highest ground. It follows your edi
 - Every stroke is one step of Edit > Undo, however long it was.
 - Sculpting is off while the game plays; stop first.
 - Saving the scene also writes every terrain changed since, to its own `.terrain` file.
+
+### Erosion
+
+Hills raised with a brush, generated or imported often look too smooth. **Erode** simulates rain: thousands of water
+droplets start under the brush, run downhill, pick up soil where they speed up and drop it where they slow down or the
+ground flattens. Over a few seconds of holding, the slopes gain branching gullies and ridges and the valleys fill a
+little. Strength sets how much rain falls each moment; erosion only ever wears ground down and moves it downhill.
+
+With Erode picked, **Erode All** under the toolbar rains on the whole terrain at once, as one undo step. Click it again
+to weather further. On a large terrain this takes a moment.
 
 ### Ramps
 
@@ -99,7 +110,7 @@ public class HillMaker : Component
 
 | `TerrainBrush` member | Default | Description |
 | --- | --- | --- |
-| `Tool` | `Raise` | `Raise`, `Lower`, `Smooth`, `Flatten`, `Noise`, `Terrace`, `Paint`, `Hole` or `Fill`. |
+| `Tool` | `Raise` | `Raise`, `Lower`, `Smooth`, `Flatten`, `Noise`, `Terrace`, `Paint`, `Hole`, `Fill` or `Erode`. |
 | `Radius` | `8` | Meters. |
 | `Strength` | `0.5` | 0..1. Raise and Lower move the middle by a tenth of the radius at full strength. |
 | `Falloff` | `0.7` | The soft share of the radius: 0 is a hard-edged disc, 1 fades from the very middle. |
@@ -111,7 +122,7 @@ public class HillMaker : Component
 | `MinHeight`, `MaxHeight` | no limit | Paint lands only between these heights, in the terrain's own space. |
 | `Apply(data, x, z)` | | One dab centered at (x, z), in meters from the terrain's first sample. Returns the tiles it changed. |
 | `ApplyRamp(data, from, to)` | | A straight ramp from `from` to `to` (X and Z in meters from the terrain's first sample, Y the height), `Radius` wide on each side. Ignores `Tool`. Returns the tiles it changed. |
-| `ApplyEverywhere(data)` | | The tool once over every tile at full weight (no falloff). With Paint and the limits above, paints a whole terrain by rule. Returns the tiles it changed. |
+| `ApplyEverywhere(data)` | | The tool once over every tile at full weight (no falloff). With Paint and the limits above, paints a whole terrain by rule; with Erode, rains on all of it (tiles together, so gullies cross their edges). Returns the tiles it changed. |
 
 For example, rock on every slope steeper than 35 degrees:
 
