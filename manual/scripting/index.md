@@ -39,6 +39,7 @@ MyGame/
     ProjectSettings/  input actions, time, physics and display settings
     Library/          caches the editor makes for itself (safe to delete)
     MyGame.csproj     written by the editor, so code editors understand the scripts
+    MyGame.sln        written by the editor, for code editors that open solutions
 ```
 
 Every `.cs` file anywhere under `Assets/` is a script. Make one from the Assets panel with right click >
@@ -57,7 +58,8 @@ previous build stays loaded, and Play is refused until the errors are fixed.
 
 The editor writes `MyGame.csproj` into the project folder so that Visual Studio Code, Rider or Visual Studio know which
 files are scripts and where `Mantra.Engine` is. That gives you code completion and the engine's own documentation
-comments in tooltips. Do not edit the file: the editor rewrites it whenever the project opens.
+comments in tooltips. Do not edit the file: the editor rewrites it whenever the project opens. See
+[Setting up your code editor](code-editor.md).
 
 Scripts are compiled with **implicit usings** (`System`, `System.Collections.Generic`, `System.Linq` and friends are
 already imported) and **nullable reference types** on, on the latest C# version. Two `using` lines cover almost every

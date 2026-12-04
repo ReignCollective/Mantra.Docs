@@ -73,8 +73,8 @@ The same applies to messages the editor makes for you:
 
 By default the editor uses Visual Studio Code if the `code` command is on your PATH, then Rider, and otherwise
 the program your system uses for `.cs` files (which opens the file but cannot jump to the line). To choose another
-one, set **Settings > Editor > Script Editor > Command** to its command line. `{file}`, `{line}`, `{column}` and
-`{project}` are filled in. For example:
+one, set **Settings > Editor > Script Editor > Command** to its command line. `{file}`, `{line}`, `{column}`,
+`{project}` (the project folder) and `{solution}` (the project's `.sln`) are filled in. For example:
 
 <!-- fragment -->
 ```text
@@ -85,6 +85,10 @@ rider --line {line} {file}
 
 Put double quotes around a part that has spaces of its own, as in the last line. Double-clicking a script in the
 Assets panel uses the same command.
+
+**File > Open in Code Editor** uses it too, without the parts about a file: `code {project} --goto {file}:{line}:{column}`
+becomes `code {project}`, and a command that names no folder or solution gets the solution added. See
+[Setting up your code editor](code-editor.md).
 
 ## Performance
 
