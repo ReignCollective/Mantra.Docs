@@ -10,6 +10,8 @@
   href: light.md
 - name: Terrain and Terrain Collider
   href: terrain.md
+- name: Foliage
+  href: foliage.md
 - name: Rigidbody
   href: rigidbody.md
 - name: Colliders

@@ -41,6 +41,7 @@ cover, the sample spacing and the lowest and highest ground. It follows your edi
 | **Hole / Fill** | Opens the ground (Ctrl closes it again). Holes follow the grid, one square per sample spacing. |
 | **Ramp** | Press where a ramp starts, drag to where it ends and let go: a straight slope between the two heights, as wide as the brush. Roads, paths up a hill, access ramps. |
 | **Stamp** | Adds a whole landform with one click, as wide as the brush: a hill, mountain, mesa, crater or volcano. Ctrl+click carves it in. |
+| **Foliage** | Paints grass and trees (or any prefab) onto the ground. Ctrl or Shift erases. See [Foliage](foliage.md). |
 
 | Key | Action |
 | --- | --- |
@@ -194,6 +195,8 @@ Each sample also holds:
 - **paint**: four weights, one per layer, saying how much of each layer covers the ground there;
 - **a hole flag**: a square with any open corner is open. Nothing is drawn there and nothing collides with it, so a
   hole is the entrance to a cave or a tunnel built from ordinary meshes below.
+
+The file also holds the terrain's [foliage](foliage.md): grass density and placed objects, per tile.
 
 | Spacing | One tile covers | 16 x 16 tiles cover |
 | --- | --- | --- |

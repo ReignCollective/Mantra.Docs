@@ -1,0 +1,177 @@
+# Foliage: grass and trees on a terrain
+
+A terrain can carry **foliage**: grass that covers the ground in its thousands, and objects such as trees, bushes and
+rocks placed one by one. You paint both onto the ground with the Foliage tool, and they stay with the terrain: saved in
+its `.terrain` file, standing on the ground wherever you sculpt it later, and gone where you cut a hole.
+
+Foliage is grouped in **layers**. Each layer is either:
+
+- **Grass**: you paint how thick it grows, and the GPU scatters the plants around the camera every frame from that
+  painted density. Nothing is stored per plant, so a meadow of millions of blades costs a few bytes per square of
+  ground.
+- **Objects** (trees, bushes, rocks): you paint where they stand. Each one is kept, with its size and turn, and at
+  least the layer's **Spacing** from its neighbours.
+
+A layer scatters one or more **prefabs**, each with a weight that says how often it is picked. Mix a few of them for
+variety: short grass with some tall grass and a few flowers, pines with the odd broadleaf tree.
+
+## Painting foliage
+
+1. Select a terrain and pick **Foliage** in the **Terrain Tools** panel's tool list.
+2. Press **+ Grass** or **+ Trees** to add a layer. It starts with the built-in grass, or with built-in pine and
+   broadleaf trees.
+3. Paint on the ground. Ctrl (or Shift) while painting erases.
+
+The brush uses the panel's **Size**, **Strength** and **Soft** as the sculpting brushes do, and the **Slope** and
+**Only between heights** filters under it: grass only on ground flatter than 30 degrees, trees only below the tree
+line. Every stroke is one step of Edit > Undo.
+
+| Setting | What it does |
+| --- | --- |
+| **Layer** | The layer the brush paints. **+ Grass** and **+ Trees** add one (up to 16 per terrain); **Remove** deletes the layer and everything painted with it (undoable). |
+| **Name** | The layer's name (press Enter to apply). |
+| **Prefabs** | What the layer scatters. Drag a prefab from the Assets panel onto a slot, or click the slot to pick a built-in or one of the project's prefabs. The number beside it is its weight. **Add Prefab** adds another; **x** takes one out. |
+| **Density** (grass) | Plants per square meter where the paint is full. |
+| **Fill** (grass) | How full the brush paints, 0 to 1 of the density. Paint at 0.3 for a sparse patch. |
+| **Spacing** (objects) | The closest two objects of the layer may stand, in meters. |
+| **Follow** (grass) | Sets the grass everywhere from one of the terrain's paint layers: full grass where that layer is fully painted, none where it is not. The quick way to grass a generated terrain, whose grass layer already marks the meadows. |
+| **Clear Layer** | Erases the layer from the whole terrain; the layer and its settings stay. |
+| **Paint All** | Spreads the layer over the whole terrain, wherever the slope and height filters allow. |
+
+**Layer Settings** opens the rest:
+
+| Setting | Default (grass / objects) | What it does |
+| --- | --- | --- |
+| **Scale** | 0.8 to 1.2 / 0.75 to 1.3 | Each plant's size is picked between these (1 is the prefab's own size). |
+| **Distance** | 80 m / 1,500 m | How far away the layer is drawn. Grass thins out with distance, the plants left drawn a little wider so the field looks as full, and shrinks away over the last part, so nothing pops. |
+| **Wind** | 1 / 0.25 | How much it sways. Gusts roll across the field as waves; each plant also flutters on its own. |
+| **Glow** (grass) | 0.5 | How much sunlight shines through the blades when you look toward the sun. |
+| **Variety** | 0.35 / 0.25 | Patches of drier and greener plants across the field. |
+| **Align** | 0.6 / 0 | 0 stands every plant straight up, 1 leans it with the slope. |
+| **Cast shadows** | off / on | Draws the layer into the sun's shadows. Trees should; dense grass costs more for little gain. |
+
+## Built-in foliage
+
+Made in code by the engine, free to use in any game:
+
+| Prefab | What it is |
+| --- | --- |
+| Grass | A clump of curved blades, about half a meter. |
+| Tall Grass | Fewer, taller blades with dry tips, up to a meter. |
+| Flowers | Short blades with a few white, yellow and violet flowers. |
+| Pine Tree | A conifer of ragged tiers, about 10 m. |
+| Broadleaf Tree | A round crown of leafy clumps on a branching trunk, about 9 m. |
+
+Your own prefabs work the same way: every Mesh Renderer in the prefab is drawn, with its material, for every plant.
+Keep foliage prefabs light (a few hundred triangles for grass, a few thousand for a tree), since they are drawn many
+thousands of times.
+
+## Performance
+
+Foliage is drawn entirely by the GPU: compute shaders scatter the grass, cull everything to the camera and to each
+shadow cascade, and the plants are drawn with one indirect draw per prefab mesh, whatever their number. The CPU cost
+is a fraction of a millisecond.
+
+- Past about 14 m (18 m for tall grass) the built-in grass switches to a cheaper version with fewer, wider blades. It
+  looks the same at that distance and has about a third of the triangles. Shadows always use the cheap version.
+- **Density** and **Distance** are what decide the cost of grass: the plants drawn grow with density times distance
+  squared. The defaults are a good balance; check the profiler's **Foliage.Instances** and **Foliage.Triangles**
+  counters, and the GPU passes **GPU.Foliage.Scatter**, **Prepass**, **Forward** and **Shadows**, as you change them.
+- Grass shadows are off by default. Turning them on for a dense layer can cost as much as drawing the grass again.
+
+## How foliage is stored
+
+In the terrain's file, per tile:
+
+- each grass layer's **density**, one byte per square of ground (0 none, 255 full), only for tiles that have any;
+- each **object**: where it stands on the tile, its size, its turn, its layer and which of the layer's prefabs it is
+  (16 bytes). Its height comes from the ground when it is drawn.
+
+## Scripting
+
+`TerrainData` holds the layers and what is painted; `FoliageBrush` paints like the editor's brush.
+
+| Member | What it does |
+| --- | --- |
+| `FoliageLayer.Create(kind, name)` | A new layer with the defaults above (built-in grass, or built-in trees). |
+| `TerrainData.AddFoliageLayer(layer)` | Adds a layer (null when there are already 16). Its `Id` names it from then on. |
+| `TerrainData.RemoveFoliageLayer(id)` | Removes a layer and everything painted with it. |
+| `TerrainData.FoliageLayers`, `GetFoliageLayer(id)` | The layers. |
+| `TerrainData.MarkFoliageLayersChanged()` | Call after changing a layer's settings. |
+| `TerrainData.GetDensity(layer, x, z)`, `SetDensity(layer, x, z, value)` | A grass layer's density (0 to 1) at a point, in the terrain's own space. |
+| `TerrainData.FillDensityFromPaint(layer, paintLayer, threshold)` | Grass everywhere from a paint layer (the **Follow** button). |
+| `TerrainData.AddInstance(layer, prefab, x, z, scale, yaw)` | Places one object. |
+| `TerrainData.CountInstances(layer)` | How many objects a layer has. |
+| `FoliageBrush.Apply(data, x, z)` | One dab of the brush, as in the editor: `Layer`, `Radius`, `Strength`, `Falloff`, `Density`, `Erase` and the slope and height filters. |
+| `FoliageBrush.ApplyEverywhere(data)` | The brush over the whole terrain (**Paint All**). |
+
+Built-in prefabs are named by `BuiltinFoliage.Grass`, `TallGrass`, `Flowers`, `PineTree` and `BroadleafTree`.
+
+## Examples
+
+### Grass and a forest on a generated terrain
+
+```csharp
+using Mantra.Engine;
+
+// On start, grows grass wherever the terrain's first paint layer is grass, then scatters a forest over the
+// gentler slopes above 20 m.
+public class Wilderness : Component
+{
+    public float ForestFrom { get; set; } = 20f;
+
+    protected override void Start()
+    {
+        if (GameObject.GetComponent<Terrain>()?.TerrainData is not { } data)
+            return;
+
+        FoliageLayer? grass = data.AddFoliageLayer(FoliageLayer.Create(FoliageKind.Grass, "Meadow"));
+        if (grass is not null)
+        {
+            grass.Prefabs = [new FoliagePrefab(BuiltinFoliage.Grass), new FoliagePrefab(BuiltinFoliage.Flowers, 0.05f)];
+            data.MarkFoliageLayersChanged();
+            data.FillDensityFromPaint(grass.Id, paintLayer: 0, threshold: 0.3f);
+        }
+
+        if (data.AddFoliageLayer(FoliageLayer.Create(FoliageKind.Objects, "Forest")) is { } forest)
+        {
+            new FoliageBrush { Layer = forest.Id, Strength = 1f, MaxSlope = 30f, MinHeight = ForestFrom }
+                .ApplyEverywhere(data, new Random(7));
+        }
+    }
+}
+```
+
+### A ring of trees
+
+```csharp
+using Mantra.Engine;
+
+// Plants a ring of pine trees around the terrain's middle, each a slightly different size.
+public class TreeRing : Component
+{
+    public int Count { get; set; } = 24;
+    public float Radius { get; set; } = 40f;
+
+    protected override void Start()
+    {
+        if (GameObject.GetComponent<Terrain>()?.TerrainData is not { } data)
+            return;
+
+        FoliageLayer? trees = data.AddFoliageLayer(FoliageLayer.Create(FoliageKind.Objects, "Ring"));
+        if (trees is null)
+            return;
+        trees.Prefabs = [new FoliagePrefab(BuiltinFoliage.PineTree)];
+        data.MarkFoliageLayersChanged();
+
+        float middle = data.TileSize * 0.5f;
+        var random = new Random(1);
+        for (int i = 0; i < Count; i++)
+        {
+            float angle = i * MathF.Tau / Count;
+            data.AddInstance(trees.Id, 0, middle + MathF.Cos(angle) * Radius, middle + MathF.Sin(angle) * Radius,
+                scale: 0.8f + 0.4f * random.NextSingle(), yaw: random.NextSingle() * MathF.Tau);
+        }
+    }
+}
+```
