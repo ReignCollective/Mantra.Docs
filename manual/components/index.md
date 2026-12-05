@@ -24,6 +24,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Probe Volume and Reflection Probe](probes.md) | Baked bounce light and reflections. |
 | [Audio Source and Audio Listener](audio.md) | Sound: clips (WAV, Ogg, MP3), positioned and flat sources, mixer groups, the listener. |
 | [Acoustics](acoustics.md) | Optional: sound traced through colliders, muffled behind walls by each collider's acoustic material. |
+| [Particle System](particle-system.md) | Fire, smoke, sparks and other effects: emission, shapes, color and size over life, lit or glowing particles. |
 | [Game UI](ui.md) | Canvas, Canvas Scaler, RectTransform, Image, Text and Canvas Group: menus and HUDs. |
 | [UI controls and events](ui-controls.md) | Button, Toggle, Toggle Group, Slider, Progress Bar, On Click lists, and pointer events for your own components. |
 | [UI layout](ui-layout.md) | Horizontal, Vertical and Grid Layout, Layout Element, Content Size Fitter, Aspect Ratio Fitter and Safe Area. |
