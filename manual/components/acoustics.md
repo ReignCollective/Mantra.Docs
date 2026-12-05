@@ -1,6 +1,7 @@
 # Acoustics
 
-**Acoustics** makes sound behave like it does in buildings: a source behind a wall is muffled by the wall. Mantra
+**Acoustics** makes sound behave like it does in buildings: a source behind a wall is muffled by the wall, and a
+source in the next room is heard through the doorway. Mantra
 traces it through the scene's **colliders**, and each collider's **Acoustic Material** decides how much of the sound
 gets through. A thin wooden wall lets the low rumble through and stops the treble, so what is behind it sounds dull
 and distant. A thick concrete wall lets almost nothing through.
@@ -8,8 +9,10 @@ and distant. A thick concrete wall lets almost nothing through.
 Acoustics is optional and off by default: the plain [Audio Source and Audio Listener](audio.md) work without it.
 Turn it on in **Project Settings > Audio > Acoustics**.
 
-Sound bending around corners (hearing a source through a doorway) and room sound (echoes and reverb) come in later
-versions. Until then, a source fully behind a thick wall is close to silent.
+Room sound (echoes and reverb) comes in a later version.
+
+To hear it, open **Debug > New Acoustics Demo** and press Play: a small house with a radio inside and birds outside,
+with the listener walking round it and in through its sliding door.
 
 ## How it works
 
@@ -32,6 +35,21 @@ What blocks sound:
 
 Only positioned (Spatial) sources with **Acoustics** on are traced, and only those inside their Max Distance. When more
 are playing than the quality allows, the most important (by Priority, then the loudest) are traced.
+
+## Around corners
+
+When a source is mostly blocked, Acoustics also looks for the way round: through open air, along doorways, windows left
+open and corridors. It finds the shortest such way and pulls it tight to its corners. Sound along it is as loud as its
+length allows (the source's own rolloff, out to Max Distance) and loses some treble at each bend: a right angle keeps
+about 90 % of the lows, 60 % of the mids and 30 % of the highs. It fills in only the part of the source the walls hide.
+
+The sound then seems to come from the first corner, such as the doorway, as much as it arrives that way. Walk into the
+room and the direction slides back to the source itself.
+
+Open air is worked out from the static colliders (ones without a Rigidbody), in half-meter cells, as it is first
+needed. Moving colliders, such as doors on a kinematic Rigidbody, close the cells they fill, so a shut door closes the
+way round and the sound behind it is only what gets through the door. The way round is looked for within 4 meters
+above and below, and only for so many sources each update (Low 2, Medium 8, High 16).
 
 ## Acoustic materials
 
@@ -100,16 +118,20 @@ From scripts, `Audio.Acoustics` turns it on or off while playing (for example fr
 Choose **Acoustics** in the Scene view's colliders menu (the one that reads **Colliders: Selected**). Every collider is
 outlined in a color for how much sound gets through it, from light blue (lets it through) to deep red (blocks it);
 colliders that do not block sound are faint. While playing with Acoustics on, the rays of the latest update are drawn
-from the listener to each traced source: green is clear, yellow muffled, red blocked.
+from the listener to each traced source: green is clear, yellow muffled, red blocked. The way round a corner, when
+there is one, is a cyan line from the listener through each corner to the source.
 
 ## Cost
 
 On the main thread, Acoustics costs a few hundredths of a millisecond a frame (copying what moved and choosing the
 sources). The rays run on their own thread: about one microsecond each, so Medium (512 rays, 15 times a second) uses
-about half a percent of one core. The filters add a little to the audio thread's mix.
+about half a percent of one core. Looking for the ways round corners costs about as much again in a building full of
+rooms, and its answers are reused while the listener and the source stay within their half-meter cells. The filters
+add a little to the audio thread's mix.
 
 The profiler shows the main thread's part as `Audio.Acoustics`, and the counters `Audio.AcousticsTrace` (how long the
-latest update took on its thread, in milliseconds) and `Audio.AcousticRays`. The `acoustics` test scene
+latest update took on its thread, in milliseconds), `Audio.AcousticRays` and `Audio.AcousticPaths` (sources heard
+around a corner). The `acoustics` test scene
 (`--profile-scene acoustics --profile-play`) has rooms with walls of different materials, sliding doors and 64 sources.
 
 ## Example

@@ -21,7 +21,9 @@ in the Properties panel (channels, sample rate, length, memory), its import sett
 Import settings are saved in the file's `.meta` file. Files with more than two channels play as stereo.
 
 The engine also has a few built-in clips, made when first used, for prototypes and tests: `BuiltinAudioClips.Tone`,
-`BuiltinAudioClips.Noise` and `BuiltinAudioClips.Blip`.
+`BuiltinAudioClips.Noise`, `BuiltinAudioClips.Blip`, `BuiltinAudioClips.Music` (a 4 second plucked tune that loops)
+and `BuiltinAudioClips.Birds` (8 seconds of breeze and birdsong that loops). They are made in code, so they are free
+to use anywhere.
 
 ## Audio Source
 
