@@ -26,6 +26,9 @@ perspective. It is the easiest way to work on UI, and on 2D games:
 - **F** frames the selection as usual.
 - Press **2D** again to go back to the 3D view, at the angle you left it.
 - Clicking an arrow of the [View Gizmo](scene-view.md#the-view-gizmo) also leaves 2D mode, turning to that side.
+- Behind everything is a flat dark gray (#191919) instead of the scene's sky, so UI and gizmos stand out. Change the
+  color, or turn it off to see the sky, in **File > Settings > Editor > Scene View** (**Solid in 2D** and **2D Color**,
+  saved for you on this computer).
 
 ## Selecting UI with the mouse
 
