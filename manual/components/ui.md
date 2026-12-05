@@ -22,9 +22,10 @@ Add Component, undo, prefabs, references between objects and your own scripts.
 4. Look at the **Game** view. Its **resolution** menu (Free Aspect, 16:9, 1920 x 1080, a portrait phone...) shows the
    UI on other screens.
 
-The Scene view shows each canvas as a gray rectangle in the world, one unit per pixel, starting at the world's origin:
-far bigger than the 3D scene. Select a UI object to see its rectangle in white. The UI itself is drawn only in the
-Game view and the game.
+The Scene view shows the UI too, laid out for the Game view's size, as a flat rectangle in the world: one unit per
+pixel, with its bottom-left corner at the world's origin, so it is far bigger than the 3D scene. See
+[Editing UI in the Scene view](../editor/ui-editing.md) for framing it, 2D mode, the rect tool and clicking UI to
+select it.
 
 ## Canvas
 

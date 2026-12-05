@@ -1,2 +1,4 @@
 - name: Hiding and locking objects in the Scene view
   href: scene-visibility.md
+- name: Editing UI in the Scene view
+  href: ui-editing.md
