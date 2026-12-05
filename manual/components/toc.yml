@@ -24,6 +24,8 @@
   href: motion-path.md
 - name: Probe Volume and Reflection Probe
   href: probes.md
+- name: Audio Source and Audio Listener
+  href: audio.md
 - name: Game UI
   href: ui.md
 - name: UI controls and events
