@@ -7,7 +7,8 @@ parent's rectangle so that it stretches with the screen or keeps to a corner. Co
 [UI controls](ui-controls.md)), and rows, columns and grids that place things for you (see
 [UI layout](ui-layout.md)), scrolling lists and panels (see [UI scrolling](ui-scrolling.md)), and text fields and
 dropdowns (see [UI text input](ui-text-input.md)), all usable with the keyboard and gamepad too (see
-[UI navigation](ui-navigation.md)). A canvas can also be placed in the 3D world: see
+[UI navigation](ui-navigation.md)), and switched between screens with Back and pause (see
+[Menus and screens](ui-menus.md)). A canvas can also be placed in the 3D world: see
 [UI in the 3D world](ui-world.md). For text out in the 3D world (or in a 2D game) without a canvas, see
 [Mesh Text](mesh-text.md).
 
@@ -17,7 +18,8 @@ Add Component, undo, prefabs, references between objects and your own scripts.
 ## Making UI in the editor
 
 1. In the Hierarchy, right click > **Create UI** > **Canvas**. You get a Canvas object with a Canvas Scaler. (**World Canvas** makes one placed in the
-   3D world instead: see [UI in the 3D world](ui-world.md).)
+   3D world instead: see [UI in the 3D world](ui-world.md). **Sample Menus** makes a working main menu, settings
+   screen, HUD and pause menu to start from: see [Menus and screens](ui-menus.md).)
 2. With the canvas (or anything under it) selected, right click > **Create UI** > **Panel**, **Image**, **Text**, or a
    control (**Button**, **Toggle**, **Toggle Group**, **Slider**, **Progress Bar**). A UI object made with nothing
    selected goes into the scene's first canvas, or into a new one.

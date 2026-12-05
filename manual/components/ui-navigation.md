@@ -20,7 +20,8 @@ the box: controls find their neighbors from where they are on the screen.
 - **Held**: holding a direction moves once, then again after a short delay, then steadily (see
   [settings](#settings)).
 - **Typing**: while a [Text Field](ui-text-input.md#text-field) is being typed into, the keys are the field's. Moving
-  onto a field only selects it. Submit starts typing, and Enter or Escape stops, leaving the field selected.
+  onto a field only selects it (and so does a canvas's First Selected). Submit starts typing, and Enter or Escape
+  stops, leaving the field selected.
 
 ## What each control does
 
@@ -94,6 +95,10 @@ Scripts can change them in `UIInput.Settings` (`NavigationRepeatDelay`, `Navigat
 | `IsSelectionShown` | True while the selected control shows its highlight (keyboard or gamepad in use). |
 | `Move(MoveDirection direction)` | Moves the selection one step, as an arrow key does. |
 | `Submit()`, `Cancel()` | Press Submit or Cancel, as Enter and Escape do. |
+| `WasCancelUnused` | True on the frame the player pressed Cancel and the UI had no use for it: no dropdown list was open, no control above the selection handles Cancel, and no text field was being typed into. Check it to open a pause menu or go back, so one press doesn't also close a list. |
+
+For menus with several screens (main menu, settings, a pause menu), the [Menu Screens](ui-menus.md) component does
+this for you.
 
 A pause menu that keyboard and gamepad players can use straight away:
 
@@ -113,7 +118,7 @@ public sealed class PauseMenu : Component
 
     protected override void Update()
     {
-        if (!Menu.ActiveSelf && Input.Action("Cancel").WasPressedThisFrame)
+        if (!Menu.ActiveSelf && UIInput.WasCancelUnused)
             Menu.SetActive(true);   // its First Selected is selected and highlighted
     }
 
