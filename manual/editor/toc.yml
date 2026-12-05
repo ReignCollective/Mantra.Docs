@@ -1,3 +1,5 @@
+- name: Playing your game in the editor
+  href: playing.md
 - name: Hiding and locking objects in the Scene view
   href: scene-visibility.md
 - name: Editing UI in the Scene view
