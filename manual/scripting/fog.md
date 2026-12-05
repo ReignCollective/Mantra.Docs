@@ -13,7 +13,8 @@ There are two kinds of fog, chosen with **Mode**:
 - **Simple** (the default): a color that covers things more the further away they are. Pick the color and how
   quickly it closes in. It is drawn exactly as its color, whatever the lights and the camera's exposure.
 - **Lit**: a fog lit by the scene's own lights, the way real fog is. It glows around lamps, shows the cone of a
-  spot light and the shafts of light in its shadows, brightens toward the sun, and goes dark at night.
+  spot light, lets sunlight fall through it in shafts between trees and through windows, brightens toward the sun,
+  drifts in patches if you want, and goes dark at night.
 
 ## Simple fog
 
@@ -47,13 +48,14 @@ toward the camera, and that light comes from the scene:
 
 - the **ambient** light set in the Scene Lighting panel (a color, a gradient, or the sky), averaged over every
   direction;
-- every **directional** light (a sun or a moon);
-- every **point** and **spot** light, out to **Light Distance** from the camera, with their shadows: a spot light
+- every **directional** light (a sun or a moon), with its shadows: sunlight falls through gaps in shafts (see
+  [Light shafts](#light-shafts));
+- every **point** and **spot** light, out to **Volume Distance** from the camera, with their shadows: a spot light
   shows as a cone of light in the fog, and objects in its way cast shafts of shadow through it.
 
 So lit fog follows the scene's lighting by itself: it glows at noon, turns orange at sunset when the sun does, and
 goes dark at night. In a scene with no light at all lit fog is black, and only hides things: the scene stays
-absolutely dark. Directional lights light the fog evenly (their shadows do not reach into it).
+absolutely dark.
 
 | Setting | Property | Default | What it does |
 | --- | --- | --- | --- |
@@ -66,7 +68,11 @@ absolutely dark. Directional lights light the fog evenly (their shadows do not r
 | Max Opacity | `MaxOpacity` | `1` | The most the fog can hide, 0 to 1. |
 | Light Glow | `LightGlow` | `0.3` | How much brighter the fog is when looking toward a light, 0 (the same in every direction) to 0.95 (a tight glow around it). Real haze is about 0.3 to 0.7. |
 | Point & Spot | `LocalLights` | on | Point and spot lights light the fog. |
-| Light Distance | `LocalLightDistance` | `100` | How far from the camera, in meters, point and spot lights light the fog (at most 500). |
+| Light Shafts | `LightShafts` | on | The sun's shadows reach into the fog, so its light falls through gaps in shafts. Needs a directional light that casts shadows. |
+| Noise | `Noise` | `0` | How patchy the fog is: 0 is smooth, 1 is thick banks with clear gaps between them. |
+| Noise Size | `NoiseSize` | `30` | About how wide the patches are, in meters (at least 0.5). Shown when Noise is above 0. |
+| Wind | `Wind` | `(2, 0, 1)` | Which way and how fast the patches drift, in meters per second. Shown when Noise is above 0. |
+| Volume Distance | `VolumeDistance` | `100` | How far from the camera, in meters, point and spot light, light shafts and noise reach (at most 500). |
 | Fog Background | `FogBackground` | on | Fogs the sky or background color too. With Height Falloff above 0 the sky high above stays clear. |
 
 Each [Light](../components/light.md) also has a **Fog Intensity** (`Light.FogIntensity`, default 1): how strongly it
@@ -93,14 +99,39 @@ tops poke out of it, and the sky overhead stays clear while the horizon fades aw
 With a falloff of 0 the fog is the same everywhere, so the whole sky is fogged too (or turn **Fog Background** off
 to keep the sky clear).
 
-### Point and spot lights in the fog
+### Light shafts
 
-Point and spot lights are worked out in a grid of cells that covers the view out to **Light Distance**: 160 across,
-90 down and 64 deep, with more of them near the camera. A shorter Light Distance packs the cells closer together, so
-glows and shafts are sharper; a longer one reaches further but softens them. 100 m suits most scenes; an indoor scene
-looks best at 30 to 50 m.
+With **Light Shafts** on, the shadow of the sun (the directional light that casts shadows) reaches into the fog:
+the fog in a shadow is dark and the fog in sunlight glows, so light falls in visible shafts between trees, through
+windows and past pillars. They look strongest looking toward the sun, with a high **Light Glow**, in fog that is not
+too thick (around `0.01` to `0.05`).
 
-Lights further away than Light Distance still light surfaces, but not the fog. A light only lights the fog within its
+Shafts reach as far as the sun's shadows do, and no further than **Volume Distance**. Beyond that the sun lights the
+fog evenly. The light's **Shadows** must be on; with it off the fog is lit evenly, as with Light Shafts off.
+
+### Patchy fog
+
+**Noise** breaks the fog into banks and gaps that drift with the **Wind**. The fog keeps the same thickness on
+average, so the same Density still says roughly how far you can see. Noise shows best where there is something to
+see through the gaps (trees, buildings, hills): in open space with nothing behind it, fog looks the same however it is
+spread. Patches a bit smaller than the distance you can see through the fog (Noise Size around 5 to 30 m) look most
+natural.
+
+Noise only reaches **Volume Distance** from the camera; beyond it the fog is smooth. `Transmittance` (below) works
+out the smooth fog, without the noise.
+
+### The fog volume
+
+Point and spot light, light shafts and noise are worked out in a grid of cells that covers the view out to **Volume
+Distance**: 160 across, 90 down and 64 deep, with more of them near the camera. A shorter Volume Distance packs the
+cells closer together, so glows and shafts are sharper; a longer one reaches further but softens them. 100 m suits
+most scenes; an indoor scene looks best at 30 to 50 m.
+
+Each frame looks at a slightly different point inside every cell and blends it with the last frames, so the grid
+gives smooth glows and shafts instead of steps. A light that moves fast leaves a short trail in the fog for a few
+frames.
+
+Lights further away than Volume Distance still light surfaces, but not the fog. A light only lights the fog within its
 own **Range**.
 
 ## Changing fog from a script
@@ -124,10 +155,10 @@ fog.EndDistance = 150f;
 | Member of `FogSettings` | What it is |
 | --- | --- |
 | `Enabled`, `Mode`, `Color`, `Falloff`, `Density`, `StartDistance`, `EndDistance`, `MaxOpacity`, `FogBackground` | The simple fog settings above (lit fog uses all but `Falloff` and `EndDistance`). |
-| `Intensity`, `HeightFalloff`, `BaseHeight`, `LightGlow`, `LocalLights`, `LocalLightDistance` | The lit fog settings above. |
+| `Intensity`, `HeightFalloff`, `BaseHeight`, `LightGlow`, `LocalLights`, `LightShafts`, `Noise`, `NoiseSize`, `Wind`, `VolumeDistance` | The lit fog settings above. |
 | `IsVisible` | True when the fog is enabled and can be seen. |
 | `GivesLight` | True for simple fog that shows and is not black (it adds its color to the image). |
-| `Transmittance(from, to)` | How much of what is at `to` shows through the fog seen from `from`, 0 to 1. 1 when the fog is off. Useful for gameplay: whether an enemy is hidden in the fog. |
+| `Transmittance(from, to)` | How much of what is at `to` shows through the fog seen from `from`, 0 to 1. 1 when the fog is off. Useful for gameplay: whether an enemy is hidden in the fog. It works out the smooth fog, without Noise. |
 | `CopyFrom(other)` | Copies every setting from another `FogSettings`. |
 
 A value that makes no sense is stored as the nearest one that does: a negative density as 0, a max opacity of 4 as 1.
@@ -195,7 +226,7 @@ public class FoggyLantern : Component
         fog.Mode = FogMode.Lit;
         fog.Color = new Vector3(1f, 1f, 1f);
         fog.Density = 0.08f;
-        fog.LocalLightDistance = 40f;
+        fog.VolumeDistance = 40f;
     }
 
     protected override void Update()
@@ -210,10 +241,40 @@ public class FoggyLantern : Component
 }
 ```
 
+### A misty forest
+
+Patchy fog drifting through trees, with sunlight falling between them. Put it on any object in a scene with a sun
+that casts shadows.
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+public class MistyForest : Component
+{
+    public float Density = 0.03f;
+
+    protected override void Start()
+    {
+        FogSettings fog = Scene.World.ActiveScene!.Settings.Fog;
+        fog.Enabled = true;
+        fog.Mode = FogMode.Lit;
+        fog.Color = new Vector3(1f, 1f, 1f);
+        fog.Density = Density;
+        fog.HeightFalloff = 0.02f;
+        fog.LightGlow = 0.6f;
+        fog.LightShafts = true;
+        fog.Noise = 0.6f;
+        fog.NoiseSize = 10f;
+        fog.Wind = new Vector3(1.5f, 0f, 0.5f);
+    }
+}
+```
+
 ### Hidden in the fog
 
-`Transmittance` works out the same fog the renderer draws, so a script can ask whether something can be seen
-through it:
+`Transmittance` works out the same fog the renderer draws (without its noise), so a script can ask whether something
+can be seen through it:
 
 ```csharp
 using Mantra.Engine;
@@ -247,6 +308,9 @@ public class FogStealth : Component
 ## Cost
 
 Simple fog, and lit fog's ambient and directional light, are worked out for each pixel as it is lit, with no extra
-pass: a few dozen instructions per pixel. Point and spot lights in lit fog add two short passes over the grid of
-cells (about 920,000 cells), each cell lighting itself with the lights of its part of the view, as surfaces do. They
-run only when the view has a point or spot light and **Point & Spot** is on. A scene without fog pays nothing for it.
+pass: a few dozen instructions per pixel. The fog volume adds two short passes over its grid of cells (about
+920,000 cells), each cell lighting itself with the lights of its part of the view, as surfaces do, plus one look at
+the sun's shadow. It runs only when it has something to add: a point or spot light in view with **Point & Spot** on,
+a sun casting shadows with **Light Shafts** on, or **Noise** above 0. It keeps about 44 MB of images per view while
+in use. A scene without fog pays nothing for it.
+
