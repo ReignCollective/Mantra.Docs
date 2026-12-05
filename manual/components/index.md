@@ -31,6 +31,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [UI in the 3D world](ui-world.md) | Camera and World canvases: signs, screens and name tags in the scene, clickable through the camera. |
 | [Menus and screens](ui-menus.md) | Menu Screens for main menus, settings and pause menus with Back, and the ready-made sample menus. |
 | [Mesh Text](mesh-text.md) | Text in the world on any object, sharp at any distance: signs, labels, 2D games. |
+| [Fonts](fonts.md) | Font files (.ttf, .otf, collections), their import settings, and the font cache. |
 
 Your own scripts are components too: see [Scripting](../scripting/index.md).
 
