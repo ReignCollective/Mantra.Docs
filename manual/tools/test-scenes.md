@@ -34,7 +34,7 @@ measured. A key the scene doesn't have, or a value that can't be read, is report
 | `characters` | The physics scene with character controllers wandering among the bodies. | `boxes` (2000), `spheres` (500), `characters` (200) |
 | `terrain` | A generated 4 x 4 km terrain seen from a slope. | `tiles` per side (16), `spacing` between samples in meters (1) |
 | `foliage` | Meadows of grass, tall grass and flowers with patches of forest, seen from the grass. | `tiles` per side (4), `grass.density` per square meter (6), `grass.distance` in meters (70), `grass.shadows` (false), `trees.spacing` in meters, 0 for none (7), `trees.shadows` (true) |
-| `ui` | A busy game UI over the default scene: a top bar, health bars, a grid of inventory slots and cooldown wheels on four canvases. Add `--profile-play` to have some of it change every frame. | `elements` slots (2000), `changing` per frame (200) |
+| `ui` | A busy game UI over the default scene: a top bar, health bars, a grid of inventory slots with count labels, cooldown wheels with key labels, a paused menu with rich text on four canvases, and a Mesh Text sign over the 3D scene. Add `--profile-play` to have some of it change every frame. | `elements` slots (2000), `changing` per frame (200), `labels` slots with text (300) |
 
 ## On a software GPU
 

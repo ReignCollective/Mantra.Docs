@@ -26,3 +26,5 @@
   href: probes.md
 - name: Game UI
   href: ui.md
+- name: Mesh Text
+  href: mesh-text.md

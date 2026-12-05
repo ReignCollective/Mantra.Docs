@@ -1,9 +1,10 @@
-# Game UI: Canvas, RectTransform, Image
+# Game UI: Canvas, RectTransform, Image, Text
 
 A game's menus and HUD are made of ordinary GameObjects. A **Canvas** object is the root of a screen of UI (a HUD, a
 pause menu, a shop). Every object under it has a **RectTransform**, a Transform with a rectangle, placed inside its
 parent's rectangle so that it stretches with the screen or keeps to a corner. Components on those objects draw it:
-**Image** for now, with text, buttons, sliders, layout groups and more coming next.
+**Image** and **Text** for now, with buttons, sliders, layout groups and more coming next. For text out in the 3D
+world (or in a 2D game) without a canvas, see [Mesh Text](mesh-text.md).
 
 Because UI objects are GameObjects, everything else works with them as usual: the Hierarchy, the Properties panel,
 Add Component, undo, prefabs, references between objects and your own scripts.
@@ -11,7 +12,7 @@ Add Component, undo, prefabs, references between objects and your own scripts.
 ## Making UI in the editor
 
 1. In the Hierarchy, right click > **Create UI** > **Canvas**. You get a Canvas object with a Canvas Scaler.
-2. With the canvas (or anything under it) selected, right click > **Create UI** > **Panel** or **Image**. A UI object
+2. With the canvas (or anything under it) selected, right click > **Create UI** > **Panel**, **Image** or **Text**. A UI object
    made with nothing selected goes into the scene's first canvas, or into a new one.
 3. Select an Image and set its Transform: pick an **Anchor Presets** box to pin it to a corner or stretch it, then set
    its position and size. Set its look in the Image component: color, rounded corners, border, texture.
@@ -137,6 +138,68 @@ are all Images.
 
 Changing a value redraws only that Image. A UI where nothing changes costs almost nothing per frame.
 
+## Text
+
+Text drawn from a **distance field** font atlas: each glyph is stored as distances to its outline rather than as
+pixels, so the same atlas draws it sharp at any size, scale or angle, corners included. Outlines, shadows and glows come
+from the same data and cost nothing extra to draw.
+
+The text wraps inside its RectTransform and is aligned in it. With no font of its own it uses the built-in font
+(Ubuntu). A new character is made the first time it is drawn, in the background (about 10 ms each), and shows up a
+frame or two later.
+
+| Field | Type | Default | What it does |
+|---|---|---|---|
+| `Value` | `string` | `New Text` | The text. Several lines in the Properties panel; `\n` starts a new line in code. |
+| `Font` | `string` (a .ttf asset) | none | The font file. Empty uses the built-in font. |
+| `FontSize` | `float` | `36` | Height of an em, in UI units. |
+| `Color` | `Vector4` | white | The text's color, linear RGB and alpha. |
+| `Align` | `TextAlign` | `Left` | `Left`, `Center` or `Right` in the rectangle. |
+| `VerticalAlign` | `TextVerticalAlign` | `Top` | `Top`, `Middle` or `Bottom`. |
+| `Wrap` | `bool` | `true` | Breaks lines at spaces to fit the width (a word too long for a line is split). |
+| `Overflow` | `TextOverflow` | `Overflow` | Lines below the rectangle: `Overflow` draws them anyway, `Truncate` leaves them out, `Ellipsis` also ends the last line with "…". |
+| `AutoSize` | `bool` | `false` | Uses the largest size from `MinSize` to `MaxSize` that fits the rectangle. |
+| `LineSpacing` | `float` | `1` | Space between lines, as a multiple of the font's own. |
+| `CharacterSpacing` | `float` | `0` | Extra space after each character, in ems. |
+| `RichText` | `bool` | `true` | Reads the tags below. Off shows them as written. |
+| `Bold`, `Italic` | `bool` | `false` | The whole text bold (thickened) or slanted. |
+| `OutlineWidth`, `OutlineColor` | `float`, `Vector4` | `0`, black | An outline around the glyphs, in UI units, up to about a tenth of the font size. |
+| `Shadow`, `ShadowColor`, `ShadowOffset`, `ShadowSoftness` | | off | A soft copy behind the text. |
+| `Glow`, `GlowColor`, `GlowSize` | | off | A soft halo around the text. |
+
+`DrawnSize` reads the size the text was last drawn at (with `AutoSize`), and `LineCount` the lines it took.
+
+### Rich text tags
+
+| Tag | Does |
+|---|---|
+| `<b>bold</b>` | Bold. |
+| `<i>slanted</i>` | Italic. |
+| `<u>underlined</u>` | Underline. |
+| `<s>struck</s>` | Strikethrough. |
+| `<color=#FF8800>orange</color>` | Color, as `#RRGGBB`, `#RRGGBBAA` or a name: white, black, red, green, blue, yellow, orange, purple, gray, cyan, magenta. |
+| `<size=24>big</size>`, `<size=150%>` | Size in UI units, or a percentage of `FontSize`. |
+| `<br>` | A new line. |
+
+Tags nest, and anything else in angle brackets is shown as written.
+
+```csharp
+using Mantra.Engine;
+
+public sealed class ScoreLabel : Component
+{
+    public Text? Label;
+    private int _score;
+
+    public void Add(int points)
+    {
+        _score += points;
+        if (Label is not null)
+            Label.Value = $"Score <b><color=#FFB040>{_score}</color></b>";
+    }
+}
+```
+
 ## Canvas Group
 
 Fades a part of a UI: everything drawn by its object and the objects under it is multiplied by `Alpha`. Groups inside
@@ -227,7 +290,8 @@ public sealed class MakeCornerPanel : Component
 
 ## Not yet
 
-Text, buttons and other controls, clicking and gamepad navigation, layout groups, scroll views, masks, and canvases
-placed in the 3D world are planned and coming next. Until then a script can read the mouse with
+Buttons and other controls, clicking and gamepad navigation, layout groups, scroll views, masks, and canvases placed
+in the 3D world are planned and coming next. Text has no right-to-left or complex script shaping (Arabic, Hebrew,
+Indic scripts) and no color emoji yet, and .otf fonts are not offered in the font slot yet. Until then a script can read the mouse with
 [Input](../scripting/input.md) and compare it with `RectTransform.GetWorldCorners` (screen canvases are in pixels from
 the bottom-left; `Input.MousePosition` is from the top-left).
