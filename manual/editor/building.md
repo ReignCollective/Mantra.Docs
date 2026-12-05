@@ -166,11 +166,22 @@ or paths from the `Assets` folder. An empty **Platforms** list builds for the sy
 | Use it for | Testing on another computer | Giving the game to players |
 | Script errors in the log | With file and line numbers | Without line numbers |
 | The log in the terminal | Shown as well | Only in the log file |
+| The log on screen | A badge counts errors and warnings; the ` key shows the latest messages | None |
 | Debugging symbols | In the build | In a `.symbols` folder beside the build, not shipped |
 | `Application.IsDevelopmentBuild` | `true` | `false` |
 
 Scripts can leave code out of one kind of build. See
 [Editor, Development and Release code](../scripting/application.md#editor-development-and-release-code).
+
+### The log on screen
+
+A Development build shows its log on screen, so you can test on another computer without a terminal open. As soon as
+something logs an error or a warning, a badge in the top-right corner counts them. Press the **`** key (left of **1**)
+to open the log: the latest messages, newest last, each with the script file and line it came from, such as
+`(BoardView.cs:87)`. Press it again to close it. The game doesn't see this key in a Development build.
+
+The panel keeps the last 200 messages; `Player.log` keeps everything. The overlay draws over the game but is not part
+of it: scripts can't find it, and it takes no clicks.
 
 ## The game's name, icon and window
 
@@ -222,6 +233,30 @@ A few options help when testing a build from a terminal:
 | `--log <file>` | Write the log to this file. |
 | `--data <folder>` | Play another build's `Data` folder. |
 | `--quit-after <frames>` or `--quit-after <seconds>s` | Quit by itself, for automated tests (`--quit-after 600`, `--quit-after 10s`). |
+| `--profile-run [frames]` | Record the game with the profiler, then quit. See below. |
+
+### Profiling a built game
+
+The editor's Play mode shares the computer with the editor, so a built game is the truest measure of how fast your game
+runs. `--profile-run` records it:
+
+```
+./MyGame --profile-run 600 --profile-warmup 120
+```
+
+The game starts as usual (splash included), lets the warm-up frames pass (default 120) so loading and first-frame
+costs settle, records the given number of frames (default 600), then quits. It prints the report and saves:
+
+| File | What it is |
+| --- | --- |
+| `run_<date>.mprof` | The capture, for the editor's Profiler panel. |
+| `run_<date>.mprof.report.txt`, `latest.txt` | The text report: frame times, CPU and GPU time, the busiest markers and passes. |
+| `run_<date>.mprof.summary.json` | The same numbers for scripts and tools. |
+
+They go in the `Profiler` folder of the game's user data folder, or wherever `--profile-out <folder>` says. To look
+at a capture in the editor, put it in your project's `Library/Profiler` folder (or point `--profile-out` there): the
+Profiler panel lists it under **Open**. Release and
+Development builds can both be profiled; profile a Release build for numbers that match what players get.
 
 ## Licenses
 
