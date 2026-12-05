@@ -74,6 +74,8 @@ for (int i = 0; i < GameObject.ComponentCount; i++)
     Debug.Log(GameObject.GetComponentAt(i).GetType().Name);
 ```
 
+To change that order, see [Changing the order](../components/index.md#changing-the-order).
+
 `GetComponent` asks one GameObject. To look at another object, get hold of it first: the usual way is a reference
 set in the inspector.
 
