@@ -15,7 +15,7 @@ Every scene loaded in a world shares everything that runs:
 
 What stays with each scene is its content: its objects, their saved references to each other, and its Scene
 Lighting. The world has one **active scene** (the first one loaded, unless you choose another), and its sky, ambient
-light and background are what the cameras see. Lights, renderers and baked lighting come from every loaded scene.
+light, background and [fog](fog.md) are what the cameras see. Lights, renderers and baked lighting come from every loaded scene.
 The Game view uses the first camera of the active scene, or of the other scenes if it has none.
 
 ## Several scenes in the editor

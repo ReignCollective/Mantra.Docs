@@ -29,11 +29,11 @@ measured. A key the scene doesn't have, or a value that can't be read, is report
 | Scene | What it is | Settings (default) |
 | --- | --- | --- |
 | `default` | The scene a new project starts with. | none |
-| `stress` | Hundreds of small point and spot lights over a floor of pillars, no sun. | `lights` (512) |
+| `stress` | Hundreds of small point and spot lights over a floor of pillars, no sun. | `lights` (512), `fog` for lit fog the lights shine through (false) |
 | `physics` | Boxes and spheres dropped onto ramps. Add `--profile-play` to profile the simulation. | `boxes` (2000), `spheres` (500), `characters` (0) |
 | `characters` | The physics scene with character controllers wandering among the bodies. | `boxes` (2000), `spheres` (500), `characters` (200) |
-| `terrain` | A generated 4 x 4 km terrain seen from a slope. | `tiles` per side (16), `spacing` between samples in meters (1) |
-| `foliage` | Meadows of grass, tall grass and flowers with patches of forest, seen from the grass. | `tiles` per side (4), `grass.density` per square meter (6), `grass.distance` in meters (70), `grass.shadows` (false), `trees.spacing` in meters, 0 for none (7), `trees.shadows` (true) |
+| `terrain` | A generated 4 x 4 km terrain seen from a slope. | `tiles` per side (16), `spacing` between samples in meters (1), `fog` for lit distance haze (false) |
+| `foliage` | Meadows of grass, tall grass and flowers with patches of forest, seen from the grass. | `tiles` per side (4), `grass.density` per square meter (6), `grass.distance` in meters (70), `grass.shadows` (false), `trees.spacing` in meters, 0 for none (7), `trees.shadows` (true), `fog` for lit distance haze (false) |
 | `ui` | A busy game UI over the default scene: a top bar, health bars, a grid of inventory slots with count labels, cooldown wheels with key labels, a paused menu with rich text on four canvases, a Controls panel stacked by a Vertical Layout that grows to fit, with working controls (a toggle that shows the menu, a volume slider driving a progress bar, difficulty radio buttons and a Reset button, all wired with event lists), a scrolling list of saves, a Mesh Text sign over the 3D scene, and name tags with health bars on World canvases standing in the scene, facing the camera. Add `--profile-play` to have some of it change every frame (the slots, the name tags' bars, the list scrolling). | `elements` slots (2000), `changing` per frame (200), `labels` slots with text (300), `rows` in the list, 0 for none (500), `world` name tags, 0 for none (24) |
 | `ui-menus` | The [sample menus](../components/ui-menus.md#the-sample-menus) over the default scene, on the main menu. | none |
 
