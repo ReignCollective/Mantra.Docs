@@ -52,9 +52,10 @@ A file may hold other classes too (helpers, enums), but the editor finds the com
 ## How scripts are built
 
 The editor watches `Assets/` and rebuilds the scripts with the .NET SDK whenever one changes, in the background, while
-the game is stopped. The status bar says **Compiling scripts...** while it works. If a script has an error, the
-errors are listed in the Console panel with their file and line (double-click one to open the script there), the
-previous build stays loaded, and Play is refused until the errors are fixed.
+the game is stopped. The right side of the status bar says **Compiling scripts...** while it works, then how it went
+(**Scripts compiled: 3 component types.**) for a few seconds; a build that succeeds adds nothing to the Console. If a
+script has an error, the errors are listed in the Console panel with their file and line (double-click one to open
+the script there), the previous build stays loaded, and Play is refused until the errors are fixed.
 
 The editor writes `MyGame.csproj` into the project folder so that Visual Studio Code, Rider or Visual Studio know which
 files are scripts and where `Mantra.Engine` is. That gives you code completion and the engine's own documentation
