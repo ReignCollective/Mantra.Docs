@@ -22,6 +22,8 @@
   href: time.md
 - name: Graphics settings
   href: graphics.md
+- name: Fog
+  href: fog.md
 - name: Input
   href: input.md
 - name: The mouse cursor
