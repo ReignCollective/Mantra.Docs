@@ -108,6 +108,16 @@ A reference to a file that isn't in the project any more is a **warning**: the b
 file that has the reference. A scene in the list that doesn't exist, no scenes at all, or a script that doesn't compile
 is an **error**, and nothing is built.
 
+A build that fails part way never leaves a folder that looks like a finished game: each platform's folder is put
+together under a `.partial` name and gets its real name only when it is complete, and the next build clears anything
+left over. When a build can't write its files, the error says why and what to do:
+
+- **The disk is full.** Free some space, or set the output folder to another disk.
+- **A file is in use.** The previous build's folder is replaced, so if the game is still running from it, close it.
+- **The folder can't be written.** The output folder may be read-only.
+- **The runtime is missing or incomplete.** Delete the runtime's folder that the error names, and build again to make it
+  again.
+
 ## The build report
 
 Each platform's build writes a report beside its folder, as text (`.report.txt`) and as JSON (`.report.json`) for
@@ -230,7 +240,10 @@ was drawn, which helps when a game is slow to start. The `<Company>` folder is l
 (`Player-1.log` is the run before). When a player reports a problem, ask for this file.
 
 If the game can't start, for example when its `Data` folder is missing or no graphics card with Vulkan support can be
-used, it shows a message saying why and where the log is. If it crashes, the details are saved to a `crash-....txt` file
+used, it shows a message saying why and where the log is. A build records which version of the Mantra runtime it was
+made with, so a game whose files come from two different builds (a new `Data` folder copied over an old game, say)
+says so at start, instead of failing later when a script calls something the program doesn't have. Unpacking the
+whole game again, into an empty folder, fixes it. If it crashes, the details are saved to a `crash-....txt` file
 beside the log.
 
 A few options help when testing a build from a terminal:
@@ -238,7 +251,7 @@ A few options help when testing a build from a terminal:
 | Option | What it does |
 | --- | --- |
 | `--log <file>` | Write the log to this file. |
-| `--data <folder>` | Play another build's `Data` folder. |
+| `--data <folder>` | Play another build's `Data` folder. If it was made for another version of the runtime, the game still starts, with a warning in the log. |
 | `--quit-after <frames>` or `--quit-after <seconds>s` | Quit by itself, for automated tests (`--quit-after 600`, `--quit-after 10s`). |
 | `--profile-run [frames]` | Record the game with the profiler, then quit. See below. |
 
