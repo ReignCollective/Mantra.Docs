@@ -14,10 +14,11 @@ feature around them. The second column says what to do today.
 | Converting between screen points and rays or world points | None yet. |
 | Mouse-over and click messages on objects | Raycast from the camera yourself. |
 | Changing one renderer's material values (its color, say) | Switch between material files. |
-| Header, tooltip and range attributes for the inspector | None yet. |
+| Header and tooltip attributes for the inspector | None yet (`[Range]` exists: see [Inspector fields](inspector-fields.md)). |
 | Editing arrays and lists in the inspector | Saved, but read-only in the inspector; set them from code. |
 | Locking or hiding the cursor, gamepad rumble, several gamepads | None yet. |
-| Audio, animation, particles, in-game UI | Not in the engine yet. |
+| Audio, animation, particles | Not in the engine yet. |
+| UI text, buttons and other controls, clicks on UI, layout groups | Coming next; images, panels and canvases are in: see [Game UI](../components/ui.md). |
 
 ## Things that may surprise you
 
