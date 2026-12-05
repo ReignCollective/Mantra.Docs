@@ -2,5 +2,7 @@
   href: manual/scripting/
 - name: Components
   href: manual/components/
+- name: Editor
+  href: manual/editor/
 - name: Tools
   href: manual/tools/

@@ -45,6 +45,12 @@ This manual is about making games with it, mostly through scripts.
 | [Motion Path](manual/components/motion-path.md) | Moves an object smoothly along a path of nodes |
 | [Probe Volume and Reflection Probe](manual/components/probes.md) | Baked indirect light and reflections |
 
+## Editor
+
+| Page | What it covers |
+| --- | --- |
+| [Hiding and locking objects in the Scene view](manual/editor/scene-visibility.md) | The Hierarchy's eye and pointer buttons |
+
 ## Tools
 
 | Page | What it covers |
