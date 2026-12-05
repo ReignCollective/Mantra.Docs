@@ -348,8 +348,8 @@ public sealed class DropSlot : Component, IDropHandler
 }
 ```
 
-## Not yet
+## More
 
-Clicking canvases placed in the 3D world is coming next. Keyboard and gamepad navigation is on
+Clicking canvases in the 3D world is on [UI in the 3D world](ui-world.md). Keyboard and gamepad navigation is on
 [UI navigation](ui-navigation.md), text fields and dropdowns on [UI text input](ui-text-input.md), scroll views on
 [UI scrolling](ui-scrolling.md), and layout groups on [UI layout](ui-layout.md).

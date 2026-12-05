@@ -36,5 +36,7 @@
   href: ui-text-input.md
 - name: UI navigation
   href: ui-navigation.md
+- name: UI in the 3D world
+  href: ui-world.md
 - name: Mesh Text
   href: mesh-text.md

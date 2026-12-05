@@ -7,7 +7,8 @@ parent's rectangle so that it stretches with the screen or keeps to a corner. Co
 [UI controls](ui-controls.md)), and rows, columns and grids that place things for you (see
 [UI layout](ui-layout.md)), scrolling lists and panels (see [UI scrolling](ui-scrolling.md)), and text fields and
 dropdowns (see [UI text input](ui-text-input.md)), all usable with the keyboard and gamepad too (see
-[UI navigation](ui-navigation.md)). For text out in the 3D world (or in a 2D game) without a canvas, see
+[UI navigation](ui-navigation.md)). A canvas can also be placed in the 3D world: see
+[UI in the 3D world](ui-world.md). For text out in the 3D world (or in a 2D game) without a canvas, see
 [Mesh Text](mesh-text.md).
 
 Because UI objects are GameObjects, everything else works with them as usual: the Hierarchy, the Properties panel,
@@ -15,7 +16,8 @@ Add Component, undo, prefabs, references between objects and your own scripts.
 
 ## Making UI in the editor
 
-1. In the Hierarchy, right click > **Create UI** > **Canvas**. You get a Canvas object with a Canvas Scaler.
+1. In the Hierarchy, right click > **Create UI** > **Canvas**. You get a Canvas object with a Canvas Scaler. (**World Canvas** makes one placed in the
+   3D world instead: see [UI in the 3D world](ui-world.md).)
 2. With the canvas (or anything under it) selected, right click > **Create UI** > **Panel**, **Image**, **Text**, or a
    control (**Button**, **Toggle**, **Toggle Group**, **Slider**, **Progress Bar**). A UI object made with nothing
    selected goes into the scene's first canvas, or into a new one.
@@ -31,17 +33,21 @@ select it.
 
 ## Canvas
 
-The root of a UI. It covers the game's screen and is drawn on top of everything, after the scene's lighting and screen
-effects, so it is never blurred, bloomed or tinted by exposure. Everything under it with a RectTransform is part of it,
+The root of a UI. By default it covers the game's screen and is drawn on top of everything, after the scene's lighting and screen
+effects, so it is never blurred, bloomed or tinted by exposure. Set its **Render Mode** to Camera or World to place it in the
+3D world instead (see [UI in the 3D world](ui-world.md)). Everything under it with a RectTransform is part of it,
 and its graphics are drawn in Hierarchy order: a later object is drawn on top of an earlier one.
 
-The canvas sets its own RectTransform to fill the screen, so the Properties panel shows a note there instead of
+A Screen or Camera canvas sets its own RectTransform to fill the screen, so the Properties panel shows a note there instead of
 fields. Put a canvas at the top of the Hierarchy; a canvas inside another canvas is treated as part of the outer one
 for now.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `SortOrder` | `int` | `0` | Canvases with a higher order are drawn on top. Equal orders keep Hierarchy order. |
+| `RenderMode` | `CanvasRenderMode` | `Screen` | `Screen`, `Camera` or `World` (see [UI in the 3D world](ui-world.md)). |
+| `PlaneDistance` | `float` | `1` | Camera mode: meters in front of the camera. |
+| `FaceCamera` | `bool` | `false` | World mode: turn to face the same way as the camera every frame while playing. |
+| `SortOrder` | `int` | `0` | Screen canvases with a higher order are drawn on top. Equal orders keep Hierarchy order. |
 | `FirstSelected` | `Selectable` | none | Selected when the canvas is switched on, for keyboard and gamepad players (see [UI navigation](ui-navigation.md)). |
 
 ### At run time (not saved)
@@ -301,6 +307,5 @@ public sealed class MakeCornerPanel : Component
 
 ## Not yet
 
-Keyboard and gamepad navigation, scroll views, masks, and canvases placed in the 3D world are planned and
-coming next. Text has no right-to-left or complex script shaping (Arabic, Hebrew, Indic scripts) and no color emoji yet,
+Text has no right-to-left or complex script shaping (Arabic, Hebrew, Indic scripts) and no color emoji yet,
 and .otf fonts are not offered in the font slot yet.
