@@ -17,7 +17,7 @@ feature around them. The second column says what to do today.
 | Header and tooltip attributes for the inspector | None yet (`[Range]` exists: see [Inspector fields](inspector-fields.md)). |
 | Editing arrays and lists in the inspector | Saved, but read-only in the inspector; set them from code. |
 | Gamepad rumble, several gamepads | None yet. (Locking and hiding the cursor: see [The mouse cursor](cursor.md).) |
-| Audio, animation, particles | Not in the engine yet. |
+| Animation, particles | Not in the engine yet. (Audio is in: see [Audio Source and Audio Listener](../components/audio.md).) |
 | UI keyboard and gamepad navigation, text fields, scroll views | Coming next; canvases, images, text, buttons, toggles, sliders and layouts are in: see [Game UI](../components/ui.md), [UI controls](../components/ui-controls.md) and [UI layout](../components/ui-layout.md). |
 
 ## Things that may surprise you
