@@ -24,6 +24,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Probe Volume and Reflection Probe](probes.md) | Baked bounce light and reflections. |
 | [Game UI](ui.md) | Canvas, Canvas Scaler, RectTransform, Image, Text and Canvas Group: menus and HUDs. |
 | [UI controls and events](ui-controls.md) | Button, Toggle, Toggle Group, Slider, Progress Bar, On Click lists, and pointer events for your own components. |
+| [UI layout](ui-layout.md) | Horizontal, Vertical and Grid Layout, Layout Element, Content Size Fitter, Aspect Ratio Fitter and Safe Area. |
 | [Mesh Text](mesh-text.md) | Text in the world on any object, sharp at any distance: signs, labels, 2D games. |
 
 Your own scripts are components too: see [Scripting](../scripting/index.md).
