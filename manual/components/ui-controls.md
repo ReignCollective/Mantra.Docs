@@ -125,7 +125,8 @@ state on its **Target Graphic** (usually its background Image):
 - **Normal**: nothing is happening.
 - **Hover**: the pointer is over it.
 - **Pressed**: the left button is held down on it.
-- **Selected**: it was the last control used (see `UIInput.Selected`).
+- **Selected**: it is the selected control (see `UIInput.Selected`) and the player is moving around with the keyboard or
+  a gamepad. After a mouse click it is selected but shows Normal (see [UI navigation](ui-navigation.md)).
 - **Disabled**: it can't be used, because `Interactable` is off, or a Canvas Group above it has `Interactable` off.
 
 | Property | Type | Default | Description |
@@ -133,9 +134,10 @@ state on its **Target Graphic** (usually its background Image):
 | `Interactable` | `bool` | `true` | Off: the control can't be used and shows its Disabled look. |
 | `TargetGraphic` | `Graphic` | its Image | What the transition changes. |
 | `Transition` | `SelectableTransition` | `ColorTint` | `None`, `ColorTint`, `TextureSwap` or `Scale`. |
-| `NormalColor` ... `DisabledColor` | color | white, light gray, gray, white, half-clear gray | Color Tint: multiplies the Target Graphic's colors in each state. |
+| `NormalColor` ... `DisabledColor` | color | white, light gray, gray, light blue, half-clear gray | Color Tint: multiplies the Target Graphic's colors in each state. |
 | `HoverTexture` ... `DisabledTexture` | texture | none | Texture Swap: the picture the Target Graphic (an Image) shows in each state. None keeps its own. |
-| `HoverScale` ... `DisabledScale` | `float` | 1.05, 0.95, 1, 1 | Scale: the control's size in each state (its children too). |
+| `HoverScale` ... `DisabledScale` | `float` | 1.05, 0.95, 1.05, 1 | Scale: the control's size in each state (its children too). |
+| `Navigation` | `NavigationMode` | `Automatic` | How the arrow keys and gamepad move on from it (see [UI navigation](ui-navigation.md#choosing-where-a-move-goes)). |
 | `FadeDuration` | `float` | `0.1` | Seconds a Color Tint or Scale change takes. 0 changes at once. |
 
 The look changes only while the game plays; in the editor a control shows its Normal look.
@@ -217,6 +219,7 @@ A static class for scripts, about the UI's input as a whole.
 | `PointerOver` | The object the pointer hits, or null. |
 | `Selected` | The selected object (the last control used), or null. |
 | `SetSelected(GameObject?)` | Selects an object (null selects nothing). |
+| `IsSelectionShown`, `Move`, `Submit`, `Cancel` | Keyboard and gamepad navigation (see [UI navigation](ui-navigation.md#in-scripts)). |
 | `Enabled` | Off: the UI ignores all input (a cutscene, a loading screen). On again at every Play. |
 | `HasKeyboardFocus` | True while a [Text Field](ui-text-input.md#text-field) has the keyboard. Check it before treating keys as game controls. |
 | `Settings` | The project's UI settings (below), for the running game. Scripts may change them. |
@@ -229,6 +232,8 @@ A static class for scripts, about the UI's input as a whole.
 | --- | --- | --- |
 | Drag Threshold | 10 | How far, in pixels, the pointer must move with a button held before it counts as a drag. |
 | Double Click (s) | 0.35 | The most time between two clicks for them to count as a double click. |
+
+The **Keyboard and Gamepad** section sets how held directions repeat (see [UI navigation](ui-navigation.md#settings)).
 
 ## Example: a pause menu
 
@@ -345,6 +350,6 @@ public sealed class DropSlot : Component, IDropHandler
 
 ## Not yet
 
-Keyboard and gamepad navigation between controls (and Submit and Cancel), and clicking canvases placed in the 3D world
-are coming next. Text fields and dropdowns are on [UI text input](ui-text-input.md), scroll views on
+Clicking canvases placed in the 3D world is coming next. Keyboard and gamepad navigation is on
+[UI navigation](ui-navigation.md), text fields and dropdowns on [UI text input](ui-text-input.md), scroll views on
 [UI scrolling](ui-scrolling.md), and layout groups on [UI layout](ui-layout.md).
