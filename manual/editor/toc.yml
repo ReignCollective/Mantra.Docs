@@ -6,3 +6,5 @@
   href: scene-visibility.md
 - name: Editing UI in the Scene view
   href: ui-editing.md
+- name: Interface size and high-DPI displays
+  href: interface-size.md
