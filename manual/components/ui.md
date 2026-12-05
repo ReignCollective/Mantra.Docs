@@ -5,7 +5,7 @@ pause menu, a shop). Every object under it has a **RectTransform**, a Transform 
 parent's rectangle so that it stretches with the screen or keeps to a corner. Components on those objects draw it:
 **Image** and **Text**, and the controls a player uses (buttons, toggles, sliders: see
 [UI controls](ui-controls.md)), and rows, columns and grids that place things for you (see
-[UI layout](ui-layout.md)). For text out in the 3D
+[UI layout](ui-layout.md)), and scrolling lists and panels (see [UI scrolling](ui-scrolling.md)). For text out in the 3D
 world (or in a 2D game) without a canvas, see [Mesh Text](mesh-text.md).
 
 Because UI objects are GameObjects, everything else works with them as usual: the Hierarchy, the Properties panel,
