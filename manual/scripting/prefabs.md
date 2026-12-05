@@ -52,6 +52,9 @@ The bar at the top of the Properties panel, shown for any object of a copy, has:
 A component's menu (the ⋮ button) also has Apply and Revert for that component's changes. Apply, like every edit, can
 be undone with Ctrl+Z, and undoing it puts the prefab file back too.
 
+On a copy, the components that come from the prefab stay in the prefab's order. Components you added to the copy can
+be moved up and down among themselves, below the prefab's own.
+
 ## Editing a prefab on its own
 
 Double-click the prefab in the Assets panel, or click **Open** on a copy. The prefab opens on its own, in place of

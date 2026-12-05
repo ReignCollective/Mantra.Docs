@@ -44,3 +44,21 @@ light.Type = LightType.Point;
 Right click in the Hierarchy for ready-made objects: **Create 3D Object** (Cube, Sphere, Floor, Terrain), **Create Lighting**
 (Light Probe Volume, Reflection Probe), **Create UI** (Canvas, Panel, Image, Text, Button, Toggle, Toggle Group, Slider, Progress Bar) and **Create Motion Path**. For anything else, **Create Empty** and add the
 components.
+
+## Changing the order
+
+Components are listed in the Properties panel in the order they are on the object, and that order is saved with the
+scene. To change it, open a component's **⋮** menu and choose **Move Up** or **Move Down**, or drag the component's
+title above or below another one; a line shows where it will go. **Ctrl+Z** puts it back.
+
+The Transform (or RectTransform, on UI objects) is always first and never moves. On a prefab copy, the components
+that come from the prefab keep the prefab's order; components you added to the copy can be reordered among
+themselves. To reorder the prefab's own components, open the prefab.
+
+From a script, `MoveComponent` takes the new position (1 is right after the Transform):
+
+<!-- fragment -->
+```csharp
+Light light = gameObject.GetComponent<Light>()!;
+gameObject.MoveComponent(light, 1);   // now the first component after the Transform
+```
