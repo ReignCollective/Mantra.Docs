@@ -14,7 +14,7 @@ scene do not change them.
 | Field | Type | Default | What it does |
 |---|---|---|---|
 | `Value` | `string` | `Mesh Text` | The text. |
-| `Font` | `string` (a .ttf asset) | none | The font file. Empty uses the built-in font. |
+| `Font` | `string` (a font asset) | none | The font file (.ttf, .otf, .ttc or .otc): see [Fonts](fonts.md). Empty uses the built-in font. |
 | `FontSize` | `float` | `0.5` | Height of an em, in world units (meters). |
 | `Color` | `Vector4` | white | Linear RGB and alpha. |
 | `Align` | `TextAlign` | `Center` | Lines left, centered or right; also which side of the object the text sits on. |

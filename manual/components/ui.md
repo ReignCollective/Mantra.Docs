@@ -162,12 +162,13 @@ from the same data and cost nothing extra to draw.
 
 The text wraps inside its RectTransform and is aligned in it. With no font of its own it uses the built-in font
 (Ubuntu). A new character is made the first time it is drawn, in the background (about 10 ms each), and shows up a
-frame or two later.
+frame or two later. Common characters are made ahead of time when the font loads, and made characters are kept
+on disk for next time: see [Fonts](fonts.md).
 
 | Field | Type | Default | What it does |
 |---|---|---|---|
 | `Value` | `string` | `New Text` | The text. Several lines in the Properties panel; `\n` starts a new line in code. |
-| `Font` | `string` (a .ttf asset) | none | The font file. Empty uses the built-in font. |
+| `Font` | `string` (a font asset) | none | The font file (.ttf, .otf, .ttc or .otc): see [Fonts](fonts.md). Empty uses the built-in font. |
 | `FontSize` | `float` | `36` | Height of an em, in UI units. |
 | `Color` | `Vector4` | white | The text's color, linear RGB and alpha. |
 | `Align` | `TextAlign` | `Left` | `Left`, `Center` or `Right` in the rectangle. |
@@ -179,7 +180,7 @@ frame or two later.
 | `CharacterSpacing` | `float` | `0` | Extra space after each character, in ems. |
 | `RichText` | `bool` | `true` | Reads the tags below. Off shows them as written. |
 | `Bold`, `Italic` | `bool` | `false` | The whole text bold (thickened) or slanted. |
-| `OutlineWidth`, `OutlineColor` | `float`, `Vector4` | `0`, black | An outline around the glyphs, in UI units, up to about a tenth of the font size. |
+| `OutlineWidth`, `OutlineColor` | `float`, `Vector4` | `0`, black | An outline around the glyphs, in UI units, up to an eighth of the font size (half the font's [Effect Spread](fonts.md#import-settings)). |
 | `Shadow`, `ShadowColor`, `ShadowOffset`, `ShadowSoftness` | | off | A soft copy behind the text. |
 | `Glow`, `GlowColor`, `GlowSize` | | off | A soft halo around the text. |
 | `RaycastTarget` | `bool` | `false` | The pointer can land on it. Off by default, so labels let clicks through to what is under them. |
@@ -309,5 +310,4 @@ public sealed class MakeCornerPanel : Component
 
 ## Not yet
 
-Text has no right-to-left or complex script shaping (Arabic, Hebrew, Indic scripts) and no color emoji yet,
-and .otf fonts are not offered in the font slot yet.
+Text has no right-to-left or complex script shaping (Arabic, Hebrew, Indic scripts) and no color emoji yet.
