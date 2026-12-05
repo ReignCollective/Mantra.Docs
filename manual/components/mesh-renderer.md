@@ -38,6 +38,11 @@ A material is a `.mat` file in the project (Assets panel > right click > **Creat
 roughness, normal, occlusion and emissive maps, alpha. Set a Mesh Renderer's material by picking it in the inspector,
 by dragging the material onto the object, or from a script by assigning the reference.
 
+A model's vertex colors (painted in a modeling program and exported with the FBX) are used on their own when a
+renderer has no material. To keep them under a material, so that the surface can be glossy or metallic, turn on the
+material's **Vertex Colors**: the base color (and base map) is then multiplied with them. One material can then
+color a whole low-poly model, or shade water from shallow to deep along its vertices.
+
 A material file is shared by every renderer that uses it, and scripts cannot change one renderer's material values
 (its color, say) on their own yet. To change how one object looks, switch it to another material file. The renderer
 picks up a changed reference on the next frame, and a material file edited on disk is reloaded automatically.
