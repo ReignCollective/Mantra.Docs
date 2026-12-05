@@ -22,6 +22,8 @@
   href: time.md
 - name: Input
   href: input.md
+- name: The mouse cursor
+  href: cursor.md
 - name: Vectors and rotations
   href: math.md
 - name: Noise

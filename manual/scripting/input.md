@@ -209,7 +209,7 @@ public class DebugKeys : Component
 | `TypedText` | Text typed since last frame, as the keyboard layout made it (see [UI text input](../components/ui-text-input.md#typed-text-and-the-clipboard-in-scripts)) |
 | `IsMouseButtonDown(button)`, `WasMouseButtonPressed(button)`, `WasMouseButtonReleased(button)` | Mouse buttons (`MouseButton`) |
 | `MousePosition` | In pixels of the game's view, from its top-left corner |
-| `MouseDelta` | Pixels the mouse moved since last frame (+Y is down) |
+| `MouseDelta` | Pixels the mouse moved since last frame (+Y is down), also while the cursor is [locked](cursor.md) |
 | `MouseScroll` | Wheel steps since last frame (+Y is away from you) |
 | `HasGamepad` | Whether a gamepad is connected |
 | `IsGamepadButtonDown(button)`, `WasGamepadButtonPressed(button)` | Gamepad buttons (`GamepadButton`) |
@@ -219,5 +219,5 @@ public class DebugKeys : Component
 
 ## Not here yet
 
-There is no way yet to lock or hide the mouse cursor from a script, to rumble a gamepad, or to use more than one
-gamepad: the first connected gamepad is the one `Input` reads.
+To lock, confine or hide the mouse cursor, see [The mouse cursor](cursor.md). There is no way yet to rumble a gamepad,
+or to use more than one gamepad: the first connected gamepad is the one `Input` reads.

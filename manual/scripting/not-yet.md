@@ -16,7 +16,7 @@ feature around them. The second column says what to do today.
 | Changing one renderer's material values (its color, say) | Switch between material files. |
 | Header and tooltip attributes for the inspector | None yet (`[Range]` exists: see [Inspector fields](inspector-fields.md)). |
 | Editing arrays and lists in the inspector | Saved, but read-only in the inspector; set them from code. |
-| Locking or hiding the cursor, gamepad rumble, several gamepads | None yet. |
+| Gamepad rumble, several gamepads | None yet. (Locking and hiding the cursor: see [The mouse cursor](cursor.md).) |
 | Audio, animation, particles | Not in the engine yet. |
 | UI keyboard and gamepad navigation, text fields, scroll views | Coming next; canvases, images, text, buttons, toggles, sliders and layouts are in: see [Game UI](../components/ui.md), [UI controls](../components/ui-controls.md) and [UI layout](../components/ui-layout.md). |
 
