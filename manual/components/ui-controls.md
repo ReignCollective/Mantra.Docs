@@ -218,7 +218,7 @@ A static class for scripts, about the UI's input as a whole.
 | `Selected` | The selected object (the last control used), or null. |
 | `SetSelected(GameObject?)` | Selects an object (null selects nothing). |
 | `Enabled` | Off: the UI ignores all input (a cutscene, a loading screen). On again at every Play. |
-| `HasKeyboardFocus` | True while a UI element takes typed keys. Always false until text fields arrive. |
+| `HasKeyboardFocus` | True while a [Text Field](ui-text-input.md#text-field) has the keyboard. Check it before treating keys as game controls. |
 | `Settings` | The project's UI settings (below), for the running game. Scripts may change them. |
 
 ## UI settings
@@ -345,5 +345,6 @@ public sealed class DropSlot : Component, IDropHandler
 
 ## Not yet
 
-Keyboard and gamepad navigation between controls (and Submit and Cancel), text fields, dropdowns, scroll views and
-scrollbars, layout groups, and clicking canvases placed in the 3D world are coming next.
+Keyboard and gamepad navigation between controls (and Submit and Cancel), and clicking canvases placed in the 3D world
+are coming next. Text fields and dropdowns are on [UI text input](ui-text-input.md), scroll views on
+[UI scrolling](ui-scrolling.md), and layout groups on [UI layout](ui-layout.md).

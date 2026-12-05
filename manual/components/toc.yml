@@ -32,5 +32,7 @@
   href: ui-layout.md
 - name: UI scrolling
   href: ui-scrolling.md
+- name: UI text input
+  href: ui-text-input.md
 - name: Mesh Text
   href: mesh-text.md
