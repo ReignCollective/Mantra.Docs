@@ -3,6 +3,9 @@
 The Scene view is where you look at and arrange your scene while editing. It has its own camera, separate from the
 cameras in the scene: moving it never changes what the game shows.
 
+The dropdown at the left of its toolbar picks how the view draws the scene: lit as in the game, unlit, as a wireframe,
+and more. See [Scene view draw modes](draw-modes.md).
+
 ## Moving the view
 
 | To | Do this |
