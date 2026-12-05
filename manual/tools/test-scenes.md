@@ -4,7 +4,9 @@ Mantra has a few built-in scenes made for measuring: lots of lights, a pile of p
 meadow full of grass. They are made in code, so they are the same on every machine and every run, and need no project.
 Use them to profile a change before and after, or to render a quick picture of a feature.
 
-Open one in a command-line profiling run with `--profile-scene`, or render it with [`mrender`](render.md):
+In the editor, the **Debug** menu opens any of them as a new, unsaved scene (**Debug > New Light Stress Test**, **New
+Physics Stress Test**, **New Acoustics Demo** and so on). Open one in a command-line profiling run with
+`--profile-scene`, or render it with [`mrender`](render.md):
 
     Mantra.Editor --profile-run 300 --profile-scene foliage
     mrender foliage --out meadow.png
@@ -38,6 +40,7 @@ measured. A key the scene doesn't have, or a value that can't be read, is report
 | `ui-menus` | The [sample menus](../components/ui-menus.md#the-sample-menus) over the default scene, on the main menu. | none |
 | `audio` | Looping positioned [Audio Sources](../components/audio.md) (the built-in tone and noise, at different pitches) circling the default scene's camera and its listener. Add `--profile-play` to hear them move; beyond Max Voices (64) the rest play silently. | `sources` (200) |
 | `acoustics` | A grid of rooms with walls of different [acoustic materials](../components/acoustics.md), doorways and sliding doors, looping sources spread through them, and the camera (with its listener) walking a circle through the rooms. It turns Acoustics on at Play. Use `--profile-play`. | `sources` (64), `rooms` (5 along each side), `acoustics` (true; false to compare without it) |
+| `acoustics-demo` | A small house (brick, a glass window, concrete, a wooden roof) with music playing inside and birds outside, and a sliding wooden door. The camera, with its listener, walks round the house and in through the door with [Acoustics](../components/acoustics.md) on. Play it and listen. | none |
 
 ## On a software GPU
 
