@@ -12,6 +12,7 @@ sorts components into folders:
 | Rendering | Mesh Renderer, Mesh Text |
 | Scripts | Your scripts, unless they choose a folder of their own |
 | UI | Button, Canvas, Canvas Scaler, Canvas Group, Image, Slider, Text, Toggle, Toggle Group |
+| UI/Layout | Aspect Ratio Fitter, Content Size Fitter, Grid Layout, Horizontal Layout, Layout Element, Safe Area, Vertical Layout |
 
 Camera sits at the top level, under the folders.
 

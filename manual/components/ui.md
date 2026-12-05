@@ -4,7 +4,8 @@ A game's menus and HUD are made of ordinary GameObjects. A **Canvas** object is 
 pause menu, a shop). Every object under it has a **RectTransform**, a Transform with a rectangle, placed inside its
 parent's rectangle so that it stretches with the screen or keeps to a corner. Components on those objects draw it:
 **Image** and **Text**, and the controls a player uses (buttons, toggles, sliders: see
-[UI controls](ui-controls.md)), with layout groups and more coming next. For text out in the 3D
+[UI controls](ui-controls.md)), and rows, columns and grids that place things for you (see
+[UI layout](ui-layout.md)). For text out in the 3D
 world (or in a 2D game) without a canvas, see [Mesh Text](mesh-text.md).
 
 Because UI objects are GameObjects, everything else works with them as usual: the Hierarchy, the Properties panel,
@@ -296,6 +297,6 @@ public sealed class MakeCornerPanel : Component
 
 ## Not yet
 
-Keyboard and gamepad navigation, layout groups, scroll views, masks, and canvases placed in the 3D world are planned and
+Keyboard and gamepad navigation, scroll views, masks, and canvases placed in the 3D world are planned and
 coming next. Text has no right-to-left or complex script shaping (Arabic, Hebrew, Indic scripts) and no color emoji yet,
 and .otf fonts are not offered in the font slot yet.

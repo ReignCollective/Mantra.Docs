@@ -28,5 +28,7 @@
   href: ui.md
 - name: UI controls and events
   href: ui-controls.md
+- name: UI layout
+  href: ui-layout.md
 - name: Mesh Text
   href: mesh-text.md
