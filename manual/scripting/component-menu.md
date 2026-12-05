@@ -11,7 +11,7 @@ sorts components into folders:
 | Physics | Rigidbody, Character Controller, and a Joints folder |
 | Rendering | Mesh Renderer, Mesh Text |
 | Scripts | Your scripts, unless they choose a folder of their own |
-| UI | Canvas, Canvas Scaler, Canvas Group, Image, Text |
+| UI | Button, Canvas, Canvas Scaler, Canvas Group, Image, Slider, Text, Toggle, Toggle Group |
 
 Camera sits at the top level, under the folders.
 

@@ -3,7 +3,8 @@
 A game's menus and HUD are made of ordinary GameObjects. A **Canvas** object is the root of a screen of UI (a HUD, a
 pause menu, a shop). Every object under it has a **RectTransform**, a Transform with a rectangle, placed inside its
 parent's rectangle so that it stretches with the screen or keeps to a corner. Components on those objects draw it:
-**Image** and **Text** for now, with buttons, sliders, layout groups and more coming next. For text out in the 3D
+**Image** and **Text**, and the controls a player uses (buttons, toggles, sliders: see
+[UI controls](ui-controls.md)), with layout groups and more coming next. For text out in the 3D
 world (or in a 2D game) without a canvas, see [Mesh Text](mesh-text.md).
 
 Because UI objects are GameObjects, everything else works with them as usual: the Hierarchy, the Properties panel,
@@ -12,8 +13,9 @@ Add Component, undo, prefabs, references between objects and your own scripts.
 ## Making UI in the editor
 
 1. In the Hierarchy, right click > **Create UI** > **Canvas**. You get a Canvas object with a Canvas Scaler.
-2. With the canvas (or anything under it) selected, right click > **Create UI** > **Panel**, **Image** or **Text**. A UI object
-   made with nothing selected goes into the scene's first canvas, or into a new one.
+2. With the canvas (or anything under it) selected, right click > **Create UI** > **Panel**, **Image**, **Text**, or a
+   control (**Button**, **Toggle**, **Toggle Group**, **Slider**, **Progress Bar**). A UI object made with nothing
+   selected goes into the scene's first canvas, or into a new one.
 3. Select an Image and set its Transform: pick an **Anchor Presets** box to pin it to a corner or stretch it, then set
    its position and size. Set its look in the Image component: color, rounded corners, border, texture.
 4. Look at the **Game** view. Its **resolution** menu (Free Aspect, 16:9, 1920 x 1080, a portrait phone...) shows the
@@ -135,6 +137,7 @@ are all Images.
 | `FillOrigin` | `FillOrigin` | `Start` | Filled: `Start` fills from the left, the bottom, or 6 o'clock for Radial; `End` from the right, the top, or 12 o'clock. |
 | `FillAmount` | `float` (0 to 1) | `1` | Filled: how much is drawn. |
 | `Clockwise` | `bool` | `true` | Filled, Radial: the direction of the sweep. |
+| `RaycastTarget` | `bool` | `true` | The pointer can land on it: it gets clicks (see [UI controls](ui-controls.md)) and blocks them from what is under it. |
 
 Changing a value redraws only that Image. A UI where nothing changes costs almost nothing per frame.
 
@@ -166,6 +169,7 @@ frame or two later.
 | `OutlineWidth`, `OutlineColor` | `float`, `Vector4` | `0`, black | An outline around the glyphs, in UI units, up to about a tenth of the font size. |
 | `Shadow`, `ShadowColor`, `ShadowOffset`, `ShadowSoftness` | | off | A soft copy behind the text. |
 | `Glow`, `GlowColor`, `GlowSize` | | off | A soft halo around the text. |
+| `RaycastTarget` | `bool` | `false` | The pointer can land on it. Off by default, so labels let clicks through to what is under them. |
 
 `DrawnSize` reads the size the text was last drawn at (with `AutoSize`), and `LineCount` the lines it took.
 
@@ -208,6 +212,8 @@ groups multiply. Fading a whole menu this way costs one value, however many obje
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `Alpha` | `float` (0 to 1) | `1` | 0 is invisible, 1 leaves things as they are. |
+| `Interactable` | `bool` | `true` | Off: buttons, toggles and sliders under it can't be used (see [UI controls](ui-controls.md)). |
+| `BlocksRaycasts` | `bool` | `true` | Off: the pointer passes through this part of the UI. |
 
 ## Example: a health bar
 
@@ -290,8 +296,6 @@ public sealed class MakeCornerPanel : Component
 
 ## Not yet
 
-Buttons and other controls, clicking and gamepad navigation, layout groups, scroll views, masks, and canvases placed
-in the 3D world are planned and coming next. Text has no right-to-left or complex script shaping (Arabic, Hebrew,
-Indic scripts) and no color emoji yet, and .otf fonts are not offered in the font slot yet. Until then a script can read the mouse with
-[Input](../scripting/input.md) and compare it with `RectTransform.GetWorldCorners` (screen canvases are in pixels from
-the bottom-left; `Input.MousePosition` is from the top-left).
+Keyboard and gamepad navigation, layout groups, scroll views, masks, and canvases placed in the 3D world are planned and
+coming next. Text has no right-to-left or complex script shaping (Arabic, Hebrew, Indic scripts) and no color emoji yet,
+and .otf fonts are not offered in the font slot yet.
