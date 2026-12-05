@@ -68,6 +68,7 @@ The label is the member's name with spaces before capitals: `MoveSpeed` shows as
 | `SceneReference` | A slot for a scene file: drag one from the Assets panel, or pick it from a list. See [Scenes and the world](scenes.md#scene-fields) |
 | `GameObject` | A list of the scene's objects, then the project's prefabs, to pick from |
 | A component type (`Light`, `Rigidbody`, one of your scripts) | A list of the objects that have one |
+| `UIEvent`, `UIEvent<T>` | A list of calls, like a button's On Click: each picks an object and a method or property on it. See [UI controls](../components/ui-controls.md#making-something-happen-on-click) |
 | `Quaternion`, `MeshHandle`, arrays (`T[]`) and lists (`List<T>`) of any type above | Saved, and listed read-only: set them from code |
 
 `[Flags]` enums are saved but shown read-only.

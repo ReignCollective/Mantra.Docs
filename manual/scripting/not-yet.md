@@ -18,7 +18,7 @@ feature around them. The second column says what to do today.
 | Editing arrays and lists in the inspector | Saved, but read-only in the inspector; set them from code. |
 | Locking or hiding the cursor, gamepad rumble, several gamepads | None yet. |
 | Audio, animation, particles | Not in the engine yet. |
-| UI buttons and other controls, clicks on UI, layout groups | Coming next; images, text, panels and canvases are in: see [Game UI](../components/ui.md). |
+| UI layout groups, keyboard and gamepad navigation, text fields, scroll views | Coming next; canvases, images, text, buttons, toggles and sliders are in: see [Game UI](../components/ui.md) and [UI controls](../components/ui-controls.md). |
 
 ## Things that may surprise you
 
