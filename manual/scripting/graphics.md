@@ -1,0 +1,88 @@
+# Graphics settings
+
+The **Graphics** page of the Settings panel holds what the game starts with: how edges are smoothed (anti-aliasing),
+vsync and a frame rate cap. They are saved with the project in `ProjectSettings/Graphics.json`. The static `Graphics`
+class changes them while the game runs, for an options menu.
+
+| Member of `Graphics` | What it is |
+| --- | --- |
+| `AntiAliasing` | How every camera smooths jagged edges: an `AntiAliasing` value (below). Default `Msaa4x`. |
+| `VSync` | Present on the monitor's refresh. Default `true`. |
+| `TargetFrameRate` | The most frames per second to render, or `0` for unlimited (the default). |
+| `MaxMsaaSamples` | The most MSAA samples the graphics card can do (1, 2, 4 or 8). Read-only. |
+| `Changed` | An event raised when any of the three settings changes. |
+
+<!-- fragment -->
+```csharp
+Graphics.AntiAliasing = AntiAliasing.Smaa;   // takes effect next frame
+Graphics.VSync = false;
+Graphics.TargetFrameRate = 144;              // 0 = unlimited
+```
+
+Changes made from a script are not saved to the project: a game that wants to remember a player's choice saves it
+itself. In the editor they last until Stop; while stopped, the Scene and Game views use the project's settings.
+
+## Anti-aliasing
+
+A 3D image is drawn one pixel at a time, so the edge of an object becomes a staircase that crawls as the camera moves.
+Each anti-aliasing mode smooths it a different way:
+
+| `AntiAliasing` | Settings name | How it works | Good at | Not so good at |
+| --- | --- | --- | --- | --- |
+| `None` | None | Nothing: one sample per pixel. | The sharpest, cheapest image. | Jagged, crawling edges. |
+| `Fxaa` | FXAA | One pass over the finished image: finds high-contrast edges and blurs along them. | The cheapest smoothing. Smooths every kind of edge, cut-out leaves and fences too. | Softens fine texture detail a little. |
+| `Smaa` | SMAA | Three passes over the finished image: finds the edges, works out each one's shape, blends exactly along it. | Smooth edges with sharp textures, at a small cost. Every kind of edge. | Very thin details can still shimmer in motion. |
+| `Msaa2x`, `Msaa4x`, `Msaa8x` | MSAA 2x, 4x, 8x | The geometry is measured at 2, 4 or 8 points per pixel, and each pixel's color is the mix of what those points see. Lighting still runs once per pixel. | Clean, steady edges in motion, with the inside of every surface perfectly sharp. 4x is the default. | Does not smooth cut-out edges (leaves, fences) or shimmering highlights. Costs memory: 4x needs about four times the memory of the scene's main images. |
+| `Temporal` | TAA | Each frame is shifted by a fraction of a pixel and blended with the frames before it. | Smooths everything, also highlights, and steadies ambient occlusion. | A softer image, and faint trails behind fast motion. |
+
+Which to pick:
+
+- **MSAA 4x** for most games: crisp and stable. Add nothing else.
+- **SMAA** when the scene has many cut-out materials (grass, foliage, fences), or to save the memory MSAA uses.
+- **FXAA** on slow graphics cards, or when every fraction of a millisecond counts.
+- **TAA** when shimmering highlights or thin details matter more than sharpness.
+
+An MSAA level the graphics card cannot do uses the nearest one it can: the next lower level, or 4x on a card without
+2x (every card can do 4x). `Graphics.MaxMsaaSamples` is the most it can do. Every mode keeps
+exact black: a part of the image with no light stays exactly black whatever the mode.
+
+## An options menu
+
+This component cycles the anti-aliasing with one key and switches vsync with another. A real menu would show buttons
+(see [UI controls](../components/ui-controls.md)); the calls are the same.
+
+```csharp
+using Mantra.Engine;
+
+public class GraphicsOptions : Component
+{
+    private static readonly AntiAliasing[] Modes =
+    [
+        AntiAliasing.None, AntiAliasing.Fxaa, AntiAliasing.Smaa, AntiAliasing.Msaa4x, AntiAliasing.Temporal,
+    ];
+
+    protected override void Update()
+    {
+        if (Input.WasKeyPressed(KeyCode.F1))
+        {
+            int next = (System.Array.IndexOf(Modes, Graphics.AntiAliasing) + 1) % Modes.Length;
+            Graphics.AntiAliasing = Modes[next];
+            Debug.Log($"Anti-aliasing: {Graphics.AntiAliasing}");
+        }
+
+        if (Input.WasKeyPressed(KeyCode.F2))
+            Graphics.VSync = !Graphics.VSync;
+    }
+}
+```
+
+## Frame rate and vsync
+
+With vsync on, the frame rate never goes above the monitor's refresh rate, and a lower target caps it lower. With vsync
+off, frames are shown as soon as they are ready (they may tear), and the target, when set, caps the rate.
+`Display.RefreshRate` is the monitor's refresh rate (0 when unknown). See [Time](time.md#frame-rate-and-vsync) for an
+example.
+
+`Display.VSync` and `Display.TargetFrameRate`, from before the Graphics page, still work but are marked obsolete: use
+`Graphics.VSync` and `Graphics.TargetFrameRate`. A project's older `ProjectSettings/Display.json` is read when it has no
+`Graphics.json` yet.

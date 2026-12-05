@@ -20,6 +20,8 @@
   href: logging.md
 - name: Time
   href: time.md
+- name: Graphics settings
+  href: graphics.md
 - name: Input
   href: input.md
 - name: The mouse cursor

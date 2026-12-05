@@ -170,20 +170,21 @@ in `Update` and act on it at the next fixed step. See [The script lifecycle](lif
 
 ## Frame rate and vsync
 
-`Display` sets how the game presents frames. Use it for an options menu:
+`Graphics` sets how the game presents frames. Use it for an options menu:
 
 <!-- fragment -->
 ```csharp
-Display.VSync = false;            // takes effect next frame
-Display.TargetFrameRate = 144;    // 0 = unlimited
-float hz = Display.RefreshRate;   // the monitor's refresh rate, 0 when unknown
+Graphics.VSync = false;            // takes effect next frame
+Graphics.TargetFrameRate = 144;    // 0 = unlimited
+float hz = Display.RefreshRate;    // the monitor's refresh rate, 0 when unknown
 ```
 
 With vsync on, the frame rate never goes above the monitor's refresh rate, and a lower target caps it lower. With
 vsync off, frames are shown as soon as they are ready (they may tear), and the target, when set, caps the rate.
 
-The game starts with the project's **Settings > Graphics > Display** values (**VSync** and **Target FPS**). Changes made from a script are not saved to the
-project; in the editor they last until Stop.
+The game starts with the project's **Settings > Graphics > Display** values (**VSync** and **Target FPS**). Changes made
+from a script are not saved to the project; in the editor they last until Stop. [Graphics settings](graphics.md) has
+the rest of the Graphics page, anti-aliasing included.
 
 ```csharp
 using Mantra.Engine;
@@ -200,7 +201,7 @@ public class FrameRateCycler : Component
             return;
 
         _index = (_index + 1) % Caps.Length;
-        Display.TargetFrameRate = Caps[_index];
+        Graphics.TargetFrameRate = Caps[_index];
     }
 }
 ```
