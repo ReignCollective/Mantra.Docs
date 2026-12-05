@@ -18,6 +18,8 @@
   href: scenes.md
 - name: Logging and the Console
   href: logging.md
+- name: The game and its program
+  href: application.md
 - name: Time
   href: time.md
 - name: Graphics settings
