@@ -38,6 +38,7 @@ MyGame/
     Assets/           scenes, scripts, materials, textures, models
     ProjectSettings/  input actions, time, physics and display settings
     Library/          caches the editor makes for itself (safe to delete)
+    Builds/           games you build (see Building your game)
     MyGame.csproj     written by the editor, so code editors understand the scripts
     MyGame.sln        written by the editor, for code editors that open solutions
 ```
