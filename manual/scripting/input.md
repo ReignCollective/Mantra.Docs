@@ -95,6 +95,9 @@ A new project's `ProjectSettings/InputActions.json` starts with:
 | `Sprint` | Left Shift, pressing the left stick |
 | `Interact` | E, the gamepad's west button (X on Xbox, Square on PlayStation) |
 | `Cancel` | Escape, the gamepad's east button (B on Xbox, Circle on PlayStation) |
+| `UI/Navigate` | The arrow keys, the gamepad's D-pad and left stick: moving around menus (see [UI navigation](../components/ui-navigation.md)) |
+| `UI/Submit` | Enter, keypad Enter, Space, the gamepad's south button: using the selected control |
+| `UI/Cancel` | Escape, the gamepad's east button: closing a dropdown list, going back |
 
 ## Editing actions
 

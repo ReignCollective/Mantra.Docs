@@ -6,7 +6,8 @@ parent's rectangle so that it stretches with the screen or keeps to a corner. Co
 **Image** and **Text**, and the controls a player uses (buttons, toggles, sliders: see
 [UI controls](ui-controls.md)), and rows, columns and grids that place things for you (see
 [UI layout](ui-layout.md)), scrolling lists and panels (see [UI scrolling](ui-scrolling.md)), and text fields and
-dropdowns (see [UI text input](ui-text-input.md)). For text out in the 3D world (or in a 2D game) without a canvas, see
+dropdowns (see [UI text input](ui-text-input.md)), all usable with the keyboard and gamepad too (see
+[UI navigation](ui-navigation.md)). For text out in the 3D world (or in a 2D game) without a canvas, see
 [Mesh Text](mesh-text.md).
 
 Because UI objects are GameObjects, everything else works with them as usual: the Hierarchy, the Properties panel,
@@ -41,6 +42,7 @@ for now.
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `SortOrder` | `int` | `0` | Canvases with a higher order are drawn on top. Equal orders keep Hierarchy order. |
+| `FirstSelected` | `Selectable` | none | Selected when the canvas is switched on, for keyboard and gamepad players (see [UI navigation](ui-navigation.md)). |
 
 ### At run time (not saved)
 

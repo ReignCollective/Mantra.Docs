@@ -139,7 +139,7 @@ public sealed class NameEntry : Component
 ## Dropdown
 
 Shows the chosen option in its **Label**. Click it and the list opens below it (above, if there is no room below), with
-the chosen option ticked. Click an option to choose it. Clicking anywhere outside the list, or pressing Escape, closes it
+the chosen option ticked. Click an option to choose it. Clicking anywhere outside the list, or pressing Escape (Cancel), closes it
 without a change. The open list is drawn above all other UI, and anything under it can't be clicked while it is open.
 
 | Property | Type | Default | Description |
