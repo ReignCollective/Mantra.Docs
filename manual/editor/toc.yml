@@ -1,3 +1,5 @@
+- name: Projects and bringing in files
+  href: projects.md
 - name: Playing your game in the editor
   href: playing.md
 - name: The Scene view
