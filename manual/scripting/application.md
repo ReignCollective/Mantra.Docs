@@ -49,6 +49,9 @@ public class BestScore : Component
 | `Application.IsEditor` | `true` in the editor's Play mode, `false` in a built game. |
 | `Application.IsDevelopmentBuild` | `true` in the editor and in a Development build, `false` in a Release build. |
 | `Application.CommandLine` | The arguments the game was started with. Empty in the editor. |
+| `Application.IsFocused` | `true` while the game's window has the keyboard. Always `true` in the editor. See [The game's window](window.md#when-the-game-isnt-in-front). |
+| `Application.FocusChanged` | Raised when `IsFocused` changes, with the new value. |
+| `Application.RunInBackground` | Whether a built game keeps running while another window is in front. |
 | `Application.Quit()` | Ends the game at the end of the frame. A built game closes; in the editor, Play mode stops. |
 
 ## Where save files go
@@ -63,6 +66,9 @@ public class BestScore : Component
 
 In the editor it is a folder of the project, so playing in the editor never touches the saves of a copy of the game
 installed on the same computer. To start Play mode with no saves, delete `Library/UserData`.
+
+For small choices, such as the options in a settings menu, use [Preferences](preferences.md) instead of a file of
+your own.
 
 Don't write into the game's own folder. On many systems players can't write there, and an update replaces it.
 
