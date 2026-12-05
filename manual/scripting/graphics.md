@@ -42,7 +42,8 @@ Which to pick:
 - **FXAA** on slow graphics cards, or when every fraction of a millisecond counts.
 - **TAA** when shimmering highlights or thin details matter more than sharpness.
 
-An MSAA level the graphics card cannot do falls back to the highest it can (`Graphics.MaxMsaaSamples`). Every mode keeps
+An MSAA level the graphics card cannot do uses the nearest one it can: the next lower level, or 4x on a card without
+2x (every card can do 4x). `Graphics.MaxMsaaSamples` is the most it can do. Every mode keeps
 exact black: a part of the image with no light stays exactly black whatever the mode.
 
 ## An options menu
