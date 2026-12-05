@@ -172,9 +172,35 @@ or paths from the `Assets` folder. An empty **Platforms** list builds for the sy
 Scripts can leave code out of one kind of build. See
 [Editor, Development and Release code](../scripting/application.md#editor-development-and-release-code).
 
+## The game's name, icon and window
+
+**Settings > Project** holds what a build takes about the game itself:
+
+| Setting | What it does |
+| --- | --- |
+| **Game Name**, **Version**, **Company** | Name the program and the build's folder, and set where players' files go. |
+| **Icon** | A PNG image in your project, square and at least 256 x 256 pixels. Drag it from the Assets panel. It becomes the window's icon on every system, and on Windows the icon of the `.exe` in Explorer, the taskbar and shortcuts. Without one, the game has the system's default icon. |
+
+### The window
+
+The **Window** section, saved in `ProjectSettings/Window.json`, says how the game's window opens:
+
+| Setting | What it does |
+| --- | --- |
+| **Start In** | **Windowed**, or **Full Screen** (covering the whole screen at its own resolution). |
+| **Width**, **Height** | The window's size in windowed mode, in pixels (at least 320). A window that would be bigger than the screen is made to fit. |
+| **Resizable** | Players can drag the window's edges. |
+| **Alt+Enter / F11** | Players can switch between windowed and full screen with Alt+Enter or F11. |
+| **Remember Window** | The game opens the next time as the player left it: full screen or windowed, and the window's size. |
+| **Run in Background** | The game keeps running while another window is in front. Untick it to stop time and sound until the player comes back. |
+
+Scripts can change the window too, for an options menu: see [The game's window](../scripting/window.md). In the
+editor, Play mode shows the game in the Game view, whatever these settings say.
+
 ## When a built game runs
 
-The game opens its window, loads its start scene and plays it. Each run writes a log, `Player.log`, in the game's user
+The game opens its window and shows the [BRUTAL](#licenses) logo for under three seconds while it loads its start scene,
+then plays it. Each run writes a log, `Player.log`, in the game's user
 data folder:
 
 | System | Folder |
@@ -203,9 +229,16 @@ A build ships `ThirdPartyNotices.txt` and `NOTICE.txt` with the license texts an
 Keep them with your game. Some licenses ask for more than a file, so read `ThirdPartyNotices.txt` before you release a
 game.
 
+Mantra is built on the BRUTAL game development framework, whose license asks every game made with it to:
+
+- show the BRUTAL logo before gameplay starts. Every built game does this by itself: the logo and BRUTAL's copyright
+  line show on a black screen as the game starts, and it can't be turned off;
+- credit BRUTAL in the game's credits. If your game has a credits screen, add this line to it:
+  *BRUTAL game development framework is Copyright (c) 2024 Ahwoo Limited.*;
+- ship its `NOTICE.txt`, which every build does.
+
 ## Coming later
 
-- Window settings (fullscreen, window size), a game icon, and saving players' own settings.
 - Smaller builds that load faster: compressed textures, and an **Optimized** build that leaves out the parts of .NET
   and the engine that your game doesn't use. An Optimized build takes longer to make, so normal builds stay quick.
 - macOS.

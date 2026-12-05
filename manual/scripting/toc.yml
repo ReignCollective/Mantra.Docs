@@ -20,6 +20,10 @@
   href: logging.md
 - name: The game and its program
   href: application.md
+- name: Players' choices (Preferences)
+  href: preferences.md
+- name: The game's window
+  href: window.md
 - name: Time
   href: time.md
 - name: Graphics settings
