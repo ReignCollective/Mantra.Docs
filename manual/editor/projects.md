@@ -14,6 +14,19 @@ click away.
 If the scene has unsaved changes, the editor asks whether to save them first. A folder that isn't a Mantra project is
 not opened, and the editor says why.
 
+## Which scene opens with a project
+
+A project opens with the scene you had open last time, along with any scenes you had open alongside it. Saving a scene
+or opening one counts; starting a new, unsaved scene doesn't, so the last saved scene still opens next time.
+
+This is remembered for you alone, on your computer, in the project's `Library/LastScene.json` (never in the scene files
+or `ProjectSettings`, so it doesn't change anything for others working on the project). Scenes are remembered by their
+asset ID, so a scene you rename in the **Assets** panel still opens.
+
+When nothing is remembered, for example in a project you just copied or cloned without its `Library` folder, the editor
+opens the scene in `Assets/Scenes` that was saved most recently. A project with no saved scenes opens a new, unsaved
+scene.
+
 ## Making a new project
 
 Choose **File > New Project...** and fill in:
