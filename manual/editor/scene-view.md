@@ -1,0 +1,63 @@
+# The Scene view
+
+The Scene view is where you look at and arrange your scene while editing. It has its own camera, separate from the
+cameras in the scene: moving it never changes what the game shows.
+
+## Moving the view
+
+| To | Do this |
+| --- | --- |
+| Orbit around what you are looking at | Alt + left-drag, or drag on the View Gizmo |
+| Pan | Middle-drag |
+| Zoom | The mouse wheel, or Alt + right-drag |
+| Frame the selection | **F** |
+
+## The View Gizmo
+
+The View Gizmo in the top-right corner of the Scene view always shows which way the world's axes point from where you
+are looking. Mantra is left-handed, with +Y up and +Z forward.
+
+- Six arrows turn with the view: **X** (red), **Y** (green) and **Z** (blue) point the positive way and carry their
+  letter; the paler, unlabeled arrows point the negative way. Arrows nearer to you are drawn over the ones further away.
+- **Click an arrow** to look at the scene from that side, toward what the view is looking at. The view turns there
+  smoothly, keeping its distance.
+- **Click the cube** in the middle to switch between perspective and orthographic.
+- **Drag** anywhere on the gizmo to orbit the view, like Alt + left-drag.
+- **Right-click** it for a menu with every view by name, the projection switch, and **Hide**. To bring a hidden gizmo
+  back, right-click an empty part of the Scene view and pick **Show View Gizmo**.
+
+The line under the gizmo names the view. It says **Persp** or **Ortho**, with the side's name in front when the view
+looks straight along an axis (**Top Ortho**, for example), or **2D** in 2D mode.
+
+Each arrow gives the view from the side it points to:
+
+| Arrow | View | You look along |
+| --- | --- | --- |
+| Y | Top | -Y, down, with +X to the right and +Z up the screen |
+| -Y | Bottom | +Y, up |
+| -Z | Front | +Z, the way a new scene's view faces |
+| Z | Back | -Z |
+| X | Right | -X |
+| -X | Left | +X |
+
+Top and Bottom keep the quarter turn nearest the way you were facing, so the view only tips over and stays square to
+the world.
+
+## Perspective and orthographic
+
+In **perspective**, things further away look smaller, as they do in the game. In **orthographic**, they do not: lines
+that are parallel in the scene stay parallel on screen, and sizes can be compared anywhere in the view. Orthographic
+is handy for lining objects up along an axis, for example in the Top or Front view.
+
+Switching keeps the same amount of the scene in view around the point you are looking at. Zooming and panning work the
+same in both. This is a setting of the Scene view only. A camera in the scene has its own **Projection**.
+
+## 2D mode and the gizmo
+
+The **2D** button in the Scene view's toolbar shows the X/Y plane straight on, always orthographic (see
+[Editing UI in the Scene view](ui-editing.md#2d-mode)). The View Gizmo still shows the axes there:
+
+- Clicking an arrow leaves 2D mode and turns to that side, keeping the perspective or orthographic choice you had in
+  3D.
+- Clicking the cube leaves 2D mode in perspective, still looking straight at the X/Y plane.
+- Pressing **2D** again returns to the 3D view at the angle you left it.
