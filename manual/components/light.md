@@ -38,6 +38,7 @@ Point and spot light falls off with the inverse square of the distance, and is w
 | `ShadowBias` | `float` | `1` | How far, in shadow map texels, a surface is moved toward the light before it is tested, against shadow "acne". 0 to 10. |
 | `NormalBias` | `float` | `1.5` | How far, in texels, a surface is moved out along its normal before it is tested. 0 to 10. |
 | `SourceSize` | `float` | `0.5` | How big the light is, which sets how soft `Soft` shadows get: the diameter in degrees as seen from the scene for a directional light (the sun is about 0.5), the radius in meters for point and spot lights. 0 to 20. |
+| `FogIntensity` | `float` | `1` | How strongly the light lights the scene's [lit fog](../scripting/fog.md#lit-fog): 1 is physical, 0 leaves the fog alone (the light still lights surfaces), above 1 strengthens its glow and light shafts. Never negative. |
 
 Values that cannot be right are kept in range by the setters: a negative intensity becomes 0, an inner angle is
 clamped, and so on.
