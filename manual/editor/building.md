@@ -97,6 +97,10 @@ Test scenes and assets nothing uses stay out.
 
 - Scripts are compiled into one file in `Data/Scripts`. Your `.cs` files aren't shipped.
 - FBX models go in already imported, which loads faster.
+- Sky images (`.hdr`) go in with their lighting already worked out, in a `.hdr.sky` file beside each one (about
+  0.7 MB for a 1024x512 sky). Working it out takes a few hundred milliseconds per sky, which the game would otherwise
+  spend when a scene with that sky loads. Builds keep the results in the project's `Library` and only work them out
+  again when the sky image changes.
 - The project settings go in `Data/Settings`, so the game has the same graphics, audio, input, physics and UI settings
   as in the editor.
 
@@ -211,7 +215,8 @@ editor, Play mode shows the game in the Game view, whatever these settings say.
 ## When a built game runs
 
 The game opens its window and shows the [BRUTAL](#licenses) logo for under three seconds while it loads its start scene,
-then plays it. Each run writes a log, `Player.log`, in the game's user
+then plays it. The logo time isn't wasted: besides loading the scene, the game prepares the drawing setups its
+anti-aliasing needs (MSAA in particular), so the first frame of the game doesn't pause to make them. Each run writes a log, `Player.log`, in the game's user
 data folder:
 
 | System | Folder |
@@ -219,7 +224,9 @@ data folder:
 | Linux | `~/.local/share/<Company>/<Game Name>/Logs/` |
 | Windows | `%APPDATA%\<Company>\<Game Name>\Logs\` |
 
-The `<Company>` folder is left out when **Settings > Project > Company** is empty. The last five runs are kept
+The log says how long the start scene took to load, how many drawing setups were prepared, and when the first frame
+was drawn, which helps when a game is slow to start. The `<Company>` folder is left out when
+**Settings > Project > Company** is empty. The last five runs are kept
 (`Player-1.log` is the run before). When a player reports a problem, ask for this file.
 
 If the game can't start, for example when its `Data` folder is missing or no graphics card with Vulkan support can be
