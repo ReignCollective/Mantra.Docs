@@ -11,7 +11,8 @@
 //     with the same settings as a game project's scripts (implicit usings and nullable on).
 //   - A block that is only a piece of code (a line or two to show a call) goes right under an HTML comment
 //     <!-- fragment --> and is skipped.
-//   - Each block gets its own namespace, so two pages may both have a class called Player.
+//   - Each block gets its own namespace, so two pages may both have a class called Player. It is outside Mantra.*
+//     on purpose: inside it, Graphics would mean the Mantra.Graphics namespace, not the Graphics settings class.
 
 using System.Diagnostics;
 using System.Text;
@@ -77,7 +78,7 @@ foreach (string page in Directory.EnumerateFiles(manual, "*.md", SearchOption.Al
             }
 
             var list = lines.ToList();
-            list.Insert(insertAt, $"namespace Mantra.Docs.Examples.{name};");
+            list.Insert(insertAt, $"namespace DocsExamples.{name};");
             code = string.Join('\n', list);
         }
 
