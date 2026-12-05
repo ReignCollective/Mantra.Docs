@@ -7,6 +7,7 @@ sorts components into folders:
 | --- | --- |
 | Animation | Motion Path, Path Node |
 | Colliders | Box, Sphere, Capsule, Cylinder and Mesh Collider |
+| Effects | Particle System |
 | Lighting | Light, Probe Volume, Reflection Probe |
 | Physics | Rigidbody, Character Controller, and a Joints folder |
 | Rendering | Mesh Renderer, Mesh Text |
