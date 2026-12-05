@@ -22,7 +22,8 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Joints](joints.md) | Fixed, Ball, Hinge, Slider and Distance joints between Rigidbodies. |
 | [Motion Path](motion-path.md) | Moves an object along a smooth path of nodes; camera fly-throughs. Includes Path Node. |
 | [Probe Volume and Reflection Probe](probes.md) | Baked bounce light and reflections. |
-| [Game UI](ui.md) | Canvas, Canvas Scaler, RectTransform, Image and Canvas Group: menus and HUDs. |
+| [Game UI](ui.md) | Canvas, Canvas Scaler, RectTransform, Image, Text and Canvas Group: menus and HUDs. |
+| [Mesh Text](mesh-text.md) | Text in the world on any object, sharp at any distance: signs, labels, 2D games. |
 
 Your own scripts are components too: see [Scripting](../scripting/index.md).
 

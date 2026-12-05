@@ -9,9 +9,9 @@ sorts components into folders:
 | Colliders | Box, Sphere, Capsule, Cylinder and Mesh Collider |
 | Lighting | Light, Probe Volume, Reflection Probe |
 | Physics | Rigidbody, Character Controller, and a Joints folder |
-| Rendering | Mesh Renderer |
+| Rendering | Mesh Renderer, Mesh Text |
 | Scripts | Your scripts, unless they choose a folder of their own |
-| UI | Canvas, Canvas Scaler, Canvas Group, Image |
+| UI | Canvas, Canvas Scaler, Canvas Group, Image, Text |
 
 Camera sits at the top level, under the folders.
 

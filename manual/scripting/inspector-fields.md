@@ -58,6 +58,7 @@ The label is the member's name with spaces before capitals: `MoveSpeed` shows as
 | `bool` | A checkbox |
 | `int`, `long`, `byte`, `float`, `double` | A number field (drag its label to scrub) |
 | `string` | A text field |
+| `string` marked `[TextArea]` | A taller box where Enter starts a new line |
 | An `enum` | A dropdown of its values |
 | `Vector2`, `Vector3` | Two or three number fields |
 | `Vector3` marked `[Color]` | A color swatch and picker (linear RGB) |
