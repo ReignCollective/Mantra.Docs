@@ -50,6 +50,7 @@ This manual is about making games with it, mostly through scripts.
 | Page | What it covers |
 | --- | --- |
 | [Hiding and locking objects in the Scene view](manual/editor/scene-visibility.md) | The Hierarchy's eye and pointer buttons |
+| [Interface size and high-DPI displays](manual/editor/interface-size.md) | The editor on 125%, 150% and 200% displays, UI Zoom and Text Size |
 
 ## Tools
 
