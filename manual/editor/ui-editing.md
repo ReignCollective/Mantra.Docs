@@ -25,6 +25,7 @@ perspective. It is the easiest way to work on UI, and on 2D games:
 - The right mouse button and Alt + drag pan instead of turning the view; the wheel zooms.
 - **F** frames the selection as usual.
 - Press **2D** again to go back to the 3D view, at the angle you left it.
+- Clicking an arrow of the [View Gizmo](scene-view.md#the-view-gizmo) also leaves 2D mode, turning to that side.
 
 ## Selecting UI with the mouse
 
