@@ -205,6 +205,8 @@ public class DebugKeys : Component
 | Member of `Input` | What it gives |
 | --- | --- |
 | `IsKeyDown(key)`, `WasKeyPressed(key)`, `WasKeyReleased(key)` | Keyboard keys (`KeyCode`) |
+| `WasKeyPressedOrRepeated(key)` | A key going down, and again each time it repeats while held |
+| `TypedText` | Text typed since last frame, as the keyboard layout made it (see [UI text input](../components/ui-text-input.md#typed-text-and-the-clipboard-in-scripts)) |
 | `IsMouseButtonDown(button)`, `WasMouseButtonPressed(button)`, `WasMouseButtonReleased(button)` | Mouse buttons (`MouseButton`) |
 | `MousePosition` | In pixels of the game's view, from its top-left corner |
 | `MouseDelta` | Pixels the mouse moved since last frame (+Y is down) |
