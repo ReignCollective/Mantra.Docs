@@ -26,6 +26,8 @@
   href: probes.md
 - name: Audio Source and Audio Listener
   href: audio.md
+- name: Acoustics
+  href: acoustics.md
 - name: Particle System
   href: particle-system.md
 - name: Game UI

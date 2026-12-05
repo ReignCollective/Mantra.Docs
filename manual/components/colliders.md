@@ -23,6 +23,8 @@ The Scene view draws colliders as outlines, and **Edit Colliders** adds handles 
 | `Center` | `Vector3` | `(0, 0, 0)` | The shape's center, in the GameObject's local space. |
 | `IsTrigger` | `bool` | `false` | A trigger is not solid: things pass through it, and scripts get `OnTriggerEnter`/`Stay`/`Exit`. See [Triggers](../scripting/physics.md#triggers). |
 | `Material` | `string` (asset, `.physmat`) | `""` | The surface's [physics material](#physics-materials) (friction and bounciness), or `""` for the project's default. |
+| `AcousticMaterial` | `string` (asset, `.acmat`) | `""` | How the surface treats sound when [Acoustics](acoustics.md) is on: a `.acmat` file or a built-in preset such as `"Builtin:Concrete"`. `""` is Generic. |
+| `BlocksSound` | `bool` | `true` | Under **Advanced**. With [Acoustics](acoustics.md) on, sound is muffled by this collider. Triggers never block sound. |
 | `AttachedRigidbody` | `Rigidbody?` | | The Rigidbody this collider moves with (on its object or above it), or `null` for a static collider. Read only, while playing. |
 
 Changing a shape value while playing rebuilds the body with the new shape before the next physics step.

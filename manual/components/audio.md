@@ -43,6 +43,8 @@ positioned source is selected, the Scene view draws its **Max Distance** as a sp
 | `Rolloff` | `AudioRolloff` | `Inverse` | `Inverse`: like real sound, half as loud each time the distance doubles past `MinDistance`, eased to exactly silent at `MaxDistance`. `Linear`: a straight line from full volume at `MinDistance` to silent at `MaxDistance`. |
 | `Doppler` | `float` | `1` | How strongly motion bends its pitch, times the project's Doppler Scale. 0 turns it off. |
 | `Spread` | `float` | `0` | Degrees the sound spreads over: 0 pans fully to one side, 360 is the same in both ears. Use it for big or nearby sources (a waterfall). |
+| `Acoustics` | `bool` | `true` | When [Acoustics](acoustics.md) is on, walls between it and the listener muffle it. Off: always heard clearly. |
+| `SourceRadius` | `float` | `0.5` | Under **Advanced**. How big the sound is for [Acoustics](acoustics.md), in meters. |
 | `Priority` | `int` | `128` | Under **Advanced**. When more sounds play than Max Voices, those with higher numbers go silent first. 0 (most important) to 256. |
 
 Sounds behind the listener lose a little treble, which helps tell front from back on headphones.
@@ -58,6 +60,7 @@ Sounds behind the listener lose a little treble, which helps tell front from bac
 | `IsPlaying` | Whether its clip is playing (or paused). One-shots do not count. |
 | `IsPaused` | Whether it was paused with `Pause()`. |
 | `Time` | Seconds into the clip. Setting it while playing jumps there. |
+| `Occlusion` | What [Acoustics](acoustics.md) lets through right now, per band (X low, Y mid, Z high): 1 when nothing is in the way. |
 | `LoadedClip` | The clip as loaded (`AudioClip`: `Length`, `Channels`, `SampleRate`, `IsStreamed`), or null when none is set or it is missing. |
 
 ## Audio Listener
@@ -82,6 +85,8 @@ Saved with the project in `ProjectSettings/Audio.json`. Changes are heard at onc
 | Max Voices | 64 | Sounds mixed at once. Beyond this, the least important (by `Priority`, then the quietest) go silent but keep their place in time, and come back when they matter again. |
 | Doppler Scale | 1 | How strongly motion bends pitch, for every source. 0 turns the Doppler effect off. |
 | Speed of Sound | 343 | Meters per second, for the Doppler effect. Lower it to exaggerate the effect. |
+| Acoustics | off | Traces sound through the colliders, so sources behind walls are muffled. See [Acoustics](acoustics.md). |
+| Quality | Medium | How much work Acoustics does. |
 
 ## The Audio class
 
