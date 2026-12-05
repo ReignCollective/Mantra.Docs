@@ -37,7 +37,9 @@ Lights in Mantra use physical units, so the camera needs an exposure, like a rea
 
 ### Effects
 
-None of these ever adds light: a scene that is absolutely dark stays black with every effect on.
+None of these ever adds light: a scene that is absolutely dark stays black with every effect on. Anti-aliasing is not
+a camera property: it is one setting for the whole game, in **Settings > Graphics** (see
+[Graphics settings](../scripting/graphics.md)).
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -49,7 +51,6 @@ None of these ever adds light: a scene that is absolutely dark stays black with 
 | `ScreenSpaceReflections` | `bool` | `true` | Smooth surfaces reflect what is on screen. |
 | `Bloom` | `bool` | `true` | Bright light glows. It spreads light, never adds any. |
 | `BloomIntensity` | `float` | `0.04` | How much of the image's light goes into the glow (0 to 1). |
-| `AntiAliasing` | `AntiAliasing` | `Temporal` | `Temporal` (TAA: smooth edges, a little softer) or `None`. |
 | `Dithering` | `bool` | `true` | Hides banding in dark gradients. Never touches black pixels. |
 
 ## Methods

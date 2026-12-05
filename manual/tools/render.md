@@ -39,6 +39,7 @@ too; otherwise they are left empty and a warning says so.
 | `--fov <degrees>` | `60` | The field of view for `--from`. |
 | `--exposure <ev100>` | the camera's | Override the exposure. |
 | `--lighting <mode>` | `lit` | `lit`, `unlit`, `headlight` (lit plus a light at the camera) or `lightcount` (the light heat map). |
+| `--anti-aliasing <mode>` | the project's | `none`, `fxaa`, `smaa`, `msaa2x`, `msaa4x`, `msaa8x` or `taa` (see [Graphics settings](../scripting/graphics.md#anti-aliasing)). Without it, the project's **Settings > Graphics** choice, else `msaa4x`. `--aa` for short. |
 | `--terrain <overlay>` | `none` | Draw a terrain overlay: `hillshade`, `slope` or `contours` (see [Terrain](../components/terrain.md#seeing-the-shape)). |
 | `--contours <meters>` | from the view | The contour spacing for `--terrain contours`. |
 | `--frames <n>` | `8` | Frames rendered before the image is kept, so anti-aliasing and auto exposure settle. |
