@@ -1,7 +1,7 @@
 # Acoustics
 
-**Acoustics** makes sound behave like it does in buildings: a source behind a wall is muffled by the wall, and a
-source in the next room is heard through the doorway. Mantra
+**Acoustics** makes sound behave like it does in buildings: a source behind a wall is muffled by the wall, a source
+in the next room is heard through the doorway, and a bare stone hall rings while a carpeted bedroom stays dry. Mantra
 traces it through the scene's **colliders**, and each collider's **Acoustic Material** decides how much of the sound
 gets through. A thin wooden wall lets the low rumble through and stops the treble, so what is behind it sounds dull
 and distant. A thick concrete wall lets almost nothing through.
@@ -9,10 +9,9 @@ and distant. A thick concrete wall lets almost nothing through.
 Acoustics is optional and off by default: the plain [Audio Source and Audio Listener](audio.md) work without it.
 Turn it on in **Project Settings > Audio > Acoustics**.
 
-Room sound (echoes and reverb) comes in a later version.
-
 To hear it, open **Debug > New Acoustics Demo** and press Play: a small house with a radio inside and birds outside,
-with the listener walking round it and in through its sliding door.
+with the listener walking round it and in through its sliding door. Inside, the empty brick room rings; out in the
+garden it does not.
 
 ## How it works
 
@@ -51,6 +50,27 @@ needed. Moving colliders, such as doors on a kinematic Rigidbody, close the cell
 way round and the sound behind it is only what gets through the door. The way round is looked for within 4 meters
 above and below, and only for so many sources each update (Low 2, Medium 8, High 16).
 
+## Room sound
+
+With **Room Sound** on (it is, whenever Acoustics is), positioned sounds also ring in the room the listener is in.
+Each update, rays leave the listener in all directions and bounce around up to three times, losing some of each band
+at every bounce by the surface's **absorption**, and spreading out by its **scattering**. From them Acoustics works
+out:
+
+- how big the room is (how far sound travels between bounces),
+- what its surfaces keep of each band,
+- how enclosed it is (how many rays hit something; out in the open most fly off into the sky).
+
+That gives how long the room rings in each band (its decay time), which sets one shared reverb in the mixer. The
+nearest surface in each of six directions gives an early echo, heard from its side. The measurement blends over about
+half a second, so walking from a hall into a corridor changes the sound smoothly, and out in the open the reverb fades
+away.
+
+Every positioned source with **Acoustics** on feeds the reverb. Its share falls off with distance more gently than
+its direct sound, so a far source sounds more distant, not only quieter. A source behind a wall feeds it less. Turn it
+down for one source with its **Room Sound** value (a voice on a radio that should stay dry), or for everything with
+**Room Sound Level**.
+
 ## Acoustic materials
 
 An acoustic material says how a surface treats sound. Give one to a collider in its **Acoustic Material** field: pick
@@ -60,8 +80,8 @@ one sounds like **Generic**.
 | Value | Description |
 | --- | --- |
 | Transmission Low, Mid, High | The part of each band that passes through: 0 blocks it all, 1 is as if the surface were not there. This is what muffles sound behind walls. |
-| Absorption Low, Mid, High | The part of each band a bounce off the surface loses: 0 is a mirror, 1 swallows it all. For room sound, in a later version. |
-| Scattering | 0 bounces sound like a mirror, 1 spreads it everywhere. For room sound, in a later version. |
+| Absorption Low, Mid, High | The part of each band a bounce off the surface loses: 0 is a mirror, 1 swallows it all. Hard rooms (low absorption) ring longer. |
+| Scattering | 0 bounces sound like a mirror, 1 spreads it everywhere. |
 
 The material's inspector has a **Copy a preset...** menu to start from a built-in one.
 
@@ -93,7 +113,9 @@ In a script or a field, a preset is the reference `"Builtin:"` followed by its n
 | Setting | Default | Description |
 | --- | --- | --- |
 | Acoustics | off | Traces sound through the colliders. |
-| Quality | Medium | Low: 8 sources, 8 rays each, 10 times a second. Medium: 32 sources, 16 rays each, 15 times a second. High: 64 sources, 32 rays each, 30 times a second. |
+| Quality | Medium | Low: 8 sources, 8 rays each, 64 room rays, 10 times a second. Medium: 32 sources, 16 rays each, 128 room rays, 15 times a second. High: 64 sources, 32 rays each, 256 room rays, 30 times a second. |
+| Room Sound | on | Positioned sounds ring in the listener's room: a reverb shaped by its size, materials and openness, and early echoes off the nearest walls. |
+| Room Sound Level | 1 | How loud the room sound is, 0 to 2. 1 is natural. |
 
 On a collider:
 
@@ -108,10 +130,14 @@ On an Audio Source (only shown when Spatial is on):
 | --- | --- | --- | --- |
 | `Acoustics` | `bool` | `true` | Turn it off for sounds that should always be heard clearly. |
 | `SourceRadius` | `float` | `0.5` | Under **Advanced**. How big the sound is, in meters: the rays aim at points over a sphere this size. 0 is a point. |
+| `RoomSound` | `float` | `1` | Under **Advanced**. How much it rings in the listener's room: 0 none, 1 natural, up to 2. |
 | `Occlusion` | `Vector3` | | Read only: what gets through right now (X low, Y mid, Z high), 1 when nothing is in the way. |
 
-From scripts, `Audio.Acoustics` turns it on or off while playing (for example from a game's own options menu), and
-`Audio.AcousticsQuality` sets the quality. Both start each Play at the project's settings.
+From scripts, `Audio.Acoustics` turns it on or off while playing (for example from a game's own options menu),
+`Audio.AcousticsQuality` sets the quality, and `Audio.RoomSound` and `Audio.RoomSoundLevel` the room sound. All start
+each Play at the project's settings. `Scene.World.AcousticRoom` is the room as last measured: its `Decay` (seconds
+per band), `Enclosed` (0 open air to 1 closed), `MeanFreePath` (meters between bounces) and the `Walls` the echoes
+come from.
 
 ## Seeing it in the Scene view
 
@@ -119,19 +145,23 @@ Choose **Acoustics** in the Scene view's colliders menu (the one that reads **Co
 outlined in a color for how much sound gets through it, from light blue (lets it through) to deep red (blocks it);
 colliders that do not block sound are faint. While playing with Acoustics on, the rays of the latest update are drawn
 from the listener to each traced source: green is clear, yellow muffled, red blocked. The way round a corner, when
-there is one, is a cyan line from the listener through each corner to the source.
+there is one, is a cyan line from the listener through each corner to the source. With Room Sound on, a violet square
+marks the nearest surface in each direction, where the early echoes come from.
 
 ## Cost
 
 On the main thread, Acoustics costs a few hundredths of a millisecond a frame (copying what moved and choosing the
 sources). The rays run on their own thread: about one microsecond each, so Medium (512 rays, 15 times a second) uses
 about half a percent of one core. Looking for the ways round corners costs about as much again in a building full of
-rooms, and its answers are reused while the listener and the source stay within their half-meter cells. The filters
-add a little to the audio thread's mix.
+rooms, and its answers are reused while the listener and the source stay within their half-meter cells. Room sound
+adds 128 rays with their bounces at Medium, about a tenth of a millisecond. On the audio thread, the filters and
+reverb sends add a little per voice, and the reverb itself costs a few hundredths of a millisecond per block, however
+many sounds play. It goes idle when there is no room around the listener.
 
 The profiler shows the main thread's part as `Audio.Acoustics`, and the counters `Audio.AcousticsTrace` (how long the
-latest update took on its thread, in milliseconds), `Audio.AcousticRays` and `Audio.AcousticPaths` (sources heard
-around a corner). The `acoustics` test scene
+latest update took on its thread, in milliseconds), `Audio.AcousticRays`, `Audio.AcousticPaths` (sources heard
+around a corner), `Audio.RoomRays` (room rays cast, bounces included), `Audio.RoomDecay` (how long the room rings, mid
+band, in seconds) and `Audio.ReverbBlock` (the reverb's time per mix block). The `acoustics` test scene
 (`--profile-scene acoustics --profile-play`) has rooms with walls of different materials, sliding doors and 64 sources.
 
 ## Example
@@ -184,6 +214,29 @@ public class RadioHint : Component
     {
         if (GameObject.GetComponent<AudioSource>() is { } radio && Hint is not null)
             Hint.Value = radio.Occlusion.Y < 0.2f ? "(muffled)" : "";
+    }
+}
+```
+
+### Showing how a room sounds
+
+```csharp
+using Mantra.Engine;
+
+// A debug readout of the listener's room: how long it rings and how enclosed it is.
+public class RoomReadout : Component
+{
+    public Text? Label { get; set; }
+
+    protected override void Update()
+    {
+        if (Label is null)
+            return;
+
+        AcousticRoom room = Scene.World.AcousticRoom;
+        Label.Value = room.Any
+            ? $"Rings {room.Decay.Y:F1} s, {room.Enclosed * 100f:F0}% enclosed, {room.MeanFreePath:F1} m between bounces"
+            : "Open air (or Room Sound is off)";
     }
 }
 ```
