@@ -305,6 +305,11 @@ A build ships `ThirdPartyNotices.txt` and `NOTICE.txt` with the license texts an
 Keep them with your game. Some licenses ask for more than a file, so read `ThirdPartyNotices.txt` before you release a
 game.
 
+The engine's built-in fonts ship inside it, unmodified, and their license texts are in the build's `Fonts` folder:
+Ubuntu (`UFL.txt`, the Ubuntu Font Licence), Noto Sans Symbols 2 (`NotoSansSymbols2-OFL.txt`, the SIL Open Font
+License) and DejaVu Sans (`DejaVu-LICENSE.txt`, the Bitstream Vera license). None of them asks for more than keeping
+those files with the game.
+
 Mantra is built on the BRUTAL game development framework, whose license asks every game made with it to:
 
 - show the BRUTAL logo before gameplay starts. Every built game does this by itself: the logo and BRUTAL's copyright
