@@ -8,8 +8,10 @@ prefab every copy follows. Scripts can make new copies while the game runs.
 
 Build the object in a scene first. Then either:
 
-- right-click it in the **Hierarchy** and choose **Create Prefab**, or
-- drag it from the Hierarchy into a folder of the **Assets** panel.
+- right-click it in the **Hierarchy** and choose **Create Prefab...**: a small window asks which folder to save it in
+  and what to call it. It offers your `Prefabs` folder first if the project has one (or to make `Assets/Prefabs`),
+  then the folder you used last time; or
+- drag it from the Hierarchy into a folder of the **Assets** panel, which saves it there without asking.
 
 Mantra saves it as `Name.prefab` (with its `.meta` file, which gives it an ID so renaming or moving the file later
 keeps every reference to it working). The object in the scene becomes the first copy of the new prefab, and its name
@@ -19,7 +21,8 @@ turns blue in the Hierarchy.
 
 Drag the prefab from the Assets panel into the **Scene** view (it lands where you drop it) or into the Hierarchy (it
 goes under the row you drop it on). **Duplicate** (Ctrl+D, or right-click > Duplicate) copies an object, and a copy
-of a prefab copy stays linked.
+of a prefab copy stays linked. So do **Copy** and **Paste**, also into another scene (see
+[Copying and pasting](../editor/copy-paste.md)).
 
 A copy is **linked** to its prefab. The scene only saves which prefab it is and what you changed on this copy; the
 rest comes from the prefab file each time the scene loads. In the Hierarchy, a copy's name is blue, and red if its

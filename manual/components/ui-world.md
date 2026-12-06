@@ -11,7 +11,7 @@ character, a cockpit display, or a menu that floats in front of the camera.
 | **World** | Where its object is, like any object: move, turn and scale it with its Transform. | In the world, as above. A World canvas can be anywhere in the Hierarchy, also under an ordinary object so that it moves with it. |
 
 Camera and World canvases are not lit by the scene's lights: their colors show as you set them, at the scene's
-exposure. The game's camera is the first Camera in the scene.
+exposure. The game's camera is the one the Game view shows (see [Camera](camera.md): the highest **Priority** wins).
 
 ## Making a World canvas
 
