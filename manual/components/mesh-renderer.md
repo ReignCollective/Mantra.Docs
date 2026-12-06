@@ -13,12 +13,13 @@ are in local space, so the Transform's position, rotation and scale place them i
 | `Model` | `string` (asset, `.fbx`) | `""` | An imported model whose mesh this draws, or `""` to draw `Mesh`. |
 | `ModelMesh` | `int` | `0` | Which of the model's meshes to draw. |
 | `ModelMeshName` | `string?` | | The name of the model's mesh being drawn (`null` without a model). Set it to pick a mesh by name, so code keeps working when the model's parts are reordered. A name the model does not have throws, listing the names it has. Not saved: `ModelMesh` is. |
-| `Material` | `string` (asset, `.mat`) | `""` | The material to draw with. `""`: the mesh's own vertex colors, on a rough, non-metallic surface that does not glow. The [built-in materials](transparency.md#built-in-materials) are `"builtin:Glass"`, `"builtin:Refractive Glass"`, `"builtin:Frosted Glass"`, `"builtin:Hologram"` and `"builtin:Stained Glass"`. |
+| `Material` | `string` (asset, `.mat`) | `""` | The material to draw with. `""`: the mesh's own vertex colors, on a rough, non-metallic surface that does not glow. The [built-in materials](transparency.md#built-in-materials) are `"builtin:Glass"`, `"builtin:Refractive Glass"`, `"builtin:Frosted Glass"`, `"builtin:Hologram"` and `"builtin:Stained Glass"`, plus the shiny [reflective materials](#built-in-reflective-materials) `"builtin:Mirror"`, `"builtin:Chrome"`, `"builtin:Brushed Metal"` and `"builtin:Polished Floor"`. |
 | `Tint` | `Vector3` (color) | white | Multiplies the material's base color for this object alone (linear RGB, 0 to 1). |
 | `EmissiveColor` | `Vector3` (color) | black | Light this object gives off on top of its material's (linear RGB). |
 | `EmissiveIntensity` | `float` | `0` | Multiplies `EmissiveColor`: luminance in nits, like a material's (1 shows close to white at the default exposure). |
 | `CastShadows` | `bool` | `true` | Whether the mesh casts shadows from lights that have them. |
 | `ReceiveShadows` | `bool` | `true` | Whether shadows (and contact shadows) fall on the mesh. |
+| `VisibleInReflections` | `bool` | `true` | Whether the mesh shows in ray-traced reflections. Turn it off for small details that would never be seen in one. See [The ray scene](../editor/draw-modes.md#the-ray-scene). |
 | `Alpha` | `float` | `1` | How see-through this object is, 0 to 1, multiplied with its material's alpha. Below 1 any material draws see-through, fading everything; see [Fading any object](transparency.md#fading-any-object). Kept to 8 bits. |
 | `SortPriority` | `int` | `0` | Added to the material's Sort Priority when the object is drawn see-through: lower is drawn before (behind) higher. See [Draw order](transparency.md#draw-order). |
 
@@ -69,6 +70,19 @@ roughness, normal, occlusion and emissive maps, alpha. Its **Alpha Mode** is **O
 the cutoff: leaves, fences) or **Transparent** (see-through: glass, holograms; see
 [Transparent materials](transparency.md)). Set a Mesh Renderer's material by picking it in the inspector,
 by dragging the material onto the object, or from a script by assigning the reference.
+
+### Built-in reflective materials
+
+Four shiny opaque materials ship with the engine, for trying out reflections without making materials first:
+
+| Reference | What it is |
+| --- | --- |
+| `BuiltinMaterials.Mirror` (`"builtin:Mirror"`) | A perfect mirror: white metal with no roughness. |
+| `BuiltinMaterials.Chrome` (`"builtin:Chrome"`) | Polished chrome, a touch less sharp than a mirror. |
+| `BuiltinMaterials.BrushedMetal` (`"builtin:Brushed Metal"`) | Metal rough enough to blur its reflections. |
+| `BuiltinMaterials.PolishedFloor` (`"builtin:Polished Floor"`) | A dark, glossy, non-metal floor, like polished stone. |
+
+Pick them in a Mesh Renderer's **Material** slot, or set the reference from a script.
 
 A model's vertex colors (painted in a modeling program and exported with the FBX) are used on their own when a
 renderer has no material. To keep them under a material, so that the surface can be glossy or metallic, turn on the

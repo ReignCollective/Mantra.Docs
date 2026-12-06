@@ -38,7 +38,7 @@ too; otherwise they are left empty and a warning says so.
 | `--from <x,y,z>` `--to <x,y,z>` | | Place the camera by hand: its position, and the point it looks at. |
 | `--fov <degrees>` | `60` | The field of view for `--from`. |
 | `--exposure <ev100>` | the camera's | Override the exposure. |
-| `--lighting <mode>` | `lit` | `lit`, `unlit`, `headlight` (lit plus a light at the camera) or `lightcount` (the light heat map). |
+| `--lighting <mode>` | `lit` | `lit`, `unlit`, `headlight` (lit plus a light at the camera) or `lightcount` (the light heat map), `reflections` (where reflections come from) or `rayscene` (the ray scene; see [draw modes](../editor/draw-modes.md#the-ray-scene)). |
 | `--wireframe <mode>` | `off` | `off`, `overlay` (the edges of the visible triangles over the image) or `only` (the edges of every triangle alone, on a dark background). See [Scene view draw modes](../editor/draw-modes.md). |
 | `--anti-aliasing <mode>` | the project's | `none`, `fxaa`, `smaa`, `msaa2x`, `msaa4x`, `msaa8x` or `taa` (see [Graphics settings](../scripting/graphics.md#anti-aliasing)). Without it, the project's **Settings > Graphics** choice, else `msaa4x`. `--aa` for short. |
 | `--terrain <overlay>` | `none` | Draw a terrain overlay: `hillshade`, `slope` or `contours` (see [Terrain](../components/terrain.md#seeing-the-shape)). |
