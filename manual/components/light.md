@@ -50,6 +50,11 @@ clamped, and so on.
   `ReceiveShadows`).
 - Many lights are cheap with Forward+ rendering, but every shadow-casting light costs shadow map draws. Give shadows to
   the lights that need them.
+- A directional light's shadows are kept from frame to frame. Objects that stand still are drawn into them once; only
+  objects that moved in the last 30 frames, and swaying plants, are drawn again every frame. They are drawn in full again
+  while the sun turns or the camera moves, and once when an object starts or stops moving. So a still camera with a
+  still sun (a menu, a puzzle board, a cutscene shot) costs the least. A sun that turns every frame (a day and night
+  cycle) redraws them every frame; turning it in small steps every few frames keeps most of the saving.
 - Baked lighting ([Probe Volume](probes.md)) records the lights as they were when baked; it does not follow lights that
   change while playing.
 
