@@ -17,6 +17,10 @@ Mantra saves it as `Name.prefab` (with its `.meta` file, which gives it an ID so
 keeps every reference to it working). The object in the scene becomes the first copy of the new prefab, and its name
 turns blue in the Hierarchy.
 
+A prefab can be placed in any scene, so it only keeps references to its own objects. A field that points at something
+else in the scene (a camera, a HUD) is saved as None in the prefab. The first copy keeps its value as one of its own
+changes, so nothing changes in the scene it was made in; other copies start with None.
+
 ## Placing copies
 
 Drag the prefab from the Assets panel into the **Scene** view (it lands where you drop it) or into the Hierarchy (it

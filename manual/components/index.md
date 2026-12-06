@@ -52,7 +52,8 @@ light.Type = LightType.Point;
 
 Right click in the Hierarchy for ready-made objects: **Create 3D Object** (Cube, Sphere, Floor, Terrain), **Create Lighting**
 (Light Probe Volume, Reflection Probe), **Create UI** (Canvas, Panel, Image, Text, Button, Toggle, Toggle Group, Slider, Progress Bar) and **Create Motion Path**. For anything else, **Create Empty** and add the
-components.
+components. Right-clicking an object makes the new one its child; right-clicking the empty space below the
+objects puts it at the top level.
 
 ## Changing the order
 
