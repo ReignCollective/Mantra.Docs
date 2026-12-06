@@ -33,12 +33,15 @@ of its Depth.
 | **Wind Direction** | `0` | Degrees around +Y: 0 blows toward +X, 90 toward +Z. The waves travel with it. |
 | **Wave Height** | `1` | Scales the waves: 0 is still water, 1 what the wind makes, up to 4. |
 | **Choppiness** | `0.5` | 0 is round, rolling waves; 1 sharp crests and flat troughs. |
-| **Ripples Scale** | `4` | Meters. The size of the small ripples' pattern (a built-in ripple map scrolled two ways). |
+| **Ripples Texture** | `Water Ripples` (built in) | The small ripples: a tiling normal map, scrolled two ways across the surface. Pick your own .png or clear it for no ripples (see [Your own textures](#your-own-textures)). |
+| **Ripples Scale** | `4` | Meters. The size of the small ripples' pattern. |
 | **Ripples Strength** | `0.5` | How strongly the ripples bend the surface: 0 to 1. |
 | **Roughness** | `0.05` | 0 is a mirror. Rougher water blurs its reflections and spreads the sun's highlight. |
 | **Refraction** | `0.5` | How much the waves bend what is seen under the water: 0 to 1. |
 | **Shore Foam** | `0.6` | Meters. Foam where the water is shallower than this: along shores, around rocks and posts. 0 is none. |
 | **Crest Foam** | `0.3` | Foam on the steepest wave crests: 0 to 1. |
+| **Foam Texture** | `Water Foam` (built in) | The foam's pattern: a tiling mask, white where there is foam. Pick your own .png or clear it for no foam. |
+| **Foam Scale** | `3` | Meters. The size of the foam's pattern. |
 | **Reflections** | `Planar` | How the water shows what is above it: `Planar`, `ScreenSpace` or `ProbesAndSky` (see [Reflections](#reflections)). |
 | **Reflection Resolution** | `Half` | Planar only. The size of the reflection against the view's: `Full`, `Half` or `Quarter`. |
 
@@ -54,6 +57,22 @@ of its Depth.
 | `Stylized` | Saturated blue, sharp crests and plenty of foam, for a cartoon look. |
 
 To share one look between scenes, make a prefab of a Water object.
+
+### Your own textures
+
+**Ripples Texture** and **Foam Texture** take any .png in the project; the presets leave them as they are. Both should
+tile seamlessly, and both are read as plain data, not as colors (no sRGB):
+
+- **Ripples Texture**: a tangent-space normal map, the kind most tools make (flat is the light blue `128, 128, 255`).
+  Red tilts the surface toward +X and green toward +Z. **Ripples Scale** sets how many meters one copy covers, and
+  **Ripples Strength** how strongly it bends the surface. Two copies scroll across each other, one turned, so the
+  pattern does not repeat in plain sight.
+- **Foam Texture**: a grayscale mask from its red channel. White is full foam, black is none: the shallow strip along a
+  shore is only as foamy as the mask is bright, and crests foam only where the mask is not black. **Foam Scale** sets
+  how many meters one copy covers.
+
+The built-in ones are `BuiltinWaterTextures.Ripples` and `BuiltinWaterTextures.Foam` (`"builtin:Water Ripples"` and
+`"builtin:Water Foam"`), to set back from a script.
 
 ## Waves
 
