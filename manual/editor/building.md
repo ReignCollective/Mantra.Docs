@@ -112,7 +112,10 @@ Test scenes and assets nothing uses stay out.
 - Sky images (`.hdr`) go in with their lighting already worked out, in a `.hdr.sky` file beside each one (about
   0.7 MB for a 1024x512 sky). Working it out takes a few hundred milliseconds per sky, which the game would otherwise
   spend when a scene with that sky loads. Builds keep the results in the project's `Library` and only work them out
-  again when the sky image changes.
+  again when the sky image changes. The editor keeps the same in `Library/ImportCache`, so playing in the editor
+  doesn't work them out every time either.
+- Terrains' [built-in surfaces](../components/terrain.md#built-in-surfaces) go in already made, in
+  `Data/Library/BuiltinCache` (about 1 MB each), but only the ones the shipped terrains use.
 - The project settings go in `Data/Settings`, so the game has the same graphics, audio, input, physics and UI settings
   as in the editor.
 
@@ -237,9 +240,11 @@ editor, Play mode shows the game in the Game view, whatever these settings say.
 ## When a built game runs
 
 The game opens its window and shows the [BRUTAL](#licenses) logo for under three seconds while it loads its start scene,
-then plays it. The logo time isn't wasted: besides loading the scene, the game prepares the drawing setups its
-anti-aliasing needs (MSAA in particular), so the first frame of the game doesn't pause to make them. Each run writes a log, `Player.log`, in the game's user
-data folder:
+then plays it. The logo time isn't wasted: besides loading the scene, the game prepares the drawing setups (pipelines)
+its anti-aliasing needs (MSAA in particular), and the ones for water and see-through materials if the game has any, so
+the first frame of the game, and the first one to show water or glass, doesn't pause to make them. The graphics
+driver's compiled form of them is kept in the game's user data folder (`Cache/PipelineCache.bin`), so later runs
+prepare them faster. Deleting it is harmless. Each run writes a log, `Player.log`, in the game's user data folder:
 
 | System | Folder |
 | --- | --- |
