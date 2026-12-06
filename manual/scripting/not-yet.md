@@ -5,9 +5,9 @@ feature around them. The second column says what to do today.
 
 | Feature | What to do today |
 | --- | --- |
-| Coroutines | [Tweens](tweens.md) for movement and fades, `Tween.Delay(seconds, action)` for a delayed call, timers in `Update` (see [Time](time.md#timers-and-cooldowns)). |
+| `async` / `await` tied to the game loop, background work | [Coroutines](coroutines.md) for anything over several frames. Coming next: `await Wait.Seconds(1)` and `Background.Run`. |
+| Loading a scene in the background | `World.LoadScene` loads at once (see [Scenes and the world](scenes.md)): hide the swap behind a fade. |
 | Tags | Find objects by name or component instead (see [Finding objects](gameobjects.md#finding-objects-in-the-scene)). |
-| Loading another scene from a script | None yet. |
 | Mouse-over and click messages on objects | Raycast from the camera yourself. |
 | Header and tooltip attributes for the inspector | None yet (`[Range]` exists: see [Inspector fields](inspector-fields.md)). |
 | Gamepad rumble, several gamepads | None yet. (Locking and hiding the cursor: see [The mouse cursor](cursor.md).) |
