@@ -32,6 +32,8 @@
   href: tweens.md
 - name: Coroutines
   href: coroutines.md
+- name: Async methods and background work
+  href: async.md
 - name: Graphics settings
   href: graphics.md
 - name: Fog
