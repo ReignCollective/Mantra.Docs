@@ -13,12 +13,14 @@ are in local space, so the Transform's position, rotation and scale place them i
 | `Model` | `string` (asset, `.fbx`) | `""` | An imported model whose mesh this draws, or `""` to draw `Mesh`. |
 | `ModelMesh` | `int` | `0` | Which of the model's meshes to draw. |
 | `ModelMeshName` | `string?` | | The name of the model's mesh being drawn (`null` without a model). Set it to pick a mesh by name, so code keeps working when the model's parts are reordered. A name the model does not have throws, listing the names it has. Not saved: `ModelMesh` is. |
-| `Material` | `string` (asset, `.mat`) | `""` | The material to draw with. `""`: the mesh's own vertex colors, on a rough, non-metallic surface that does not glow. |
+| `Material` | `string` (asset, `.mat`) | `""` | The material to draw with. `""`: the mesh's own vertex colors, on a rough, non-metallic surface that does not glow. The [built-in materials](transparency.md#built-in-materials) are `"builtin:Glass"`, `"builtin:Hologram"` and `"builtin:Stained Glass"`. |
 | `Tint` | `Vector3` (color) | white | Multiplies the material's base color for this object alone (linear RGB, 0 to 1). |
 | `EmissiveColor` | `Vector3` (color) | black | Light this object gives off on top of its material's (linear RGB). |
 | `EmissiveIntensity` | `float` | `0` | Multiplies `EmissiveColor`: luminance in nits, like a material's (1 shows close to white at the default exposure). |
 | `CastShadows` | `bool` | `true` | Whether the mesh casts shadows from lights that have them. |
 | `ReceiveShadows` | `bool` | `true` | Whether shadows (and contact shadows) fall on the mesh. |
+| `Alpha` | `float` | `1` | How see-through this object is, 0 to 1, multiplied with its material's alpha. Below 1 any material draws see-through, fading everything; see [Fading any object](transparency.md#fading-any-object). Kept to 8 bits. |
+| `SortPriority` | `int` | `0` | Added to the material's Sort Priority when the object is drawn see-through: lower is drawn before (behind) higher. See [Draw order](transparency.md#draw-order). |
 
 `ModelLibrary.FindMesh(model, name)` gives the number of a model's mesh by name (-1 if there is none), for code that
 builds many renderers from one model.
@@ -63,7 +65,9 @@ object takes its shape from the mesh when the collider is added or enabled.
 ## Materials
 
 A material is a `.mat` file in the project (Assets panel > right click > **Create > Material**): base color, metallic,
-roughness, normal, occlusion and emissive maps, alpha. Set a Mesh Renderer's material by picking it in the inspector,
+roughness, normal, occlusion and emissive maps, alpha. Its **Alpha Mode** is **Opaque**, **Masked** (cut out below
+the cutoff: leaves, fences) or **Transparent** (see-through: glass, holograms; see
+[Transparent materials](transparency.md)). Set a Mesh Renderer's material by picking it in the inspector,
 by dragging the material onto the object, or from a script by assigning the reference.
 
 A model's vertex colors (painted in a modeling program and exported with the FBX) are used on their own when a

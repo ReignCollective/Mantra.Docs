@@ -75,6 +75,8 @@ Turn the object to point the effect: a cone turned on its side sprays sideways.
 | `Blend` | `ParticleBlend` | `Alpha` | `Alpha` covers what is behind by the particle's alpha (smoke, dust). `Additive` adds its light to what is behind and never darkens it (fire, sparks, magic). |
 | `Lighting` | `ParticleLighting` | `Unlit` | `Unlit`: the color is light the particle gives off. `Lit`: the particle is lit by the scene. |
 | `Intensity` | `float` | `1` | Unlit only: how bright the color is, in nits, like a material's emission. 1 is close to white at the default exposure; raise it for fire in a bright scene. |
+| `SoftParticles` | `float` | `0` | Meters: particles fade out where they come this close to a solid surface behind them, so smoke shows no hard line where it cuts into the ground or a wall. 0 is off. |
+| `SortPriority` | `int` | `0` | Under **Advanced**. Particle systems are sorted with see-through meshes, far to near; a lower priority is drawn before (behind) a higher one. See [Draw order](transparency.md#draw-order). |
 | `Prewarm` | `bool` | `false` | Under **Advanced**. A looping system starts as if it had already run for one cycle (a fire already burning). |
 | `Seed` | `int` | `0` | Under **Advanced**. 0: different particles every time. Any other number: the same particles every play. |
 
