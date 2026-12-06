@@ -17,6 +17,13 @@ in the Properties panel (channels, sample rate, length, memory), its import sett
 | --- | --- | --- |
 | Load Type | Auto | `Auto` decompresses clips up to 10 seconds long and streams longer ones. `Decompress on Load` decodes the whole clip into memory when it first plays: it costs memory (a 5 second mono clip is about 1 MB) and no CPU while playing. `Stream` reads the file a little ahead of where it plays: little memory, some CPU. Use it for music and long ambience. |
 | Force Mono | off | Mixes every channel down to one. Positioned sounds are heard mono anyway. |
+| Normalize | off | Changes the clip's volume when it loads so it measures **Target** loudness, keeping its peak at or below -1 dB. Normalize every clip of one kind (all effects, all music) to the same target and they play equally loud at the same source volume. |
+| Target (LUFS) | -16 | The loudness Normalize aims for. -16 suits most game sound and music; ambience often sits lower, around -24. |
+
+Under the settings, **Loudness** shows how loud the file is: its average loudness in LUFS (measured as broadcast
+loudness meters do, so it follows what the ear hears rather than the highest sample) and its peak in dB (0 dB is the
+most a file can hold). With Normalize on, **Gain** shows how much it changes the clip. Two clips that sound equally
+loud read about the same LUFS, whatever their peaks.
 
 Import settings are saved in the file's `.meta` file. Files with more than two channels play as stereo.
 
@@ -90,6 +97,11 @@ Saved with the project in `ProjectSettings/Audio.json`. Changes are heard at onc
 | Acoustics | off | Traces sound through the colliders, so sources behind walls are muffled. See [Acoustics](acoustics.md). |
 | Quality | Medium | How much work Acoustics does. |
 
+The page also has **Levels**: a meter for the whole mix (**Master**) and one per group, live while the game plays
+(and while a clip's preview plays). The bar is the average level, the tick and number the peak, which turns red near
+0 dB, where sound distorts. Use them to balance the groups: if the ambience reads louder than the music, turn its
+group (or its clips' Normalize target) down.
+
 ## The Audio class
 
 `Audio` is for sound that is not one source: group volumes, pausing, and sounds at a point.
@@ -101,6 +113,9 @@ Saved with the project in `ProjectSettings/Audio.json`. Changes are heard at onc
 | `Audio.SetGroupMute(group, mute)`, `Audio.IsGroupMuted(group)` | Mutes a group. |
 | `Audio.Volume` | A gain on everything on top of Master Volume, for a game's own volume slider. |
 | `Audio.Paused` | Pauses every sound except the `UI` group: set it in a pause menu so its clicks still play. |
+| `Audio.Metering`, `Audio.GetLevel(group)`, `Audio.MasterLevel` | How loud a group, or the whole mix, is right now, as an `AudioLevel`: `Peak` and `Rms` (0 to 1) and the same in decibels (`PeakDecibels`, `RmsDecibels`). Turn `Metering` on first (it costs a little); the editor keeps it on. For a game's own level meter or a visualizer. |
+| `AudioLoudness.MeasureFile(path)`, `AudioLoudness.Measure(samples, channels, rate)` | A file's or samples' peak and loudness (LUFS), as the clip's import settings show them. |
+| `clip.NormalizeGainDecibels` | How much Normalize changed a clip when it loaded (0 without it). |
 | `Audio.RealVoices`, `Audio.VirtualVoices` | How many sounds were mixed, and how many played silently, in the last block. The Game view's Stats overlay shows them as **Voices**. |
 
 ## Notes
@@ -225,4 +240,30 @@ Audio.SetGroupVolume(AudioGroup.Music, 0.3f);  // or just turn the music down
 ```csharp
 Audio.PlayClipAt("Sounds/Explosion.wav", transform.Position, 1f);
 Destroy(GameObject);   // the sound plays on where it started
+```
+
+### A music meter for a game's UI
+
+```csharp
+using Mantra.Engine;
+
+// Scales a bar (a UI Image's object) with how loud the music is right now.
+public class MusicMeter : Component
+{
+    public RectTransform? Bar { get; set; }
+    public float FullWidth { get; set; } = 200f;
+
+    protected override void Start() => Audio.Metering = true;
+
+    protected override void Update()
+    {
+        if (Bar is null)
+            return;
+
+        // -48 dB and below shows an empty bar, 0 dB a full one.
+        float db = Audio.GetLevel(AudioGroup.Music).RmsDecibels;
+        float amount = Math.Clamp((db + 48f) / 48f, 0f, 1f);
+        Bar.SizeDelta = new System.Numerics.Vector2(FullWidth * amount, Bar.SizeDelta.Y);
+    }
+}
 ```

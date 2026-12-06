@@ -45,6 +45,18 @@ example, a main scene that loads its levels by scene fields needs only itself in
 Assets that go in the build even if no scene uses them, such as files a script loads by name. Drag files or folders
 here from the Assets panel. A folder includes everything in it.
 
+A build looks for files and folders that only a script (or a text field of a component) names, and warns about the
+ones it would leave out. For example, a script that plays `$"Sounds/{name}.wav"`, or a component whose Folder field
+says `Sounds`, gives:
+
+```
+warning: Scripts/GameSounds.cs (line 60) names "Sounds/": the folder Sounds, but none of its 28 files are in the
+build. Nothing in the game refers to them, so loading them by name will find nothing. Add the folder to Always
+Include (Build panel), or refer to the files from a scene.
+```
+
+The warning is a hint: if the script never loads those files, ignore it.
+
 ### Platforms
 
 **Linux x64**, **Windows x64**, or both. With none ticked, **Build** builds for the system you're on.
@@ -238,6 +250,10 @@ The log says how long the start scene took to load, how many drawing setups were
 was drawn, which helps when a game is slow to start. The `<Company>` folder is left out when
 **Settings > Project > Company** is empty. The last five runs are kept
 (`Player-1.log` is the run before). When a player reports a problem, ask for this file.
+
+When the game asks for a file by name that the build left out (an audio clip, a prefab, a model or a scene), the
+log says so and how to fix it: `Audio clip "Sounds/hit.wav" was not found; the source stays silent. It is not in this
+build: ... Add the file, or its folder, to Always Include.`
 
 If the game can't start, for example when its `Data` folder is missing or no graphics card with Vulkan support can be
 used, it shows a message saying why and where the log is. A build records which version of the Mantra runtime it was

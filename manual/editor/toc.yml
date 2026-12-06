@@ -2,6 +2,8 @@
   href: projects.md
 - name: Playing your game in the editor
   href: playing.md
+- name: Copying and pasting
+  href: copy-paste.md
 - name: Building your game
   href: building.md
 - name: The Scene view

@@ -17,7 +17,7 @@ repeatable camera fly-through for measuring performance.
 ## Making a path in the editor
 
 1. In the Hierarchy, right click > **Create Motion Path**. You get a path object with three nodes, already targeting
-   the scene's first camera.
+   the game's camera.
 2. Change the **Target** slot if something else should move (a platform, a guard...).
 3. Move and rotate the nodes. With the path (or one of its nodes) selected, the Scene view shows **Add Node** and
    **Remove Node** buttons. When the target is a camera, **Add Node** puts the new node where the Scene view's camera
