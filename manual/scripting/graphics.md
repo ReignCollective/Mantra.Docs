@@ -1,7 +1,7 @@
 # Graphics settings
 
 The **Graphics** page of the Settings panel holds what the game starts with: how edges are smoothed (anti-aliasing),
-vsync and a frame rate cap. They are saved with the project in `ProjectSettings/Graphics.json`. The static `Graphics`
+vsync, a frame rate cap and the best reflections water may use. They are saved with the project in `ProjectSettings/Graphics.json`. The static `Graphics`
 class changes them while the game runs, for an options menu.
 
 | Member of `Graphics` | What it is |
@@ -9,8 +9,9 @@ class changes them while the game runs, for an options menu.
 | `AntiAliasing` | How every camera smooths jagged edges: an `AntiAliasing` value (below). Default `Msaa4x`. |
 | `VSync` | Present on the monitor's refresh. Default `true`. |
 | `TargetFrameRate` | The most frames per second to render, or `0` for unlimited (the default). |
+| `WaterReflections` | The best reflections any [water](../components/water.md) may use: `Planar` (the default: each water's own setting), `ScreenSpace` or `ProbesAndSky`. |
 | `MaxMsaaSamples` | The most MSAA samples the graphics card can do (1, 2, 4 or 8). Read-only. |
-| `Changed` | An event raised when any of the three settings changes. |
+| `Changed` | An event raised when any of these settings changes. |
 
 <!-- fragment -->
 ```csharp
@@ -74,6 +75,19 @@ public class GraphicsOptions : Component
             Graphics.VSync = !Graphics.VSync;
     }
 }
+```
+
+## Water reflections
+
+Planar water reflections draw the scene a second time (see [Water](../components/water.md#reflections)). A game can
+offer a cheaper setting by capping them: each water still reflects as its own **Reflections** setting asks, but no
+better than `Graphics.WaterReflections`. In the editor, the Settings panel's **Graphics** page sets it under
+**Water > Best Reflections**.
+
+<!-- fragment -->
+```csharp
+Graphics.WaterReflections = WaterReflections.ScreenSpace;   // Low: no water draws the scene twice
+Graphics.WaterReflections = WaterReflections.Planar;        // High: each water as it asks
 ```
 
 ## Frame rate and vsync

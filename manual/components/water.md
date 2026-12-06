@@ -1,0 +1,156 @@
+# Water
+
+A **Water** component draws a water surface at its object's height: a lake, a pond or a pool (**Rectangle**), or a
+sea that reaches the horizon wherever the camera goes (**Ocean**). It moves with waves made from the wind, shows what is
+under it bent and colored by the water, reflects what is above it, and foams along shores and on steep crests. It is
+lit like everything else, so with no light it is black.
+
+## Adding water
+
+In the Hierarchy, right-click and pick **Create Water**, then:
+
+| Item | What you get |
+| --- | --- |
+| **Lake** | A 20 x 20 m Rectangle with the Lake look. |
+| **Pool** | An 8 x 4 m Rectangle, 2 m deep, with the Pool look (clear, nearly still, no foam). |
+| **Ocean** | Endless Ocean water with the Ocean look. |
+
+Or add it to any object with **Add Component > Environment > Water**. Move the object to set the water's height. A
+Rectangle also turns and scales with its object; when it is selected, the Scene view outlines its surface and the box
+of its Depth.
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Shape** | `Rectangle` | `Rectangle`: a rectangle of **Size** at the object's height. `Ocean`: endless water at the object's height, out to the camera's far clip. |
+| **Size** | `20, 20` | Rectangle only. Meters along the object's X and Z (times its scale). |
+| **Depth** | `10` | Rectangle only. How deep the body of water is, in meters. Where nothing solid is under the surface (a pool floating in the air), the water is this deep. |
+| **Preset** | `Lake` | Fills in the settings below with the look of a kind of water (see [Presets](#presets)). Changing any of them makes it `Custom`. |
+| **Water Color** | blue-green | The color the water takes where it is deep. It is the color the water scatters, lit by the scene's light (like fog), not a light of its own. |
+| **Clarity** | `6` | How far you can see into the water, in meters, before it is mostly its own color. Red fades first, then green, then blue, so shallow water is clear and deep water takes its color. |
+| **Wind Speed** | `5` | Meters per second. Stronger wind makes longer, higher waves. |
+| **Wind Direction** | `0` | Degrees around +Y: 0 blows toward +X, 90 toward +Z. The waves travel with it. |
+| **Wave Height** | `1` | Scales the waves: 0 is still water, 1 what the wind makes, up to 4. |
+| **Choppiness** | `0.5` | 0 is round, rolling waves; 1 sharp crests and flat troughs. |
+| **Ripples Scale** | `4` | Meters. The size of the small ripples' pattern (a built-in ripple map scrolled two ways). |
+| **Ripples Strength** | `0.5` | How strongly the ripples bend the surface: 0 to 1. |
+| **Roughness** | `0.05` | 0 is a mirror. Rougher water blurs its reflections and spreads the sun's highlight. |
+| **Refraction** | `0.5` | How much the waves bend what is seen under the water: 0 to 1. |
+| **Shore Foam** | `0.6` | Meters. Foam where the water is shallower than this: along shores, around rocks and posts. 0 is none. |
+| **Crest Foam** | `0.3` | Foam on the steepest wave crests: 0 to 1. |
+| **Reflections** | `Planar` | How the water shows what is above it: `Planar`, `ScreenSpace` or `ProbesAndSky` (see [Reflections](#reflections)). |
+| **Reflection Resolution** | `Half` | Planar only. The size of the reflection against the view's: `Full`, `Half` or `Quarter`. |
+
+### Presets
+
+| Preset | Looks like |
+| --- | --- |
+| `Ocean` | Deep blue sea, a fresh breeze, foam on the crests and along the shore. |
+| `Lake` | Blue-green water a few meters clear, small waves. |
+| `Pool` | Clear light-blue water, nearly still, no foam. |
+| `Swamp` | Murky green-brown water you cannot see into, still and a little dull. |
+| `Tropical` | Turquoise water clear for meters, gentle waves, bright foam on the beach. |
+| `Stylized` | Saturated blue, sharp crests and plenty of foam, for a cartoon look. |
+
+To share one look between scenes, make a prefab of a Water object.
+
+## Waves
+
+The waves are a set of eight waves made from the wind: the longest is the one that wind would raise on open water,
+the others shorter, spread around the wind's direction. The same settings always make the same water. They follow the
+game's time, so the time scale and pause apply to them; while the scene is not playing, the Scene view moves them
+anyway, so you can see what you are setting.
+
+Far away, waves too small to see are smoothed out, so the distance does not shimmer. The surface is drawn finer near
+the camera and coarser far away (the Wireframe draw mode shows its grid).
+
+### The height of the water in scripts
+
+`SampleHeight` gives exactly the height that is drawn, waves included, at a point's x and z. `SampleNormal` gives the
+surface's direction there. Use them for anything that rides on the water:
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Keeps a buoy on the water's surface, tilted with the waves.
+public class Bob : Component
+{
+    public Water? Water;
+    public float Float = 0.2f;   // how far it sticks out of the water
+
+    protected override void Update()
+    {
+        if (Water is null)
+            return;
+
+        Vector3 at = Transform.Position;
+        Transform.Position = new Vector3(at.X, Water.SampleHeight(at) + Float, at.Z);
+
+        // Keep its heading, tilt its up toward the water's.
+        Vector3 forward = Vector3.Transform(Vector3.UnitZ, Transform.Rotation);
+        Transform.Rotation = Rotations.LookRotation(forward, Water.SampleNormal(at.X, at.Z));
+    }
+}
+```
+
+| Member of `Water` | What it is |
+| --- | --- |
+| `SampleHeight(x, z)`, `SampleHeight(point)` | The surface's height there, in meters (the object's height plus the waves). |
+| `SampleNormal(x, z)` | The surface's normal there. |
+| `Height` | The surface's height at rest (the object's height). |
+| `WaveTime` | The waves' clock: the game's time while playing, `Water.PreviewTime` otherwise. |
+
+## How it looks
+
+Each point of the water shows:
+
+- **What is under it**, bent by the waves (**Refraction**) and absorbed through as much water as lies between the
+  surface and the ground behind it (**Clarity**, color by color). Shallow water shows the sand; deep water shows only
+  its own color.
+- **The water's own color**, lit by the sun (with its shadows), point and spot lights and ambient light, as much as the
+  water hides of what is behind it.
+- **Reflections**, more of them the flatter you look across the water (Fresnel), and the sun's highlight.
+- **Foam** along shores and on crests, a rough white surface lit like the rest.
+- **A soft edge**: the water fades out over the last few centimeters, so there is no hard line on the shore.
+- **Fog**, like every other surface.
+
+## Reflections
+
+| Reflections | How | Good at | Not so good at |
+| --- | --- | --- | --- |
+| `Planar` | The scene drawn a second time, from the camera mirrored in the water, cut at the surface. | Exact: everything above the water shows, also what is off screen. | Costs one more (smaller, simpler) view per water height in sight. |
+| `ScreenSpace` | Traced through this frame's image. | Almost free. | What is off screen or hidden behind something does not show in the water; near the screen's edges reflections fade to probes and the sky. |
+| `ProbesAndSky` | Reflection probes and the sky only. | The cheapest. | Nearby objects do not show at all. |
+
+Where planar or screen-space reflections find nothing, the water reflects the reflection probes around it and the sky.
+
+**Planar** reflections are drawn at **Reflection Resolution** (half the view's size by default) and leave out what
+costs much and shows little in a reflection: ambient occlusion, screen-space reflections, bloom and auto exposure
+(they use the view's exposure). Waters at the same height share one reflection, so a lake and an ocean at sea level
+cost one; up to four heights per view get one, and any more use screen-space reflections. The water itself is not in
+its reflection. The profiler shows the mirrored view under `GPU.PlanarReflection` (and `Render.PlanarReflection` on the
+CPU), and the water's own drawing under `GPU.Water`.
+
+`Graphics.WaterReflections` caps every water's reflections for the whole game, for a quality option in a settings menu:
+each water reflects as its own **Reflections** asks, but no better than the cap. See
+[Graphics settings](../scripting/graphics.md#water-reflections).
+
+## See-through things and water
+
+Water is drawn with the see-through things (see [Draw order](transparency.md#draw-order)): see-through objects wholly
+under the surface are drawn before it and show through it, absorbed with what is behind them but not bent; everything
+else is drawn after it, so smoke, glass and holograms above the water are never covered by it. Water does not write
+depth, and it casts no shadows.
+
+## Draw modes
+
+In the Scene view's **Unlit** draw mode water shows as its flat Water Color; **Wireframe** shows the grid it is drawn
+with.
+
+## Not yet
+
+- Seeing from under the water (a camera below the surface), objects that float by themselves (buoyancy), the light
+  patterns on what is under the water (caustics) and muffled sound under water are the next step.
+- Water is flat at rest: no rivers running downhill or waterfalls yet.

@@ -86,7 +86,8 @@ one object out without a material of its own. Many objects can share a material 
 
 See-through things are drawn after every solid surface and the sky, one object at a time, from the farthest to the
 nearest (by the center of each object's bounds), so nearer ones blend over farther ones. Particle systems are sorted
-in the same list, so smoke drifting between two glass panes is drawn between them.
+in the same list, so smoke drifting between two glass panes is drawn between them. [Water](water.md) is drawn in the same list too:
+see-through objects wholly under a water's surface come before it (they show through it), everything else after it.
 
 Sorting whole objects can go wrong where two see-through objects overlap or one is inside another (a glass box with a
 hologram inside it). **Sort Priority** fixes that: a lower priority is always drawn before (behind) a higher one,
