@@ -81,6 +81,9 @@ world's origin and the Console says so; with several, the first one is used.
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `Volume` | `float` | `1` | A gain on everything the world plays, 0 to 1. |
+| `MuffleUnderWater` | `bool` | `true` | While the listener is in a [Water](water.md), positioned sounds lose most of their treble and some of their loudness, eased in and out as it goes under and comes up. Sounds that are not positioned (music, the UI) stay as they are. |
+
+`IsUnderWater` (at run time, not saved) is true while the listener is in a water and **Muffle Under Water** is on.
 
 ## Project Settings > Audio
 

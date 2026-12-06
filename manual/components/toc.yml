@@ -34,6 +34,8 @@
   href: particle-system.md
 - name: Water
   href: water.md
+- name: Buoyancy
+  href: buoyancy.md
 - name: Game UI
   href: ui.md
 - name: UI controls and events
