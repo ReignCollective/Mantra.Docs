@@ -1,7 +1,8 @@
 # Transparent materials
 
 Glass, holograms, force fields, stained glass and objects that fade out are drawn with a **Transparent** material,
-or by turning down a Mesh Renderer's `Alpha`.
+or by turning down a Mesh Renderer's `Alpha`. Glass can also bend, tint and blur what is seen through it: see
+[Refraction and frosted glass](#refraction-and-frosted-glass).
 
 ## Making a material see-through
 
@@ -13,6 +14,8 @@ Select a material (`.mat`) and set **Alpha Mode** to **Transparent**. The **Tran
 | **Blend** | `Normal` | How it mixes with what is behind it (see below). |
 | **Keep Reflections** | on | Normal only. Alpha fades the surface's own color but not its reflections and highlights, so clear glass (alpha near 0) still shows the sky and the sun's glint. Off: everything fades, for an object fading out. |
 | **Soft Edges** | `0` | Meters. The surface fades out where it comes this close to a solid surface behind it, so a force field, a mist plane or a water sheet shows no hard line where it cuts into the ground. 0 is off. |
+| **Refraction** | `0` | Normal only. How strongly the surface bends what is seen through it, 0 to 1. Above 0 the surface is real glass: see [Refraction and frosted glass](#refraction-and-frosted-glass). |
+| **Thickness** | `0.1` | Meters, shown when Refraction is above 0. How much glass the light goes through: thicker glass is darker and more colored. |
 | **Two Sided** | on | Draws the faces turned away from the camera first, then the ones turned toward it, so a glass ball shows its far side through its near side. Off: only the faces turned toward the camera. |
 | **Sort Priority** | `0` | See [Draw order](#draw-order). |
 
@@ -29,16 +32,49 @@ one shows only its own emission.
 
 ### Built-in materials
 
-Three see-through materials ship with the engine. Pick them in a Mesh Renderer's **Material** slot (they are listed
+Five see-through materials ship with the engine. Pick them in a Mesh Renderer's **Material** slot (they are listed
 after **None**), or set the reference from a script:
 
 | Reference | What it is |
 | --- | --- |
 | `BuiltinMaterials.Glass` (`"builtin:Glass"`) | Clear glass: nearly invisible, with reflections and highlights. |
+| `BuiltinMaterials.RefractiveGlass` (`"builtin:Refractive Glass"`) | Clear glass that bends what is behind it, faintly green where it is thick (lenses, glass balls, bottles). |
+| `BuiltinMaterials.FrostedGlass` (`"builtin:Frosted Glass"`) | Rough glass: what is behind it shows blurred (shower doors, frosted windows, ice). |
 | `BuiltinMaterials.Hologram` (`"builtin:Hologram"`) | A glowing cyan Additive surface with soft edges. |
 | `BuiltinMaterials.StainedGlass` (`"builtin:Stained Glass"`) | Amber glass that colors what is seen through it (Multiply). |
 
 To change one, make a material file with the values you want.
+
+## Refraction and frosted glass
+
+Set **Refraction** above 0 on a Normal see-through material and it behaves like real glass:
+
+- **It bends what is behind it.** Each point shows what lies a little to the side, moved by the surface's normal (its
+  normal map included). Things far behind the glass bend more than things just behind it, as through a lens, so a
+  glass ball turns the room behind it upside down. 0.1 to 0.3 suits most glass; 1 is a strong lens.
+- **It tints what comes through by its base color.** The base color is what 0.1 m of the glass lets through; thicker
+  glass (**Thickness**) is darker and more colored, and where the light crosses the glass at a slant (the rim of a
+  ball) it goes through more of it. Clear glass is a white base color. Light coming through is never brighter than it
+  was: glass only takes light away.
+- **Rough glass is frosted.** The **Roughness** blurs what is seen through it: about 0.05 is clear, 0.3 is frosted,
+  0.55 and up is milky.
+- Its own color (**Alpha**) and its reflections are laid over what comes through, as before.
+
+Use a small Refraction (such as `0.01`) for colored or frosted glass that should hardly bend.
+
+How it works: when a view has refractive glass in sight, it copies the lit scene (every solid surface and the sky)
+after drawing it, with a few blurred smaller copies, and glass looks into that copy. So:
+
+- Glass shows only what is **on screen**. Near the edges of the screen, what would come from off screen shows unbent.
+- A see-through thing **behind** refractive glass (another pane, smoke, a hologram) shows through it, but **unbent**
+  and not blurred, because it is drawn after the copy. Glass in front of glass is fine for windows; avoid frosted glass
+  over particles that must look blurred.
+- If the bent view would show something that is in front of the glass, the glass shows what is straight behind it
+  instead, so nothing in front of the glass appears in it.
+- **Two Sided** refractive glass is passed through twice (its far side, then its near side), so a ball's Thickness
+  counts twice.
+- The copy costs a little GPU time and memory (about 22 MB at 1920x1080), only in views that have refractive glass in
+  sight. The profiler shows it under `GPU.SceneColor`.
 
 ## Fading any object
 
@@ -75,6 +111,7 @@ colored yet.
   `GPU.Transparent`.
 - With **TAA**, see-through surfaces trust the current frame more, so moving glass and particles smear less.
 - Baked lighting ([Probe Volume](probes.md)) does not see see-through objects.
+- Refractive glass costs a little more again: see [Refraction and frosted glass](#refraction-and-frosted-glass).
 
 ## Examples
 
@@ -141,6 +178,40 @@ public class GlassDemo : Component
         if (_hologram is not null)
             _hologram.LocalRotation *= Quaternion.CreateFromAxisAngle(Vector3.UnitY, Time.DeltaTime);
     }
+}
+```
+
+### Thick colored glass and a frosted pane from code
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Materials for a green glass bottle (bends and darkens toward its rim) and a frosted shower door.
+public static class RefractiveMaterials
+{
+    public static Material BottleGlass() => new()
+    {
+        BaseColor = new Vector3(0.45f, 0.8f, 0.5f),
+        Alpha = 0.03f,
+        Roughness = 0.04f,
+        AlphaMode = AlphaMode.Transparent,
+        Blend = BlendMode.Normal,
+        Refraction = 0.25f,
+        Thickness = 0.15f,
+    };
+
+    public static Material ShowerDoor() => new()
+    {
+        BaseColor = new Vector3(0.95f, 0.97f, 1f),
+        Alpha = 0.1f,
+        Roughness = 0.45f,
+        AlphaMode = AlphaMode.Transparent,
+        Blend = BlendMode.Normal,
+        Refraction = 0.02f,
+        Thickness = 0.01f,
+        TwoSided = false,
+    };
 }
 ```
 
