@@ -14,6 +14,7 @@ types work, and the attributes that change how they look.
 | A property without a public setter, a computed property, a `readonly` field, a `const` | No |
 | A private field without `[SerializeField]` | No |
 | Anything marked `[DontSerialize]` (or `[NonSerialized]` on a field) | No |
+| Anything marked `[Hidden]` | Saved, but not shown |
 | A member whose type is not in the table below | No |
 
 Properties are the usual choice: they are what the built-in components use, and they let you check a value when it is
@@ -168,7 +169,8 @@ inspector shows a value, never how it is saved.
 | Attribute | Use it on | What it does |
 | --- | --- | --- |
 | `[SerializeField]` | A private or protected field | Saves and shows it. `Name = "..."` saves (and labels) it under another name. |
-| `[DontSerialize]` | A public field or property | Keeps it out of the scene file and the inspector. |
+| `[DontSerialize]` | A public field or property | Keeps it out of the scene file, and so out of the inspector: it starts at its default each time the scene loads. |
+| `[Hidden]` | Any saved member | Keeps it out of the inspector only: it is still saved and loaded. |
 | `[Color]` | A `Vector3` or `Vector4` | Edits it with a color picker. The value is linear RGB, 0 to 1 per channel (a `Vector4` has alpha in W). |
 | `[Range(0f, 1f)]` | A number | Edits it with a slider between the two values. Scripts can still set any value. |
 | `[Asset(".mat")]` | A `string` | Picks a file of the project with that extension (`.mat`, `.physmat`, `.fbx`, `.png`, `.hdr`, `.scene`...). |
@@ -234,6 +236,36 @@ public class MaterialSwap : Component
     {
         if (_renderer is not null)
             _renderer.Material = Input.Action("Fire").IsPressed ? Highlighted : Normal;
+    }
+}
+```
+
+### Hidden or not saved?
+
+Both `[Hidden]` and `[DontSerialize]` keep a member out of the inspector. The difference is whether it is saved:
+
+- Use **`[DontSerialize]`** for state that only matters while the game runs: a timer, a cached lookup, the current
+  target. It starts from its initializer every time the scene loads, and in each Play.
+- Use **`[Hidden]`** for a value that must be kept with the scene but that nobody should edit by hand, such as a seed
+  or an ID a script generated once.
+
+```csharp
+using Mantra.Engine;
+
+public class Spawner : Component
+{
+    [Hidden] public int Seed { get; set; }               // saved; a script picks it once
+    [DontSerialize] public float Cooldown { get; set; }  // not saved: starts at 0 on every load
+
+    protected override void Start()
+    {
+        if (Seed == 0)
+            Seed = System.Random.Shared.Next(1, int.MaxValue);
+    }
+
+    protected override void Update()
+    {
+        Cooldown -= Time.DeltaTime;
     }
 }
 ```
