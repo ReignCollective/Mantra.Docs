@@ -5,13 +5,9 @@ feature around them. The second column says what to do today.
 
 | Feature | What to do today |
 | --- | --- |
-| Finding objects by name or tag | Inspector references, or walk the hierarchy (`SceneSearch` in [GameObjects and components](gameobjects.md#finding-objects-in-the-scene)). |
-| Getting a component from an object's children or parents | Walk `GetChild` / `Parent` (`SceneSearch.FindInChildren`). |
-| Coroutines and delayed or repeating calls | Timers in `Update` (see [Time](time.md#timers-and-cooldowns)). |
-| A time scale for slow motion | None yet. |
+| Coroutines | [Tweens](tweens.md) for movement and fades, `Tween.Delay(seconds, action)` for a delayed call, timers in `Update` (see [Time](time.md#timers-and-cooldowns)). |
+| Tags | Find objects by name or component instead (see [Finding objects](gameobjects.md#finding-objects-in-the-scene)). |
 | Loading another scene from a script | None yet. |
-| `LookAt`, `Translate` and `Rotate` helpers on Transform | Set `Position` and `Rotation`; `Rotations.LookRotation` in [Vectors and rotations](math.md#turning-to-face-something). |
-| Converting between screen points and rays or world points | None yet. |
 | Mouse-over and click messages on objects | Raycast from the camera yourself. |
 | Header and tooltip attributes for the inspector | None yet (`[Range]` exists: see [Inspector fields](inspector-fields.md)). |
 | Editing arrays and lists in the inspector | Saved, but read-only in the inspector; set them from code. |

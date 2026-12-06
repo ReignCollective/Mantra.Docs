@@ -156,6 +156,33 @@ public class Blinker : Component
 Do not use a constructor for setup: when it runs, the component is not attached yet, so `GameObject`, `Transform` and
 `Scene` are not set. Use `Awake` or `Start` instead. Field initializers (`= 90f`) are fine: they only set values.
 
+## Static fields start fresh at every Play
+
+Each time Play starts in the editor, every static field in your scripts goes back to its starting value, as if the
+game had just been launched: `static int s_best = 10;` is 10 again and `static readonly List<Enemy> s_all = new();`
+is a new, empty list. A built game starts fresh anyway, so this makes the editor match it: data cached by one play
+can not leak into the next.
+
+For data that is slow to make and never changes during play, mark the field, or the whole class, with
+`[KeepBetweenPlays]`:
+
+```csharp
+using Mantra.Engine;
+
+public static class Words
+{
+    // Read once per editor session, not at every Play.
+    [KeepBetweenPlays] public static string[]? Dictionary;
+
+    // Starts at 0 every Play.
+    public static int WordsFound;
+}
+```
+
+Only fields that are not `readonly` can be kept one by one; mark the class to keep its `readonly` fields too. Statics
+of generic classes are not reset. A static constructor that throws while being run again is reported in the Console,
+and that class keeps what it had.
+
 ## Exceptions
 
 If a lifecycle method throws, the editor logs it to the Console as an error with the object, the component, the

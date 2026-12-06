@@ -187,6 +187,17 @@ on disk for next time: see [Fonts](fonts.md).
 
 `DrawnSize` reads the size the text was last drawn at (with `AutoSize`), and `LineCount` the lines it took.
 
+Scripts can ask how much room a text needs, in the canvas's units at `FontSize`: `PreferredWidth` (its longest line,
+unwrapped), `PreferredHeight` (wrapped at its current width) and `GetPreferredSize(maxWidth)` (unwrapped if it fits,
+else wrapped at `maxWidth`). For a panel that should always fit its text, a Content Size Fitter does it without code
+(see [UI layout](ui-layout.md)).
+
+<!-- fragment -->
+```csharp
+Vector2 needed = label.GetPreferredSize(maxWidth: 400f);
+panel.SizeDelta = needed + new Vector2(32f, 24f);   // the text plus padding
+```
+
 ### Rich text tags
 
 | Tag | Does |

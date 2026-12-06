@@ -6,9 +6,12 @@ What the player sees. A Camera takes its position and direction from its GameObj
 A camera looks along its object's +Z axis, so an unrotated camera at `(0, 0, -3)` faces the origin. Scale on the
 Transform is ignored.
 
-**Which camera the game uses:** the Game view shows the first Camera that is enabled and whose object is active, in
-hierarchy order (top to bottom in the Hierarchy panel). To switch cameras, enable one and disable the others (or
-deactivate their objects). See the example below.
+**Which camera the game uses:** of the Cameras that are enabled and whose objects are active, in every open scene, the
+game shows the one with the highest **Priority**. When several have the same priority, the active scene's camera wins,
+then the scene that was loaded first, then the first in hierarchy order (top to bottom in the Hierarchy panel). So a
+level loaded on top of a menu scene can take over the view by giving its camera a higher priority, with no script.
+To switch cameras from a script, change their priorities, or enable one and disable the others (see the example
+below).
 
 ## Properties
 
@@ -21,6 +24,7 @@ deactivate their objects). See the example below.
 | `OrthographicSize` | `float` | `5` | Orthographic only: half the height of the view, in meters. |
 | `NearClip` | `float` | `0.1` | Nothing closer than this is drawn, in meters. |
 | `FarClip` | `float` | `1000` | Nothing further than this is drawn, in meters. |
+| `Priority` | `int` | `0` | When several cameras are on, the game shows the one with the highest priority. |
 
 ### Exposure
 
@@ -59,12 +63,16 @@ a camera property: it is one setting for the whole game, in **Settings > Graphic
 | --- | --- |
 | `GetView()` | The camera's current world position, rotation, lens, exposure and effects as a `CameraView`, the value the renderer draws from. |
 | `GetEffects()` | Just the effect settings, as a `CameraEffects` record. |
+| `ScreenPointToRay(Vector2 screenPoint)` | The ray from the camera through a point on the game's screen, in pixels from the top-left. Pass `Input.MousePosition` to find what the mouse is over. |
+| `WorldToScreenPoint(Vector3 worldPoint)` | Where a world point shows on the screen, in the same pixels, or `null` when it is behind the camera. For name tags and markers. |
+| `ViewportPointToRay(Vector2 viewportPoint)` | The ray through a point given as a fraction of the screen: `(0.5, 0.5)` is the middle. |
 
 ## Notes
 
 - Changing any property while playing takes effect on the next frame.
 - A [Motion Path](motion-path.md) can fly a camera along a path and animate its field of view.
-- There is no screen-to-world ray (`ScreenPointToRay`) yet.
+- The screen is the game's window (the Game view in the Editor): `Display.WindowWidth` x `Display.WindowHeight`
+  pixels, also `Display.WindowSize`. `Input.MousePosition` is in the same pixels, with (0, 0) at the top-left.
 
 ## Examples
 
@@ -218,6 +226,34 @@ public class ExposureToggle : Component
         if (_camera is not null && Input.Action("Interact").WasPressedThisFrame)
         {
             _camera.ExposureMode = _camera.ExposureMode == ExposureMode.Auto ? ExposureMode.Manual : ExposureMode.Auto;
+        }
+    }
+}
+```
+
+### Clicking on things in the world
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Left click: whatever is under the mouse gets a little hop. Needs colliders on the objects to click.
+public class ClickToHop : Component
+{
+    public Camera? Camera { get; set; }
+
+    protected override void Update()
+    {
+        if (Camera is null || !Input.WasMouseButtonPressed(MouseButton.Left))
+            return;
+
+        Ray ray = Camera.ScreenPointToRay(Input.MousePosition);
+        if (Scene.Physics.Raycast(ray.Origin, ray.Direction, out RaycastHit hit, 100f))
+        {
+            Transform target = hit.Collider.Transform;
+            Vector3 start = target.Position;
+            Tween.Move(target, start + Vector3.UnitY * 0.5f, 0.15f, Ease.OutQuad)
+                .Then(Tween.Move(target, start, 0.3f, Ease.OutBounce));
         }
     }
 }

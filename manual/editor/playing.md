@@ -12,6 +12,27 @@ Hold the pointer over a button to see its name.
 The game runs in the **Game** view. Changes you make while playing are thrown away at Stop, so you can experiment
 freely.
 
+## Knowing you are playing
+
+While the game runs, the gaps around and between the panels turn blue, and a line beside the buttons reads
+**Playing: changes go back on Stop**. It is easy to start tuning a light while playing and forget; the tint is there
+so you notice before the values are lost. **Settings > Editor > Play Mode** turns the tint off or changes its color.
+
+## Keeping values after Stop
+
+Some values are easiest to tune while the game runs: a light, the fog, a camera's exposure, how fast something moves.
+To keep them when you press Stop:
+
+- **One component:** open its menu (the three dots on its header in the Properties panel) and choose **Keep Values
+  After Stop**. At Stop its values are written into the scene you are editing. Choose it again to change your mind.
+- **Scene lighting and fog:** tick **Keep after Stop** at the top of the **Scene Lighting** panel.
+- **Anything, later:** choose **Copy Component** on its menu, press Stop, then **Paste Component Values** on the same
+  component. The copy is on the clipboard, so it survives Stop (see [Copying and pasting](copy-paste.md)).
+
+The banner counts what will be kept. Kept values are an ordinary edit: the scene shows unsaved changes, and
+**Edit > Undo** puts the old values back. Objects that were made while playing have nothing to go back to, so they
+cannot be kept.
+
 ## Where the keyboard goes
 
 The dropdown in the Game view's toolbar decides what happens to the keyboard when you press Play:
@@ -23,11 +44,8 @@ The dropdown in the Game view's toolbar decides what happens to the keyboard whe
 
 ## Maximize on Play
 
-The window button floating in the top-left corner of the Game view turns **Maximize on Play** on or off. When it is on
-(highlighted), Play makes the Game view fill the editor window, and Stop puts the layout back.
-
-Like the Scene view's floating buttons, it fades out when the pointer is still or outside the panel, and comes back
-when you move the pointer over the view. Right-click it to pin it (always visible) or hide it; right-click the view to
-show it again.
+**Maximize on Play** in the Game view's toolbar turns it on or off. When it is on (highlighted), Play makes the Game
+view fill the editor window, and Stop puts the layout back. It sits in the toolbar, not over the game, so it is never
+in the way of the game's own corner or in a screenshot.
 
 Any panel can also be maximized by hand from its tab's right-click menu.
