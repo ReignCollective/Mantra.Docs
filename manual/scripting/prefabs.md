@@ -134,6 +134,10 @@ GameObject twin = Scene.Instantiate(GameObject, Transform.Parent);   // a copy o
 
 A copy made by a script is a plain object, not linked to the prefab, and it is not saved with the scene.
 
+The first copy of a big prefab can make its frame long: its models and textures are read and sent to the graphics card
+the first time they are drawn. `await Assets.Preload(Projectile);` (in `Start`, say) does that work ahead, a little
+each frame (see [Loading assets ahead](scenes.md#loading-assets-ahead)).
+
 ### The prefab itself
 
 The object in a prefab slot is the prefab's own top object, not a copy in the scene. Its `IsPrefab` is true and its
