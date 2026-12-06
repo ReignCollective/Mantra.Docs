@@ -5,7 +5,7 @@ feature around them. The second column says what to do today.
 
 | Feature | What to do today |
 | --- | --- |
-| Loading a scene in the background | `World.LoadScene` loads at once (see [Scenes and the world](scenes.md)): hide the swap behind a fade. |
+| Loading a scene in the background | `World.LoadScene` loads at once, reading its files on all cores. Get the next place's assets ready first with `Assets.Preload` (see [Loading assets ahead](scenes.md#loading-assets-ahead)), and hide the swap behind a fade. |
 | Tags | Find objects by name or component instead (see [Finding objects](gameobjects.md#finding-objects-in-the-scene)). |
 | Mouse-over and click messages on objects | Raycast from the camera yourself. |
 | Header and tooltip attributes for the inspector | None yet (`[Range]` exists: see [Inspector fields](inspector-fields.md)). |

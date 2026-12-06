@@ -97,14 +97,65 @@ public class SceneZone : Component
 ```
 
 When a scene loads while the game plays, its objects get `Awake` and `OnEnable` before `LoadScene` returns, and
-`Start` before their first `Update`, just like objects made with `Instantiate`. Loading reads the file right away, so
-a large scene can make that frame longer, and so can the next frame, the first that draws it: textures, models and
-skies the game hasn't shown before are read and sent to the graphics card then. A place seen before costs nothing
-extra. Loading a scene in the background, without that pause, is coming (see [Not yet](not-yet.md)).
+`Start` before their first `Update`, just like objects made with `Instantiate`. Loading happens right away, so a large
+scene makes that frame longer. While it builds the scene's objects, the models, textures, skies and terrains the scene
+uses are read and decoded on the computer's other cores, all at once, and `LoadScene` returns when they are ready (its
+sounds go on decoding, and are ready by the time they play). The next frame, the first that draws the new place, then
+only has to send what it shows to the graphics card. A place seen before costs nothing extra. To avoid even that pause, get the next place's assets ready while the player
+is still playing (see [Loading assets ahead](#loading-assets-ahead)). Loading the scene itself in the background is
+coming (see [Not yet](not-yet.md)).
 
 `Unload` waits for the end of the frame, like `Destroy`: the scene's scripts finish the frame, then get `OnDisable` and
 `OnDestroy`, its bodies leave the physics simulation, and its objects are gone from the world. If the active scene is
 unloaded, the first scene left becomes active.
+
+## Loading assets ahead
+
+The first time something is drawn or played, its files are read and decoded, and its textures and models are sent to
+the graphics card. For a big prefab or a new place, that can make one frame noticeably long. `Assets.Preload` does
+that work ahead of time, while the game keeps running: files are read and decoded on other cores, and the graphics
+card gets them a little each frame (about 2 ms of each frame), so the frame rate holds.
+
+```csharp
+using Mantra.Engine;
+
+// Gets the boss and its arena ready while the player walks down the corridor, so they appear without a stutter.
+public class BossDoor : Component
+{
+    public GameObject? Boss { get; set; }           // drag the boss prefab in here
+    public SceneReference Arena { get; set; }       // and the arena's scene here
+    private bool _ready;
+
+    protected override async void Start()
+    {
+        if (Boss is null)
+            return;
+
+        await Assets.Preload(Boss);                 // its models, materials, textures and sounds
+        await Assets.Preload(Arena);                // everything the arena's scene uses, without loading the scene
+        _ready = true;
+    }
+
+    protected override void OnTriggerEnter(Collider other)
+    {
+        if (!_ready || Boss is null || other.GameObject.Name != "Player")
+            return;
+
+        Scene.World.LoadScene(Arena);               // only builds its objects: what they need is already there
+        Scene.Instantiate(Boss, Transform.Position, Transform.Rotation);
+    }
+}
+```
+
+`Assets.Preload` takes a prefab (or any object), a scene, or an asset ID or path from the Assets folder (a material, a
+model, a texture, a sky, a sound). It follows references: a prefab's materials and their textures, its models, the
+prefabs it refers to and what those use, a scene's terrains and sky. It never follows into another scene, so
+preloading a place doesn't also preload every place its doors lead to.
+
+The task it returns ends when everything is ready to draw. `await` it in an async method, or `yield return` it in a
+coroutine. It never fails: a missing or broken file is reported when something uses it, as it would be without a
+preload. Preloading something that is already loaded costs almost nothing, and `Assets.Loading` tells how many
+preloads are still at work.
 
 ## References between scenes
 
