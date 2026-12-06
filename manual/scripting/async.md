@@ -67,6 +67,7 @@ Everything a coroutine can wait for:
 | a `Tween` | When it finishes or is stopped. |
 | a `Coroutine` | When it ends. |
 | a job from `Background.Run` | When the work is done: gives its result. |
+| a `SceneLoad` from `World.LoadSceneInBackground` | When the scene is in the world: gives the `Scene`. Throws if the load failed, or `OperationCanceledException` if play stopped. See [Loading scenes](loading-scenes.md). |
 | another async method's `Task` | When it finishes: gives its result. |
 | any other .NET `Task` | When it completes (a file read, a web request). |
 
