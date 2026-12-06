@@ -32,6 +32,8 @@
   href: acoustics.md
 - name: Particle System
   href: particle-system.md
+- name: Water
+  href: water.md
 - name: Game UI
   href: ui.md
 - name: UI controls and events
