@@ -69,9 +69,60 @@ The label is the member's name with spaces before capitals: `MoveSpeed` shows as
 | `GameObject` | A list of the scene's objects, then the project's prefabs, to pick from |
 | A component type (`Light`, `Rigidbody`, one of your scripts) | A list of the objects that have one |
 | `UIEvent`, `UIEvent<T>` | A list of calls, like a button's On Click: each picks an object and a method or property on it. See [UI controls](../components/ui-controls.md#making-something-happen-on-click) |
-| `Quaternion`, `MeshHandle`, arrays (`T[]`) and lists (`List<T>`) of any type above | Saved, and listed read-only: set them from code |
+| An array (`T[]`) or list (`List<T>`) of the types above | A count with - and + buttons, then one row per element. See [Lists and arrays](#lists-and-arrays) |
+| `Quaternion`, `MeshHandle`, and lists of `UIEvent`, `Quaternion` or `MeshHandle` | Saved, and listed read-only: set them from code |
 
 `[Flags]` enums are saved but shown read-only.
+
+## Lists and arrays
+
+A property that is an array (`T[]`) or a list (`List<T>`) shows its element count, then one row per element. Each
+row gets the same control a single property of that type would: a text field for a `string`, a swatch for a
+`[Color]` `Vector3`, an object slot for a `GameObject`, and so on.
+
+- **+** adds an element at the end, a copy of the last one (or the type's default value when the list is empty).
+- **-** removes the last element.
+- Typing a new count grows or shrinks the list the same way.
+
+Attributes on the property apply to every element: `[Color]` makes each `Vector3` a swatch, `[Range]` gives each
+number a slider, and `[Asset(".ext")]` makes each `string` a file picker. Each change is one step for undo, and a
+prefab copy records it as one override of the whole list.
+
+```csharp
+using System.Collections.Generic;
+using System.Numerics;
+using Mantra.Engine;
+
+// Lights up the next spawn point every few seconds, in the colors set in the inspector.
+public class SpawnCycle : Component
+{
+    public List<GameObject> SpawnPoints { get; set; } = new();
+    [Color] public List<Vector3> Colors { get; set; } = new() { new Vector3(1f, 0.3f, 0.3f) };
+    [Range(0.5f, 10f)] public float[] Delays { get; set; } = { 2f };
+
+    private int _next;
+    private float _timer;
+
+    protected override void Update()
+    {
+        if (SpawnPoints.Count == 0)
+            return;
+
+        _timer += Time.DeltaTime;
+        float delay = Delays.Length > 0 ? Delays[_next % Delays.Length] : 2f;
+        if (_timer < delay)
+            return;
+
+        _timer = 0f;
+        GameObject point = SpawnPoints[_next % SpawnPoints.Count];
+        if (point.GetComponent<MeshRenderer>() is { } renderer && Colors.Count > 0)
+            renderer.Tint = Colors[_next % Colors.Count];
+        _next++;
+    }
+}
+```
+
+The inspector shows up to 200 rows; a longer list says how many more there are, and you set those from code.
 
 ## References to objects and components
 
