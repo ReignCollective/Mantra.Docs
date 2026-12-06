@@ -42,6 +42,9 @@ of its Depth.
 | **Crest Foam** | `0.3` | Foam on the steepest wave crests: 0 to 1. |
 | **Foam Texture** | `Water Foam` (built in) | The foam's pattern: a tiling mask, white where there is foam. Pick your own .png or clear it for no foam. |
 | **Foam Scale** | `3` | Meters. The size of the foam's pattern. |
+| **Caustics** | `0.5` | How strongly the sunlight on things under the water gathers into moving bright lines: 0 to 1. They move the light around, never add any, and fade out a few meters down. |
+| **Caustics Texture** | `Water Caustics` (built in) | The caustics' pattern: a tiling grayscale image. Pick your own .png or clear it for none. |
+| **Caustics Scale** | `2` | Meters. The size of the caustics' pattern. |
 | **Reflections** | `Planar` | How the water shows what is above it: `Planar`, `ScreenSpace` or `ProbesAndSky` (see [Reflections](#reflections)). |
 | **Reflection Resolution** | `Half` | Planar only. The size of the reflection against the view's: `Full`, `Half` or `Quarter`. |
 
@@ -60,8 +63,8 @@ To share one look between scenes, make a prefab of a Water object.
 
 ### Your own textures
 
-**Ripples Texture** and **Foam Texture** take any .png in the project; the presets leave them as they are. Both should
-tile seamlessly, and both are read as plain data, not as colors (no sRGB):
+**Ripples Texture**, **Foam Texture** and **Caustics Texture** take any .png in the project; the presets leave them as
+they are. They should tile seamlessly, and they are read as plain data, not as colors (no sRGB):
 
 - **Ripples Texture**: a tangent-space normal map, the kind most tools make (flat is the light blue `128, 128, 255`).
   Red tilts the surface toward +X and green toward +Z. **Ripples Scale** sets how many meters one copy covers, and
@@ -71,8 +74,13 @@ tile seamlessly, and both are read as plain data, not as colors (no sRGB):
   shore is only as foamy as the mask is bright, and crests foam only where the mask is not black. **Foam Scale** sets
   how many meters one copy covers.
 
-The built-in ones are `BuiltinWaterTextures.Ripples` and `BuiltinWaterTextures.Foam` (`"builtin:Water Ripples"` and
-`"builtin:Water Foam"`), to set back from a script.
+- **Caustics Texture**: a grayscale pattern from its red channel. Two copies drift across each other and multiply, so
+  the light is brightest where their bright lines cross. Keep its average mid gray (`128`): then the caustics move the
+  light around without making the floor brighter or darker overall. **Caustics Scale** sets how many meters one copy
+  covers.
+
+The built-in ones are `BuiltinWaterTextures.Ripples`, `BuiltinWaterTextures.Foam` and `BuiltinWaterTextures.Caustics`
+(`"builtin:Water Ripples"`, `"builtin:Water Foam"` and `"builtin:Water Caustics"`), to set back from a script.
 
 ## Waves
 
@@ -118,6 +126,8 @@ public class Bob : Component
 | --- | --- |
 | `SampleHeight(x, z)`, `SampleHeight(point)` | The surface's height there, in meters (the object's height plus the waves). |
 | `SampleNormal(x, z)` | The surface's normal there. |
+| `Contains(point)` | Whether a world point is in this water: under its surface (waves included) and, for a Rectangle, inside it and no deeper than its **Depth**. An Ocean reaches all the way down. |
+| `Water.Find(point)` | The water a point is in, across every loaded scene of the playing world (from a component's code), or null. Where waters overlap, the one whose surface is highest there. `Water.Find(world, point)` asks a given world. |
 | `Height` | The surface's height at rest (the object's height). |
 | `WaveTime` | The waves' clock: the game's time while playing, `Water.PreviewTime` otherwise. |
 
@@ -134,6 +144,29 @@ Each point of the water shows:
 - **Foam** along shores and on crests, a rough white surface lit like the rest.
 - **A soft edge**: the water fades out over the last few centimeters, so there is no hard line on the shore.
 - **Fog**, like every other surface.
+
+Under the water, things get less light the deeper they are: the water absorbs the sun's light and the ambient light on
+their way down, red first. Where the sun shines in, its light gathers into moving **caustics** on everything under
+the surface: the floor, rocks, a diver. They follow the light's slant and fade out a few meters down.
+
+To make something float instead of riding on `SampleHeight` by hand, give it a Rigidbody and a
+[Buoyancy](buoyancy.md).
+
+## Under the water
+
+When the camera goes into a water, the water becomes what it sees through:
+
+- **Everything is seen through the water**, absorbed color by color with distance (red first, then green; **Clarity**
+  sets how far you can see) and filled in with the water's own color, lit by the light coming down into it, dimmer the
+  deeper the camera is. The sky and anything above the surface show through it too.
+- **The surface from below** is a window overhead: straight up you see out, bent by the waves; further out than about
+  49 degrees from straight up it reflects the water below back down (total internal reflection), like a ceiling of
+  water.
+- **Half in, half out**: a camera at the surface sees both, with a thin, soft waterline across the picture where the
+  surface meets it (it follows the waves' height at the camera; the line itself is straight).
+- **Sound** is muffled while the [Audio Listener](audio.md#audio-listener) is under water (**Muffle Under Water**).
+
+Without light, under the water is black too: the water never gives off light of its own.
 
 ## Reflections
 
@@ -170,6 +203,7 @@ with.
 
 ## Not yet
 
-- Seeing from under the water (a camera below the surface), objects that float by themselves (buoyancy), the light
-  patterns on what is under the water (caustics) and muffled sound under water are the next step.
+- Under the water the surface is flat as far as the water's haze goes (only the surface itself, seen from below, has
+  waves), and light shafts in the water are not drawn.
+- The waves push nothing sideways: floating things bob and tip with them but do not drift.
 - Water is flat at rest: no rivers running downhill or waterfalls yet.
