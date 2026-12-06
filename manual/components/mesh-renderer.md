@@ -14,6 +14,9 @@ are in local space, so the Transform's position, rotation and scale place them i
 | `ModelMesh` | `int` | `0` | Which of the model's meshes to draw. |
 | `ModelMeshName` | `string?` | | The name of the model's mesh being drawn (`null` without a model). Set it to pick a mesh by name, so code keeps working when the model's parts are reordered. A name the model does not have throws, listing the names it has. Not saved: `ModelMesh` is. |
 | `Material` | `string` (asset, `.mat`) | `""` | The material to draw with. `""`: the mesh's own vertex colors, on a rough, non-metallic surface that does not glow. |
+| `Tint` | `Vector3` (color) | white | Multiplies the material's base color for this object alone (linear RGB, 0 to 1). |
+| `EmissiveColor` | `Vector3` (color) | black | Light this object gives off on top of its material's (linear RGB). |
+| `EmissiveIntensity` | `float` | `0` | Multiplies `EmissiveColor`: luminance in nits, like a material's (1 shows close to white at the default exposure). |
 | `CastShadows` | `bool` | `true` | Whether the mesh casts shadows from lights that have them. |
 | `ReceiveShadows` | `bool` | `true` | Whether shadows (and contact shadows) fall on the mesh. |
 
@@ -68,11 +71,54 @@ renderer has no material. To keep them under a material, so that the surface can
 material's **Vertex Colors**: the base color (and base map) is then multiplied with them. One material can then
 color a whole low-poly model, or shade water from shallow to deep along its vertices.
 
-A material file is shared by every renderer that uses it, and scripts cannot change one renderer's material values
-(its color, say) on their own yet. To change how one object looks, switch it to another material file. The renderer
-picks up a changed reference on the next frame, and a material file edited on disk is reloaded automatically.
+A material file is shared by every renderer that uses it. To color or light up one object on its own, use the
+renderer's `Tint`, `EmissiveColor` and `EmissiveIntensity`: they change only that object, in the inspector or from a
+script, and objects that share a mesh are still drawn together in one instanced draw whatever their tints. One white
+material can then serve a whole palette. `Tint` is kept to 8 bits per channel. For a different texture or surface
+(metallic, rough), switch the renderer to another material file; it picks up a changed reference on the next frame,
+and a material file edited on disk is reloaded automatically.
 
 ## Examples
+
+### One material, many colors, and a hit flash
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// A gem that takes its color from a palette (one white material for every gem), and flashes when hit.
+public class Gem : Component
+{
+    public int ColorIndex { get; set; }
+
+    private static readonly Vector3[] Palette =
+    [
+        new(0.9f, 0.15f, 0.1f), new(0.1f, 0.6f, 0.2f), new(0.15f, 0.3f, 0.9f), new(0.95f, 0.8f, 0.1f),
+    ];
+
+    private MeshRenderer? _renderer;
+    private float _flash;
+
+    protected override void Start()
+    {
+        _renderer = GameObject.GetComponent<MeshRenderer>();
+        if (_renderer is not null)
+            _renderer.Tint = Palette[Math.Abs(ColorIndex) % Palette.Length];
+    }
+
+    public void Hit() => _flash = 1f;
+
+    protected override void Update()
+    {
+        if (_renderer is null || _flash <= 0f)
+            return;
+
+        _flash = MathF.Max(0f, _flash - Time.DeltaTime * 4f);   // a quarter-second flash
+        _renderer.EmissiveColor = Vector3.One;
+        _renderer.EmissiveIntensity = 3f * _flash;
+    }
+}
+```
 
 ### A board of hexagonal tiles from one mesh
 

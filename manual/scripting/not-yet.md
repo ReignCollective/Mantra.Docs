@@ -9,7 +9,6 @@ feature around them. The second column says what to do today.
 | Tags | Find objects by name or component instead (see [Finding objects](gameobjects.md#finding-objects-in-the-scene)). |
 | Loading another scene from a script | None yet. |
 | Mouse-over and click messages on objects | Raycast from the camera yourself. |
-| Changing one renderer's material values (its color, say) | Switch between material files. |
 | Header and tooltip attributes for the inspector | None yet (`[Range]` exists: see [Inspector fields](inspector-fields.md)). |
 | Editing arrays and lists in the inspector | Saved, but read-only in the inspector; set them from code. |
 | Gamepad rumble, several gamepads | None yet. (Locking and hiding the cursor: see [The mouse cursor](cursor.md).) |
