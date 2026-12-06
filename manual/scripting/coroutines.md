@@ -53,6 +53,7 @@ frame, whenever what it waits for is done.
 | a `Tween` | When the tween finishes or is stopped. |
 | a `Coroutine` | When that coroutine ends. |
 | a `Task` | When the task completes. |
+| a job from `Background.Run` | When the work is done (then read `job.Result`): see [background work](async.md#background-work). |
 | `Wait.All(a, b, ...)` | When all of them are done. Each can be anything in this table. |
 | `Wait.Any(a, b, ...)` | When the first of them is done. |
 | another `IEnumerator` method | Runs it inside this one, then carries on (no `StartCoroutine` needed). |
@@ -249,5 +250,11 @@ public class Jumper : Component
 
 All coroutines together show as `Scene.Scripts.Coroutines`, with one entry per method inside it (such as
 `Door.OpenAndClose (coroutine)`), so a slow coroutine shows up like a slow `Update`. The `Scripts.Coroutines` counter
-is how many are running. The Debug menu's **Coroutine Stress Test** (`--profile-scene coroutines --profile-play`) runs
-thousands of them.
+is how many are running. **Debug > New Coroutine Stress Test** (`--profile-scene coroutines --profile-play`) runs
+thousands of them. While playing, the Properties panel lists each component's running coroutines under **Running**,
+with what each one waits for.
+
+## Async methods
+
+The same waits work with C#'s `await`, in async methods that can return values and catch errors, and
+`Background.Run` hands slow work to another core: see [Async methods and background work](async.md).
