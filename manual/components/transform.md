@@ -57,6 +57,11 @@ These are what the inspector shows, and what is saved. For an object without a p
 | `IsChildOf(Transform ancestor)` | True if `ancestor` is above this Transform at any depth. |
 | `GetSiblingIndex()` | Its position among its siblings (or among the scene's root objects). |
 | `SetSiblingIndex(int index)` | Moves it to that position among its siblings. The order is the Hierarchy panel's order. |
+| `LookAt(Vector3 worldPoint, Vector3? worldUp = null)` | Turns the object so its forward (+Z) points at the point, with its up as close to `worldUp` (world +Y if not given) as it can be. Also takes a `Transform`. |
+| `Translate(Vector3 offset, bool local = false)` | Moves the object by `offset`: in world space, or along its own axes with `local: true`. |
+| `Rotate(Vector3 axis, float degrees, bool local = true)` | Turns the object about one of its own axes (`Vector3.UnitY` is its up), or a world axis with `local: false`. |
+| `Find(string name)` | The child with this name, or `null`. A path goes further down: `Find("Arm/Hand")`. |
+| `FindDeep(string name)` | The first object with this name anywhere below this one, nearest first, or `null`. |
 
 ## Notes
 
@@ -64,8 +69,9 @@ These are what the inspector shows, and what is saved. For an object without a p
   world value.
 - Setting the position or rotation of an object with a [Rigidbody](rigidbody.md) teleports the body. To move physics
   objects smoothly, use the Rigidbody's velocity, forces or `MovePosition`.
-- There is no `Translate`, `Rotate` or `LookAt` method: add to `Position`, multiply `Rotation`, and see
-  [Turning to face something](../scripting/math.md#turning-to-face-something).
+- For turning at a limited speed, and other rotation helpers, see
+  [Turning to face something](../scripting/math.md#turning-to-face-something). To move or turn smoothly over time, see
+  [Tweens](../scripting/tweens.md).
 - After its GameObject is destroyed, using a Transform throws.
 
 ## Examples

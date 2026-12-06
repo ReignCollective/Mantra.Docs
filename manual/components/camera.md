@@ -63,12 +63,16 @@ a camera property: it is one setting for the whole game, in **Settings > Graphic
 | --- | --- |
 | `GetView()` | The camera's current world position, rotation, lens, exposure and effects as a `CameraView`, the value the renderer draws from. |
 | `GetEffects()` | Just the effect settings, as a `CameraEffects` record. |
+| `ScreenPointToRay(Vector2 screenPoint)` | The ray from the camera through a point on the game's screen, in pixels from the top-left. Pass `Input.MousePosition` to find what the mouse is over. |
+| `WorldToScreenPoint(Vector3 worldPoint)` | Where a world point shows on the screen, in the same pixels, or `null` when it is behind the camera. For name tags and markers. |
+| `ViewportPointToRay(Vector2 viewportPoint)` | The ray through a point given as a fraction of the screen: `(0.5, 0.5)` is the middle. |
 
 ## Notes
 
 - Changing any property while playing takes effect on the next frame.
 - A [Motion Path](motion-path.md) can fly a camera along a path and animate its field of view.
-- There is no screen-to-world ray (`ScreenPointToRay`) yet.
+- The screen is the game's window (the Game view in the Editor): `Display.WindowWidth` x `Display.WindowHeight`
+  pixels, also `Display.WindowSize`. `Input.MousePosition` is in the same pixels, with (0, 0) at the top-left.
 
 ## Examples
 
@@ -222,6 +226,34 @@ public class ExposureToggle : Component
         if (_camera is not null && Input.Action("Interact").WasPressedThisFrame)
         {
             _camera.ExposureMode = _camera.ExposureMode == ExposureMode.Auto ? ExposureMode.Manual : ExposureMode.Auto;
+        }
+    }
+}
+```
+
+### Clicking on things in the world
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Left click: whatever is under the mouse gets a little hop. Needs colliders on the objects to click.
+public class ClickToHop : Component
+{
+    public Camera? Camera { get; set; }
+
+    protected override void Update()
+    {
+        if (Camera is null || !Input.WasMouseButtonPressed(MouseButton.Left))
+            return;
+
+        Ray ray = Camera.ScreenPointToRay(Input.MousePosition);
+        if (Scene.Physics.Raycast(ray.Origin, ray.Direction, out RaycastHit hit, 100f))
+        {
+            Transform target = hit.Collider.Transform;
+            Vector3 start = target.Position;
+            Tween.Move(target, start + Vector3.UnitY * 0.5f, 0.15f, Ease.OutQuad)
+                .Then(Tween.Move(target, start, 0.3f, Ease.OutBounce));
         }
     }
 }

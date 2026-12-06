@@ -20,6 +20,9 @@ as editor tools. Outside a playing world, `Time` reads zero.
 | `Time.IsInFixedStep` | True while `FixedUpdate` runs. |
 | `Time.InterpolationFactor` | How far this frame is between the last fixed step and the next one, from 0 to 1. |
 | `Time.IsPlaying`, `Time.IsPaused` | Whether the game is playing, and whether it is paused. |
+| `Time.TimeScale` | How fast game time runs: 1 normal, 0.5 slow motion, 0 stopped. Settable, 0 to 100, back to 1 at every Play. |
+| `Time.UnscaledDeltaTime` | Real seconds this frame covers, whatever the time scale. 0 while paused. |
+| `Time.UnscaledElapsedTime` | Real seconds played since Play, whatever the time scale (pauses not counted). |
 
 ## Moving at a steady speed
 
@@ -102,6 +105,49 @@ public class Weapon : Component
     }
 }
 ```
+
+## Slow motion and pause menus
+
+`Time.TimeScale` sets how fast game time runs. At 0.5 everything moves at half speed; at 0 game time stops, which is
+how a pause menu freezes the game while the menu still works.
+
+The time scale scales `DeltaTime` and `ElapsedTime`, how often `FixedUpdate` and physics run (at 0.5, half as many
+fixed steps per real second, each the same length, so the simulation behaves the same, only slower),
+[tweens](tweens.md) and particles. `Update` and `LateUpdate` still run every frame at any time scale, with a
+`DeltaTime` of 0 when it is 0.
+
+These keep real time: the game UI (buttons, fades, double clicks), sound (pitch is not changed), and anything that
+uses `Time.UnscaledDeltaTime`. Use it for what should not slow down, such as menu animations.
+
+```csharp
+using Mantra.Engine;
+
+// Escape pauses and unpauses; holding Shift slows the game to a crawl. The blinking marker keeps real time.
+public class TimeControls : Component
+{
+    public GameObject? PausedMarker { get; set; }
+
+    private bool _paused;
+    private float _blink;
+
+    protected override void Update()
+    {
+        if (Input.WasKeyPressed(KeyCode.Escape))
+            _paused = !_paused;
+
+        Time.TimeScale = _paused ? 0f : Input.IsKeyDown(KeyCode.LeftShift) ? 0.2f : 1f;
+
+        if (PausedMarker is not null)
+        {
+            _blink += Time.UnscaledDeltaTime;
+            PausedMarker.SetActive(_paused && _blink % 1f < 0.5f);
+        }
+    }
+}
+```
+
+The editor's Pause button is separate: it stops everything, including real-time UI and sound, and the time scale is
+left as the game set it.
 
 ## Fixed steps
 

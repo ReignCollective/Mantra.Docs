@@ -82,43 +82,19 @@ or multiply quaternions.
 
 ## Turning to face something
 
-`System.Numerics` has no "look rotation" for Mantra's +Z-forward convention, so here is one to copy. It is what the
-engine uses internally for Motion Paths:
+`Transform.LookAt(point)` turns an object so its forward (+Z) points at a point. For more control, the `Rotations`
+class has the rotation helpers `System.Numerics` lacks, in Mantra's +Z-forward convention, with angles in degrees:
+
+| Method | What it gives |
+| --- | --- |
+| `Rotations.LookRotation(forward, up)` | A rotation whose forward points along `forward`, with its up as close to `up` as it can be (`up` defaults to world +Y). |
+| `Rotations.RotateTowards(from, to, maxDegrees)` | `from` turned toward `to` by at most `maxDegrees`. |
+| `Rotations.Angle(a, b)` | The angle between two rotations, 0 to 180 degrees. |
+| `Rotations.AngleAxis(degrees, axis)` | A turn of `degrees` about `axis`. |
 
 ```csharp
 using System.Numerics;
 using Mantra.Engine;
-
-public static class Rotations
-{
-    /// <summary>A rotation whose forward (+Z) points along <paramref name="forward"/>, with its up (+Y) as close to <paramref name="up"/> as it can be.</summary>
-    public static Quaternion LookRotation(Vector3 forward, Vector3 up)
-    {
-        Vector3 z = Vector3.Normalize(forward);
-        if (MathF.Abs(Vector3.Dot(z, Vector3.Normalize(up))) > 0.9999f)
-            up = MathF.Abs(z.Y) < 0.9f ? Vector3.UnitY : Vector3.UnitZ;   // forward is straight along up: pick another up
-
-        Vector3 x = Vector3.Normalize(Vector3.Cross(up, z));
-        Vector3 y = Vector3.Cross(z, x);
-        var m = new Matrix4x4(
-            x.X, x.Y, x.Z, 0f,
-            y.X, y.Y, y.Z, 0f,
-            z.X, z.Y, z.Z, 0f,
-            0f, 0f, 0f, 1f);
-        return Quaternion.Normalize(Quaternion.CreateFromRotationMatrix(m));
-    }
-
-    /// <summary>Turns <paramref name="from"/> toward <paramref name="to"/> by at most <paramref name="maxDegrees"/>.</summary>
-    public static Quaternion RotateTowards(Quaternion from, Quaternion to, float maxDegrees)
-    {
-        float dot = MathF.Min(MathF.Abs(Quaternion.Dot(from, to)), 1f);
-        float angle = 2f * MathF.Acos(dot) * 180f / MathF.PI;
-        if (angle <= maxDegrees || angle < 1e-4f)
-            return to;
-
-        return Quaternion.Slerp(from, to, maxDegrees / angle);
-    }
-}
 
 // A turret that turns toward a target at a limited speed.
 public class Turret : Component
@@ -172,18 +148,6 @@ public class FollowCamera : Component
 
         Quaternion goalRotation = Rotations.LookRotation(Target.Position - Transform.Position, Vector3.UnitY);
         Transform.Rotation = Quaternion.Slerp(Transform.Rotation, goalRotation, t);
-    }
-}
-
-public static class Rotations
-{
-    public static Quaternion LookRotation(Vector3 forward, Vector3 up)
-    {
-        Vector3 z = Vector3.Normalize(forward);
-        Vector3 x = Vector3.Normalize(Vector3.Cross(up, z));
-        Vector3 y = Vector3.Cross(z, x);
-        var m = new Matrix4x4(x.X, x.Y, x.Z, 0f, y.X, y.Y, y.Z, 0f, z.X, z.Y, z.Z, 0f, 0f, 0f, 0f, 1f);
-        return Quaternion.Normalize(Quaternion.CreateFromRotationMatrix(m));
     }
 }
 ```

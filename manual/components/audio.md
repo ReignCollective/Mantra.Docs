@@ -65,7 +65,7 @@ Sounds behind the listener lose a little treble, which helps tell front from bac
 | `Play()` | Plays the clip from the start (stopping it first if it was playing). |
 | `Stop()` | Stops the clip. One-shots play on. |
 | `Pause()`, `UnPause()` | Holds the clip where it is, and carries on from there. |
-| `PlayOneShot(clip, volumeScale)` | Plays a clip once on top of whatever the source plays, with the source's settings and position. `clip` is a file reference or an `AudioClip`. Good for footsteps and impacts. |
+| `PlayOneShot(clip, volumeScale, pitchScale)` | Plays a clip once on top of whatever the source plays, with the source's settings and position. `clip` is a file reference or an `AudioClip`. `volumeScale` multiplies the source's `Volume`, `pitchScale` its `Pitch` (2 is an octave up). Good for footsteps and impacts: a small random pitch keeps repeats from sounding mechanical. |
 | `IsPlaying` | Whether its clip is playing (or paused). One-shots do not count. |
 | `IsPaused` | Whether it was paused with `Pause()`. |
 | `Time` | Seconds into the clip. Setting it while playing jumps there. |
