@@ -68,6 +68,7 @@ The label is the member's name with spaces before capitals: `MoveSpeed` shows as
 | `SceneReference` | A slot for a scene file: drag one from the Assets panel, or pick it from a list. See [Scenes and the world](scenes.md#scene-fields) |
 | `GameObject` | A list of the scene's objects, then the project's prefabs, to pick from |
 | A component type (`Light`, `Rigidbody`, one of your scripts) | A list of the objects that have one |
+| A data asset type (one of your `DataAsset` classes) | A slot for data asset files of that type. See [Data assets](data-assets.md) |
 | `UIEvent`, `UIEvent<T>` | A list of calls, like a button's On Click: each picks an object and a method or property on it. See [UI controls](../components/ui-controls.md#making-something-happen-on-click) |
 | An array (`T[]`) or list (`List<T>`) of the types above | A count with - and + buttons, then one row per element. See [Lists and arrays](#lists-and-arrays) |
 | `Quaternion`, `MeshHandle`, and lists of `UIEvent`, `Quaternion` or `MeshHandle` | Saved, and listed read-only: set them from code |

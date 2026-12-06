@@ -14,6 +14,8 @@
   href: component-menu.md
 - name: Prefabs
   href: prefabs.md
+- name: Data assets
+  href: data-assets.md
 - name: Scenes and the world
   href: scenes.md
 - name: Logging and the Console
