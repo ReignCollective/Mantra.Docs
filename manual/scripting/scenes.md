@@ -103,14 +103,16 @@ When a scene loads while the game plays, its objects get `Awake` and `OnEnable` 
 scene makes that frame longer. While it builds the scene's objects, the models, textures, skies and terrains the scene
 uses are read and decoded on the computer's other cores, all at once, and `LoadScene` returns when they are ready (its
 sounds go on decoding, and are ready by the time they play). The next frame, the first that draws the new place, then
-only has to send what it shows to the graphics card. A place seen before costs nothing extra. To avoid the pause, load
+only has to send what it shows to the graphics card. What another loaded scene already uses costs nothing extra (a
+place that was unloaded has had its assets freed, so it is read again: see [Freeing what nothing uses](loading-scenes.md#freeing-what-nothing-uses)). To avoid the pause, load
 the scene with `World.LoadSceneInBackground` instead: the game keeps running and the scene appears when it is ready
 (see [Loading scenes](loading-scenes.md)), or get its assets ready ahead while the player is still playing (see
 [Loading assets ahead](#loading-assets-ahead)).
 
 `Unload` waits for the end of the frame, like `Destroy`: the scene's scripts finish the frame, then get `OnDisable` and
 `OnDestroy`, its bodies leave the physics simulation, and its objects are gone from the world. If the active scene is
-unloaded, the first scene left becomes active.
+unloaded, the first scene left becomes active. Over the next few frames, the textures, models and other assets that
+only that scene used are freed (see [Freeing what nothing uses](loading-scenes.md#freeing-what-nothing-uses)).
 
 ## Loading assets ahead
 
@@ -159,7 +161,8 @@ preloading a place doesn't also preload every place its doors lead to.
 The task it returns ends when everything is ready to draw. `await` it in an async method, or `yield return` it in a
 coroutine. It never fails: a missing or broken file is reported when something uses it, as it would be without a
 preload. Preloading something that is already loaded costs almost nothing, and `Assets.Loading` tells how many
-preloads are still at work.
+preloads are still at work. What a preload loaded stays loaded, even when no scene uses it yet, until
+`Assets.UnloadUnused()` (see [Freeing what nothing uses](loading-scenes.md#freeing-what-nothing-uses)).
 
 ## References between scenes
 
