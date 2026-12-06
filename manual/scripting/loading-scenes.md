@@ -157,6 +157,43 @@ takes longer there. Split a very big place into several scenes if that frame mat
 - **A missing or broken asset doesn't fail it.** As with `LoadScene`, what can't be read draws with the default (a
   white texture, no mesh) and is reported once.
 
+## Freeing what nothing uses
+
+When a scene is unloaded, the textures, materials, models, skies, terrains and sounds that only it used are freed over
+the next few frames: their memory on the graphics card, their decoded data, and their place in the renderer's texture
+table (which holds up to about a thousand textures). What another loaded scene, a scene still loading, or a live object
+uses stays, so walking from the beach to the harbor keeps the stone both of them use. A game can visit any number of
+places one after another, and its memory stays about the size of the places it has loaded.
+
+The work is spread out so it doesn't make a frame long: the live scenes are written out on the main thread (as they
+would be saved, so assets that scripts set count too), the files they refer to are found on another core, and then
+each asset nobody uses is freed. In a test that went back and forth between two heavy places, on a slow software
+graphics driver, that took 2 to 12 milliseconds of one frame.
+
+An asset that was freed and is needed again is read again when it is next used, so going back to a place costs a load
+like the first visit. `LoadSceneInBackground` and `Assets.Preload` hide that the same way.
+
+| Member | What it does |
+| --- | --- |
+| `Assets.UnloadUnused()` | Frees everything nothing uses now, including what earlier preloads loaded. Call it when a script is done with assets it preloaded or loaded by path. |
+| `Assets.AutoUnload` | `true` (the default): unloading a scene frees what only it used, as above, and keeps what preloads loaded. `false`: nothing is freed until `Assets.UnloadUnused()`. A small game that never runs out of room may prefer that, so places it returns to load faster. |
+
+```csharp
+using Mantra.Engine;
+
+// Done with the boss fight: the boss's prefab was preloaded, and now nothing uses it.
+public class BossDefeated : Component
+{
+    public void OnDefeated()
+    {
+        Assets.UnloadUnused();
+    }
+}
+```
+
+Built-in assets (the built-in materials, skies, textures and terrain surfaces) are made once and always stay. In the
+Editor, opening another scene and stopping play free what only the scene that was open, or the play, used.
+
 ## Common mistakes
 
 - **Unloading the old place first.** Until the new one arrives the player would see nothing. Unload the old place once
@@ -177,7 +214,9 @@ takes longer there. Split a very big place into several scenes if that frame mat
 - The profiler shows the main thread's loading work as `Loading.Upload` (putting things on the
   graphics card), `Loading.Activate` (making the objects) and `Loading.Wait` (a `LoadScene` waiting for other cores),
   with the counters `Loading.Steps` (items put on the graphics card this frame) and `Loading.Pending` (items still
-  being read or waiting to go to the graphics card).
+  being read or waiting to go to the graphics card). Freeing unused assets shows as `Loading.Release`, and the counters
+  `Assets.Textures` (texture table slots in use), `Assets.Materials`, `Assets.TextureMemory` (graphics card memory of
+  the textures loaded from files, in MB) and `Assets.Models` (models loaded) go down when it has run.
 - **Debug > New Loading Test** makes a scene with a loading screen that loads a heavy generated place (big textures,
   rock models, a terrain and a sky) in the background when you press Play, then shows how long the load took and its
   longest frame. Press R to load it again. From the command line,
