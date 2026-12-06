@@ -98,7 +98,9 @@ public class SceneZone : Component
 
 When a scene loads while the game plays, its objects get `Awake` and `OnEnable` before `LoadScene` returns, and
 `Start` before their first `Update`, just like objects made with `Instantiate`. Loading reads the file right away, so
-a large scene can make that frame longer.
+a large scene can make that frame longer, and so can the next frame, the first that draws it: textures, models and
+skies the game hasn't shown before are read and sent to the graphics card then. A place seen before costs nothing
+extra. Loading a scene in the background, without that pause, is coming (see [Not yet](not-yet.md)).
 
 `Unload` waits for the end of the frame, like `Destroy`: the scene's scripts finish the frame, then get `OnDisable` and
 `OnDestroy`, its bodies leave the physics simulation, and its objects are gone from the world. If the active scene is

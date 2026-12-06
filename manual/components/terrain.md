@@ -233,7 +233,10 @@ not a grey tint.
 ## Built-in surfaces
 
 A new terrain looks like ground straight away: each layer with no material uses a built-in surface, with a color
-image, a normal map and roughness, made by the engine itself when it is first needed (nothing to import or license).
+image, a normal map and roughness, made by the engine itself (nothing to import or license). Making a surface takes a
+moment, so each one is made once and kept in the project's `Library/BuiltinCache` folder. When a scene with a terrain
+loads, the surfaces it needs are read (or made) on other CPU cores while the scene is set up. A build ships the
+surfaces its terrains use already made, so a game never makes them.
 
 | Layer | Built-in surface |
 | --- | --- |
