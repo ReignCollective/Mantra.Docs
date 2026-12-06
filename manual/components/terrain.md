@@ -211,9 +211,9 @@ The file also holds the terrain's [foliage](foliage.md): grass density and place
 | --- | --- | --- | --- |
 | `Data` | `string` (asset, `.terrain`) | `""` | The terrain file to draw. |
 | `RuntimeData` | `TerrainData` | `null` | A terrain made or loaded in code. When set, it is drawn instead of `Data`. Not saved with the scene. |
-| `Layer1Material` .. `Layer4Material` | `string` (asset, `.mat`) | `""` | Each layer's material. `""`: the layer's built-in surface (see below). |
+| `Layer1Material` .. `Layer4Material` | `string` (asset, `.mat`) | `""` | Each layer's material: a material file, or any built-in surface (the picker lists them after None). `""`: the layer's own built-in surface (see below). |
 | `Layer1Color` .. `Layer4Color` | `Vector3` (color) | white | Multiplies the layer's colors (linear RGB). White keeps them as they are. |
-| `BuiltinSurfaces` | `bool` | `true` | Whether layers with no material use the built-in surfaces. Off, they are plain surfaces in the layer's color: set the colors for flat-shaded or stylized ground. |
+| `BuiltinSurfaces` | `bool` | `true` | Whether layers with no material use the built-in surfaces. Off, they are plain surfaces in the layer's color: set the colors for flat-shaded or stylized ground. A layer whose material is a built-in surface draws with it either way. |
 | `Layer1Size` .. `Layer4Size` | `float` | 4, 8, 4, 8 | How many meters the layer's textures span before they repeat. |
 | `CastShadows` | `bool` | `true` | Whether the terrain casts shadows from the sun. |
 | `Detail` | `float` (advanced) | `1` | How far each detail level reaches: 1 is the least detail that still blends seamlessly, 2 keeps full detail twice as far. Clamped to 1..4. |
@@ -238,17 +238,24 @@ moment, so each one is made once and kept in the project's `Library/BuiltinCache
 loads, the surfaces it needs are read (or made) on other CPU cores while the scene is set up. A build ships the
 surfaces its terrains use already made, so a game never makes them.
 
-| Layer | Built-in surface |
-| --- | --- |
-| 1 | Grass: short grass in clumps, with yellowed and darker patches. |
-| 2 | Rock: weathered stone with cracks, grain and a little lichen. |
-| 3 | Dirt: packed earth with pebbles and half-buried stones. |
-| 4 | Snow: soft drifts, slightly blue in the hollows. |
+| Built-in surface | Layer that starts with it | Reference |
+| --- | --- | --- |
+| Lawn Grass: a lawn of short, fine blades, each one drawn, with the odd dry blade and slow changes of tone. | 1 | `builtin:Lawn Grass` |
+| Meadow Grass: tufts of broad blades fanned out, for hand-painted or stylized ground. | none | `builtin:Meadow Grass` |
+| Rock: weathered stone with cracks, grain and a little lichen. | 2 | `builtin:Rock` |
+| Dirt: packed earth with pebbles and half-buried stones. | 3 | `builtin:Dirt` |
+| Snow: soft drifts, slightly blue in the hollows. | 4 | `builtin:Snow` |
+
+Any layer can draw with any of them: open the layer's material slot and pick one from the top of the list, after
+**None**. That is how a terrain gets the meadow grass, two kinds of grass side by side, or rock on layer 1. In a script,
+`BuiltinTerrainMaterials` has the references: `terrain.Layer1Material = BuiltinTerrainMaterials.MeadowGrass;`. The two
+grasses have the same overall color, so swapping one for the other changes the ground up close and not from far away.
 
 Tint a surface with its layer's color (a drier grass, a redder rock), change how often it repeats with the layer's
-size, or replace it with a material of your own. `TerrainLayerTextures.Generate(TerrainSurface.Rock, 1024)` returns the
-images themselves, to save or to use elsewhere. The ground also gets a slow light and dark variation over tens to
-hundreds of meters, so the repeating textures do not show as a pattern.
+size, or replace it with a material of your own. The grasses are 1024 pixels across, so their blades stay sharp with
+the camera near the ground; the other surfaces are 512. `TerrainLayerTextures.Generate(TerrainSurface.Rock, 1024)`
+returns the images themselves at any size, to save or to use elsewhere. The ground also gets a slow light and dark
+variation over tens to hundreds of meters, so the repeating textures do not show as a pattern.
 
 ## Terrain methods
 
