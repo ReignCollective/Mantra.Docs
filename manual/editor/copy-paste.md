@@ -11,6 +11,7 @@ Select objects in the Hierarchy or the Scene view, then:
 | Paste | Ctrl+V | Puts the copies right after the selected object, under the same parent. With nothing selected, they go at the top level of the scene new objects go to. |
 | Paste as Child | Ctrl+Shift+V | Puts the copies under the selected object. |
 | Duplicate | Ctrl+D | Copies and pastes in one step, right after each original. |
+| Delete | Delete | Deletes the objects, while the Hierarchy or the Scene view has the keyboard (as right-click > Delete). |
 
 They are in the **Edit** menu and in the Hierarchy's right-click menu. On macOS, use Cmd instead of Ctrl. While you
 type in a text field, these keys edit the text instead.
