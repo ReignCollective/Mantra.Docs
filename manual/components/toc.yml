@@ -4,6 +4,8 @@
   href: transform.md
 - name: Mesh Renderer
   href: mesh-renderer.md
+- name: Transparent materials
+  href: transparency.md
 - name: Camera
   href: camera.md
 - name: Light
