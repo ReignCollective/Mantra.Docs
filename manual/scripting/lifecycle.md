@@ -33,7 +33,10 @@ Each frame
         physics step
         OnCollision... / OnTrigger... / OnJointBreak messages from that step
     Update
+    coroutines (see Coroutines)
+    tweens
     LateUpdate
+    coroutines waiting for Wait.EndOfFrame
     destruction requested this frame: OnDisable, then OnDestroy
     world positions are brought up to date, then the frame is drawn
 

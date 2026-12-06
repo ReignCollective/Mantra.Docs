@@ -13,6 +13,7 @@ as editor tools. Outside a playing world, `Time` reads zero.
 | --- | --- |
 | `Time.DeltaTime` | Seconds this frame covers. Inside `FixedUpdate` it is the fixed step instead, so the same code works in both. 0 while paused. |
 | `Time.ElapsedTime` | Seconds since Play: the sum of every frame's delta time. |
+| `Time.FrameCount` | Frames played since Play (1 during the first frame). Paused frames do not count; frames at time scale 0 do. |
 | `Time.FixedDeltaTime` | Seconds per fixed step (1/60 by default). Settable, kept between 0.001 and 1. |
 | `Time.FixedTime` | Game time of the latest fixed step, in seconds since Play: a whole number of steps. |
 | `Time.MaximumDeltaTime` | The most game time one frame may advance the fixed steps by (0.1 s by default). Settable. |
@@ -252,7 +253,7 @@ public class FrameRateCycler : Component
 }
 ```
 
-## Not here yet
+## Waiting in a script
 
-There is no time scale for slow motion, and no real-time clock that keeps running while the
-game is paused. For a real-time clock, `System.Diagnostics.Stopwatch` works.
+To wait inside a method (a second here, until something happens there), use a [coroutine](coroutines.md):
+`yield return Wait.Seconds(1f)` follows the time scale, `Wait.RealSeconds` does not.

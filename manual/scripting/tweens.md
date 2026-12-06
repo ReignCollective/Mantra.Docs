@@ -153,3 +153,17 @@ where they put things. They run on game time: `Time.TimeScale` slows them down a
 `.Unscaled()` is set. A tween stops when its object is destroyed, and every tween stops when play stops.
 
 Tweens only run while the game plays: starting one from the editor (or anywhere outside a playing world) throws.
+
+## Waiting for a tween
+
+A [coroutine](coroutines.md) can wait for a tween to finish with `yield return`, which makes a sequence read top to
+bottom:
+
+<!-- fragment -->
+```csharp
+yield return Tween.Move(Transform, target, 0.4f, Ease.OutBack);
+yield return Wait.Seconds(1f);
+yield return Tween.Scale(Transform, Vector3.Zero, 0.25f);
+```
+
+A tween that loops forever never finishes, so waiting for one waits until it is stopped.

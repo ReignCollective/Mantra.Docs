@@ -30,6 +30,8 @@
   href: time.md
 - name: Tweens
   href: tweens.md
+- name: Coroutines
+  href: coroutines.md
 - name: Graphics settings
   href: graphics.md
 - name: Fog
