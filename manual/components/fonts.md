@@ -11,6 +11,32 @@ in, then pick it in the component's **Font** slot. With no font picked, text use
 
 WOFF and WOFF2 web fonts are not read: convert them to .ttf or .otf first.
 
+## Symbols and missing characters
+
+When a font has no glyph for a character, text draws it with the engine's fallback fonts instead of showing an empty
+box. They are tried in this order:
+
+1. **Ubuntu**, the built-in font (skipped when it is the font being used), for Latin, Greek and Cyrillic letters and
+   common punctuation that your own font may lack.
+2. **Noto Sans Symbols 2**, for symbols: stars `★ ☆`, shapes `● ○ ◆ ▲ ▼ ■ □`, check marks and crosses `✓ ✗`, card
+   suits `♠ ♥ ♦ ♣`, weather and media symbols `☀ ☂ ⏵ ⏸`, and keyboard keys `⌘ ⇧ ⏎`.
+3. **DejaVu Sans**, for most of what is left: arrows `← → ↑ ↓`, box drawing `─ │ ┼ █`, math symbols, music notes
+   `♪ ♫` and many more alphabets.
+
+So `"Score ★★☆"` or `"✓ Done"` just works, in any font. A fallback character has the same size, color, outline,
+shadow, glow, bold and italic as the text around it; the fallback is made with your font's **Detail** and **Effect
+Spread**, so outlines and glows match. Line height and spacing always come from your font. Each fallback font's design
+sets how big its symbols look: Noto Sans Symbols 2 draws stars and check marks about as tall as lowercase letters, and
+box drawing characters fill the whole line so that they join up.
+
+A character none of the fonts has, such as most emoji, shows the missing-character box of your font. Color emoji are
+not drawn. Characters drawn by a fallback are made in the background like any other, and a character in your font's
+**Characters** preload setting is made by the fallback that draws it, ahead of time.
+
+The fallback fonts ship inside the engine, unmodified, and their licenses travel with every game build (see
+[Licenses](../editor/building.md#licenses)). The editor uses the same fallback fonts for its own text, so symbols in
+object names, logs and fields show too.
+
 ## Import settings
 
 Select a font file in the Assets panel to see its import settings in the Properties panel. They are saved in the font's

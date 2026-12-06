@@ -161,7 +161,8 @@ pixels, so the same atlas draws it sharp at any size, scale or angle, corners in
 from the same data and cost nothing extra to draw.
 
 The text wraps inside its RectTransform and is aligned in it. With no font of its own it uses the built-in font
-(Ubuntu). A new character is made the first time it is drawn, in the background (about 10 ms each), and shows up a
+(Ubuntu). Symbols the font lacks, such as `★ ● ▲ ✓ →`, are drawn by the engine's fallback fonts (see
+[Fonts](fonts.md#symbols-and-missing-characters)). A new character is made the first time it is drawn, in the background (about 10 ms each), and shows up a
 frame or two later. Common characters are made ahead of time when the font loads, and made characters are kept
 on disk for next time: see [Fonts](fonts.md).
 
