@@ -13,7 +13,6 @@ feature around them. The second column says what to do today.
 | `LookAt`, `Translate` and `Rotate` helpers on Transform | Set `Position` and `Rotation`; `Rotations.LookRotation` in [Vectors and rotations](math.md#turning-to-face-something). |
 | Converting between screen points and rays or world points | None yet. |
 | Mouse-over and click messages on objects | Raycast from the camera yourself. |
-| Changing one renderer's material values (its color, say) | Switch between material files. |
 | Header and tooltip attributes for the inspector | None yet (`[Range]` exists: see [Inspector fields](inspector-fields.md)). |
 | Editing arrays and lists in the inspector | Saved, but read-only in the inspector; set them from code. |
 | Gamepad rumble, several gamepads | None yet. (Locking and hiding the cursor: see [The mouse cursor](cursor.md).) |
