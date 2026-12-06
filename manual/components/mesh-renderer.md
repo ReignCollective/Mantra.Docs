@@ -36,6 +36,27 @@ builds many renderers from one model.
 
 `MeshHandle.None` (the default) means no mesh. `handle.IsNone` tests for it.
 
+## Meshes made by scripts
+
+`MeshData` is a mesh a script builds: corner positions and the triangles between them, with optional normals,
+texture coordinates and colors. Its `Handle` goes in `MeshRenderer.Mesh`. Many renderers can share one `MeshData`,
+and they are drawn together in one instanced draw.
+
+| Member | What it does |
+| --- | --- |
+| `new MeshData(name)` | An empty mesh. |
+| `MeshData.Cylinder(sides, radius, height, smooth)` | A cylinder or prism standing on the XZ plane, centered on the origin, with caps: 6 sides is a hexagon, 32 or more looks round (`smooth: true` lights the sides as one round surface). |
+| `SetTriangles(positions, triangles, normals, uvs, colors)` | Sets the shape: every three entries of `triangles` are indices into `positions`. The rest are per corner and optional: without normals every triangle is lit flat (faceted). Renderers show the change on the next frame. |
+| `Clear()` | Removes every triangle. |
+| `Handle` | What `MeshRenderer.Mesh` takes. |
+| `TriangleCount`, `Bounds`, `Revision` | How many triangles, the box around them, and a number that goes up at every change. |
+| `Dispose()` | Frees the mesh; renderers still using it draw nothing. |
+
+A mesh made while the game plays belongs to that play: Stop frees it. Both sides of every triangle are drawn, so the
+order of a triangle's corners does not matter. Colors are RGB from 0 to 1, as a color picker shows them; they show
+with no material, or with a material that has **Vertex Colors** on. A [Mesh Collider](colliders.md) on the same
+object takes its shape from the mesh when the collider is added or enabled.
+
 ## Materials
 
 A material is a `.mat` file in the project (Assets panel > right click > **Create > Material**): base color, metallic,
@@ -52,6 +73,72 @@ A material file is shared by every renderer that uses it, and scripts cannot cha
 picks up a changed reference on the next frame, and a material file edited on disk is reloaded automatically.
 
 ## Examples
+
+### A board of hexagonal tiles from one mesh
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Lays out a hexagonal board of flat hex tiles. Every tile shares one MeshData, so the whole board is one draw.
+public class HexBoard : Component
+{
+    public int Rings { get; set; } = 5;
+    public float TileRadius { get; set; } = 0.5f;
+    public string TileMaterial { get; set; } = "";
+
+    private MeshData? _tile;
+
+    protected override void Start()
+    {
+        _tile = MeshData.Cylinder(sides: 6, radius: TileRadius * 0.95f, height: 0.15f, name: "Hex Tile");
+
+        float width = MathF.Sqrt(3f) * TileRadius;   // distance between neighbouring centres
+        for (int q = -Rings; q <= Rings; q++)
+        {
+            for (int r = Math.Max(-Rings, -q - Rings); r <= Math.Min(Rings, -q + Rings); r++)
+            {
+                GameObject tile = Scene.CreateGameObject($"Tile {q},{r}", Transform);
+                tile.Transform.LocalPosition = new Vector3(width * (q + r * 0.5f), 0f, 1.5f * TileRadius * r);
+                tile.Transform.LocalRotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 6f);   // pointy side forward
+                MeshRenderer renderer = tile.AddComponent<MeshRenderer>();
+                renderer.Mesh = _tile.Handle;
+                renderer.Material = TileMaterial;
+            }
+        }
+    }
+}
+```
+
+### A shape of your own
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// A square pyramid built from five corners, each with its own color (blended across the faces).
+public class Pyramid : Component
+{
+    protected override void Start()
+    {
+        var mesh = new MeshData("Pyramid");
+        Vector3[] corners =
+        [
+            new(-0.5f, 0f, -0.5f), new(0.5f, 0f, -0.5f), new(0.5f, 0f, 0.5f), new(-0.5f, 0f, 0.5f),   // base
+            new(0f, 1f, 0f),                                                                       // tip
+        ];
+        int[] triangles =
+        [
+            0, 1, 2, 0, 2, 3,   // base
+            0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4,
+        ];
+        Vector3[] colors = [new(1f, 0.3f, 0.2f), new(1f, 0.8f, 0.2f), new(0.3f, 0.8f, 0.3f), new(0.2f, 0.5f, 1f), Vector3.One];
+        mesh.SetTriangles(corners, triangles, colors: colors);
+
+        (GameObject.GetComponent<MeshRenderer>() ?? GameObject.AddComponent<MeshRenderer>()).Mesh = mesh.Handle;
+    }
+}
+```
 
 ### Building a visible object from code
 
