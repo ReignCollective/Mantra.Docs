@@ -44,6 +44,8 @@ A component reaches its world through its scene: `Scene.World`.
 | Member | What it does |
 | --- | --- |
 | `World.LoadScene(scene)` | Reads the scene a [`SceneReference`](#scene-fields) names and loads it into the world. Returns the new `Scene`. A path from the `Assets` folder (`"Scenes/Shop.scene"`) works too. |
+| `World.LoadSceneInBackground(scene)` | Loads it while the game keeps running, and adds it when it is ready. Returns a `SceneLoad` to follow it. See [Loading scenes](loading-scenes.md). |
+| `World.Loading` | The scenes still loading in the background. |
 | `World.IsLoaded(scene)` | Whether a scene from that file is loaded. |
 | `World.FindScene(scene)` | The loaded scene that came from that file, or `null`. |
 | `World.Add(scene)` | Loads a `Scene` you already have (one that is on its own, such as a `new Scene()`) into the world. |
@@ -101,9 +103,10 @@ When a scene loads while the game plays, its objects get `Awake` and `OnEnable` 
 scene makes that frame longer. While it builds the scene's objects, the models, textures, skies and terrains the scene
 uses are read and decoded on the computer's other cores, all at once, and `LoadScene` returns when they are ready (its
 sounds go on decoding, and are ready by the time they play). The next frame, the first that draws the new place, then
-only has to send what it shows to the graphics card. A place seen before costs nothing extra. To avoid even that pause, get the next place's assets ready while the player
-is still playing (see [Loading assets ahead](#loading-assets-ahead)). Loading the scene itself in the background is
-coming (see [Not yet](not-yet.md)).
+only has to send what it shows to the graphics card. A place seen before costs nothing extra. To avoid the pause, load
+the scene with `World.LoadSceneInBackground` instead: the game keeps running and the scene appears when it is ready
+(see [Loading scenes](loading-scenes.md)), or get its assets ready ahead while the player is still playing (see
+[Loading assets ahead](#loading-assets-ahead)).
 
 `Unload` waits for the end of the frame, like `Destroy`: the scene's scripts finish the frame, then get `OnDisable` and
 `OnDestroy`, its bodies leave the physics simulation, and its objects are gone from the world. If the active scene is
@@ -114,7 +117,8 @@ unloaded, the first scene left becomes active.
 The first time something is drawn or played, its files are read and decoded, and its textures and models are sent to
 the graphics card. For a big prefab or a new place, that can make one frame noticeably long. `Assets.Preload` does
 that work ahead of time, while the game keeps running: files are read and decoded on other cores, and the graphics
-card gets them a little each frame (about 2 ms of each frame), so the frame rate holds.
+card gets them a little each frame (about 2 ms of each frame, set in **Settings > Loading**), so the frame rate
+holds. To load a whole scene that way, objects and all, see [Loading scenes](loading-scenes.md).
 
 ```csharp
 using Mantra.Engine;

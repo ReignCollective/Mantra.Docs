@@ -54,6 +54,7 @@ frame, whenever what it waits for is done.
 | a `Coroutine` | When that coroutine ends. |
 | a `Task` | When the task completes. |
 | a job from `Background.Run` | When the work is done (then read `job.Result`): see [background work](async.md#background-work). |
+| a `SceneLoad` | When the scene is in the world (or the load failed): see [Loading scenes](loading-scenes.md). |
 | `Wait.All(a, b, ...)` | When all of them are done. Each can be anything in this table. |
 | `Wait.Any(a, b, ...)` | When the first of them is done. |
 | another `IEnumerator` method | Runs it inside this one, then carries on (no `StartCoroutine` needed). |

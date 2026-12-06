@@ -18,6 +18,8 @@
   href: data-assets.md
 - name: Scenes and the world
   href: scenes.md
+- name: Loading scenes
+  href: loading-scenes.md
 - name: Logging and the Console
   href: logging.md
 - name: The game and its program
