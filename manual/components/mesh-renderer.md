@@ -12,9 +12,13 @@ are in local space, so the Transform's position, rotation and scale place them i
 | `Mesh` | `MeshHandle` | none | The mesh to draw: one of the built-in meshes, or, when `Model` is set, the model's mesh number `ModelMesh` (then reading it returns the model's mesh, and setting it changes nothing). |
 | `Model` | `string` (asset, `.fbx`) | `""` | An imported model whose mesh this draws, or `""` to draw `Mesh`. |
 | `ModelMesh` | `int` | `0` | Which of the model's meshes to draw. |
+| `ModelMeshName` | `string?` | | The name of the model's mesh being drawn (`null` without a model). Set it to pick a mesh by name, so code keeps working when the model's parts are reordered. A name the model does not have throws, listing the names it has. Not saved: `ModelMesh` is. |
 | `Material` | `string` (asset, `.mat`) | `""` | The material to draw with. `""`: the mesh's own vertex colors, on a rough, non-metallic surface that does not glow. |
 | `CastShadows` | `bool` | `true` | Whether the mesh casts shadows from lights that have them. |
 | `ReceiveShadows` | `bool` | `true` | Whether shadows (and contact shadows) fall on the mesh. |
+
+`ModelLibrary.FindMesh(model, name)` gives the number of a model's mesh by name (-1 if there is none), for code that
+builds many renderers from one model.
 
 `Model` and `Material` hold asset references: an asset ID, or a path relative to the `Assets` folder such as
 `"Materials/Gold.mat"`. See [Asset references](../scripting/inspector-fields.md#asset-references).

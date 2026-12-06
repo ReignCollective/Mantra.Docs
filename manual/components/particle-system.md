@@ -116,6 +116,8 @@ where they cross.
 | `Stop()` | Stops emitting. The particles already alive live out their lives. |
 | `Clear()` | Removes every particle at once. |
 | `Emit(int count)` | Emits that many particles now, whether or not the system is playing (a hit, a pickup). |
+| `Emit(int count, Vector3 worldPosition)` | Emits from another place, with the system's own shape and direction. One system can make sparks wherever something happens. |
+| `Emit(int count, Vector3 worldPosition, Vector4 color)` | The same, tinted: `color` (RGBA, 0 to 1) multiplies the system's `Color` to `EndColor` fade, so a white system takes the given color. `Emit(count, color)` tints without moving. |
 | `Simulate(float seconds)` | Moves the system forward that much at once (the engine does this every frame while it plays). |
 | `IsPlaying` | True from `Play` until the system has stopped and its last particle died. |
 | `IsEmitting` | True while new particles are being emitted. |
@@ -125,6 +127,25 @@ A system runs after every script's `Update` (in its own `LateUpdate`), so it fol
 frame.
 
 ## Examples
+
+### One system, sparks of any color anywhere
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// One white spark system serves every tile: each break emits at the tile, in the tile's color.
+public class TileBreaker : Component
+{
+    public ParticleSystem? Sparks { get; set; }
+
+    public void Break(Transform tile, Vector4 tileColor)
+    {
+        Sparks?.Emit(24, tile.Position, tileColor);
+        tile.GameObject.Destroy();
+    }
+}
+```
 
 Puffs of dust where something lands: a burst-only system with `PlayOnStart` off, fired from a script.
 

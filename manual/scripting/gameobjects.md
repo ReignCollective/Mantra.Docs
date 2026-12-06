@@ -130,79 +130,29 @@ show.
 
 ## Finding objects in the scene
 
-Mantra has no `Find("Name")` or tags yet; inspector references are the intended way to connect objects. When you do
-need to search, walk the hierarchy: `Scene.RootCount` and `Scene.GetRoot(i)` give the top-level objects, and each
-Transform's `ChildCount` and `GetChild(i)` give its children.
+Inspector references are the best way to connect objects: they survive renames and show up in the inspector. When
+you do need to search, scripts can find objects by name and components by type.
+
+| Call | What it finds |
+| --- | --- |
+| `Scene.Find("Board/Tiles/Tile 3")` | An object by its Hierarchy path, starting at a root object. |
+| `Transform.Find("Arm/Hand")` | A child (or a child's child, with slashes) by name. |
+| `Transform.FindDeep("Hand")` | The first object with that name anywhere below, nearest first. |
+| `GameObject.GetComponentInChildren<T>()` | The first `T` on the object or anything below it. |
+| `GameObject.GetComponentsInChildren<T>()` | Every `T` on the object and below it, in Hierarchy order. |
+| `GameObject.GetComponentInParent<T>()` | The first `T` on the object or above it, nearest first. |
+| `Scene.FindComponent<T>()` | The first `T` in the scene. |
+| `Scene.FindComponents<T>()` | Every `T` in the scene. |
+| `Scene.World.Find(...)`, `Scene.World.FindComponent<T>()`, `Scene.World.FindComponents<T>()` | The same, across every loaded scene (see [Scenes and the world](scenes.md)). |
+
+The component searches skip inactive objects unless you pass `includeInactive: true`. Each list-returning call also
+has a version that fills a list you pass in (cleared first), so a search that repeats does not allocate:
+`GetComponentsInChildren(list)`, `Scene.FindComponents(list)`.
 
 ```csharp
 using Mantra.Engine;
 
-// Helpers for searching a scene by name or by component. Copy them into your project as they are.
-public static class SceneSearch
-{
-    /// <summary>The first object with this name, searching the whole hierarchy top to bottom; null if none.</summary>
-    public static GameObject? FindByName(Scene scene, string name)
-    {
-        for (int i = 0; i < scene.RootCount; i++)
-        {
-            if (FindByName(scene.GetRoot(i), name) is { } found)
-                return found;
-        }
-
-        return null;
-    }
-
-    /// <summary>This object or one of its descendants with this name, or null.</summary>
-    public static GameObject? FindByName(Transform root, string name)
-    {
-        if (root.GameObject.Name == name)
-            return root.GameObject;
-
-        for (int i = 0; i < root.ChildCount; i++)
-        {
-            if (FindByName(root.GetChild(i), name) is { } found)
-                return found;
-        }
-
-        return null;
-    }
-
-    /// <summary>Every component of type T in the scene, on active and inactive objects alike, into a list you reuse.</summary>
-    public static void FindAll<T>(Scene scene, List<T> results) where T : Component
-    {
-        results.Clear();
-        var scratch = new List<T>();
-
-        for (int i = 0; i < scene.RootCount; i++)
-            Collect(scene.GetRoot(i), results, scratch);
-    }
-
-    /// <summary>The first component of type T on this object or below it, or null.</summary>
-    public static T? FindInChildren<T>(Transform root) where T : Component
-    {
-        if (root.GameObject.GetComponent<T>() is { } here)
-            return here;
-
-        for (int i = 0; i < root.ChildCount; i++)
-        {
-            if (FindInChildren<T>(root.GetChild(i)) is { } found)
-                return found;
-        }
-
-        return null;
-    }
-
-    private static void Collect<T>(Transform transform, List<T> results, List<T> scratch) where T : Component
-    {
-        transform.GameObject.GetComponents(scratch);
-        results.AddRange(scratch);
-
-        for (int i = 0; i < transform.ChildCount; i++)
-            Collect(transform.GetChild(i), results, scratch);
-    }
-}
-
-// Using it: find every light once at start, then switch them all off or on with the Interact action.
+// Finds every light once at start, then switches them all off or on with the Interact action.
 public class LightSwitch : Component
 {
     private readonly List<Light> _lights = new();
@@ -210,7 +160,7 @@ public class LightSwitch : Component
 
     protected override void Start()
     {
-        SceneSearch.FindAll(Scene, _lights);
+        Scene.FindComponents(_lights, includeInactive: true);
     }
 
     protected override void Update()
@@ -221,6 +171,36 @@ public class LightSwitch : Component
         _on = !_on;
         foreach (Light light in _lights)
             light.Enabled = _on;
+    }
+}
+```
+
+Looking things up by name keeps a script short when an object has many parts:
+
+```csharp
+using Mantra.Engine;
+
+// A door built from parts: it finds its hinge and handle by name instead of needing a slot for each.
+public class Door : Component
+{
+    private Transform? _hinge;
+    private Light? _handleGlow;
+
+    protected override void Start()
+    {
+        _hinge = Transform.Find("Hinge");
+        _handleGlow = Transform.Find("Hinge/Handle")?.GameObject.GetComponentInChildren<Light>();
+
+        if (_hinge is null)
+            Debug.LogWarning("The door has no child called Hinge.", this);
+    }
+
+    public void Open()
+    {
+        if (_hinge is not null)
+            Tween.RotateLocal(_hinge, Rotations.AngleAxis(-100f, System.Numerics.Vector3.UnitY), 0.6f, Ease.OutBack);
+        if (_handleGlow is not null)
+            _handleGlow.Enabled = false;
     }
 }
 ```
