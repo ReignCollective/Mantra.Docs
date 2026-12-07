@@ -37,6 +37,7 @@ ray-traced reflections as its color.
 | **Occlusion Map**, **Occlusion** | none, 1 | Ambient occlusion in red: darkens ambient light only. (Lit only.) |
 | **Tiling** | 1, 1 | How many times every map repeats across the mesh. 4, 4 repeats a brick texture four times each way across a wall. A negative value mirrors that way. What shows between the copies is each texture's own [Wrap](#texture-settings). |
 | **Offset** | 0, 0 | Slides every map across the mesh, in whole textures: 0.5 moves it by half a texture. |
+| **UV Source** | Mesh | Where the maps are read: **Mesh**, the mesh's own texture coordinates, or **Screen**, where each pixel is on screen (top-left of the view to bottom-right), for windows and portals showing a [render texture](render-textures.md#windows-and-portals-uv-source-screen). |
 
 Tiling and Offset apply to all of the material's maps together, and to masked cutouts, shadows and ray-traced
 reflections too, so everything stays lined up. Terrain layers have their own scale.
