@@ -10,6 +10,9 @@ class changes them while the game runs, for an options menu.
 | `VSync` | Present on the monitor's refresh. Default `true`. |
 | `TargetFrameRate` | The most frames per second to render, or `0` for unlimited (the default). |
 | `WaterReflections` | The best reflections any [water](../components/water.md) may use: `Planar` (the default: each water's own setting), `ScreenSpace` or `ProbesAndSky`. |
+| `Reflections` | The best reflections any camera may use: a `ReflectionMethod` (`ProbesAndSky`, `ScreenSpace`, `Hybrid` or `RayTraced`, the default: each camera's own setting). See [Reflections](../components/reflections.md). |
+| `RayTracingQuality` | How much work ray-traced reflections may do: `Low`, `Medium` (the default) or `High`. |
+| `RayTracingSupported` | Whether the GPU can trace rays, so that `Hybrid` and `RayTraced` are more than `ScreenSpace`. Read-only. |
 | `MaxMsaaSamples` | The most MSAA samples the graphics card can do (1, 2, 4 or 8). Read-only. |
 | `Changed` | An event raised when any of these settings changes. |
 

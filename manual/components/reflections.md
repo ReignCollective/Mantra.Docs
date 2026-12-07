@@ -1,0 +1,96 @@
+# Reflections
+
+Smooth surfaces (metal, polished floors, mirrors, wet stone) show what is around them. How a camera finds that
+reflection is its **Reflections** setting, on the [Camera](camera.md). There are four methods, from the cheapest to
+the most complete:
+
+| Method | How | Good at | Not so good at |
+| --- | --- | --- | --- |
+| **Probes And Sky** | Baked [reflection probes](probes.md) and the sky only. | The cheapest. | Nearby objects never show, and nothing moves in them. |
+| **Screen Space** | Traced through the image the camera has already drawn, over probes and the sky. | Almost free. Exact for what is on screen. | Anything off screen, behind the camera or hidden behind something is missing; reflections fade near the edges of the screen. |
+| **Hybrid** (default) | Screen space first, then rays traced through a simplified copy of the scene wherever screen space finds nothing. | What is behind the camera, off screen or hidden shows too, at a small extra cost. | Needs a GPU that can trace rays (see below). Reflected objects are lit more simply than the real ones. |
+| **Ray Traced** | Rays for every smooth surface, no screen-space step. | The same everywhere on screen. | The most rays, so the most expensive. Mostly for comparing and screenshots. |
+
+Where a method finds nothing, the reflection falls back to the reflection probes around the surface and then the sky
+(when the scene reflects it: **Scene Lighting > Reflections > Source**). None of them ever adds light: every reflection is
+light that is in the scene, so a scene that is absolutely dark stays black.
+
+The Scene view's [Reflections draw mode](../editor/draw-modes.md#seeing-where-reflections-come-from) colors each
+surface by the method its reflection came from: green for screen space, blue for rays.
+
+## Which one to use
+
+- Keep **Hybrid** (the default) in most games. On a GPU that cannot trace rays it is exactly Screen Space, so it is
+  safe to leave on.
+- Use **Screen Space** where reflections matter little and every fraction of a millisecond counts.
+- Use **Probes And Sky** for very rough worlds, or a camera that only draws a minimap or a menu background.
+- Use **Ray Traced** to see the most a reflection can show, for example to compare with Hybrid.
+
+Water has its own reflection setting (planar reflections, see [Water](water.md#reflections)), and glass and other
+see-through materials reflect probes and the sky for now.
+
+## For the whole game
+
+`Graphics.Reflections` is the best method any camera may use: each camera uses its own **Reflections** up to it. It is
+set in **Settings > Graphics > Reflections > Best Reflections** (default Ray Traced: no limit), and a game's options
+menu can lower it at runtime. **Ray Tracing Quality** on the same page decides how much work rays may do:
+
+| | Low | Medium (default) | High |
+| --- | --- | --- | --- |
+| Rays | One for every 16 pixels | One for every 4 pixels | One for every 4 pixels |
+| Surfaces traced | Roughness up to 0.3 | Up to 0.5 | Up to 0.6 |
+| How far rays go | 60 m | 150 m | 400 m |
+| The sun's shadows in reflections | No | Yes | Yes |
+
+Rougher surfaces than that use probes and the sky: their reflections are blurry anyway.
+
+<!-- fragment -->
+```csharp
+if (Graphics.RayTracingSupported)
+{
+    Graphics.Reflections = ReflectionMethod.Hybrid;            // a "High" option in a settings menu
+    Graphics.RayTracingQuality = RayTracingQuality.Medium;
+}
+else
+{
+    Graphics.Reflections = ReflectionMethod.ScreenSpace;
+}
+```
+
+## GPUs that can trace rays
+
+Hybrid and Ray Traced need a GPU with Vulkan ray queries: most desktop GPUs from the last few years. The editor's log
+says `Ray tracing: supported (ray query)` at startup when it has one; `Graphics.RayTracingSupported` tells a script.
+On any other GPU both methods are Screen Space, with nothing to change in the project. To see a project as it would
+run there, start the editor or the game with the environment variable `MANTRA_NO_RAY_TRACING=1`.
+
+## What rays see
+
+Rays look into the [ray scene](../editor/draw-modes.md#the-ray-scene): every visible Mesh Renderer (unless its
+**Visible In Reflections** is off) and the terrain as a coarse stand-in. Water, foliage, particles, world canvases and
+3D text are not in it, so they show in reflections only through screen space.
+
+What a ray hits is lit simply, which is what keeps rays cheap:
+
+- Its color comes from its material at a low texture detail, without normal maps.
+- It is lit by the directional lights (with the sun's shadows from Medium up), the scene's ambient light, baked probe
+  volumes and its own glow. Point and spot lights do not light it yet.
+- A shiny surface seen in a reflection shows probes and the sky, not a second reflection.
+- See-through surfaces are seen as their surface, as much as they are opaque; through the rest the reflection shows
+  probes and the sky.
+- Terrain shows the color and material of its first layer only.
+
+Glossy surfaces trace one ray per pixel in a slightly different direction each frame, and the frames are blended, so
+their reflections settle over a few frames after something moves.
+
+## What it costs
+
+The Profiler shows the work on the GPU as **GPU.RayScene** (keeping the ray scene up to date), **GPU.RayTrace** (the
+rays) and **GPU.RayDenoise** (blending frames and scaling up). On a current mid-range GPU at 1080p, Hybrid at Medium
+is expected to cost about 1 to 2 ms more than Screen Space; Low costs roughly a third of that, and Ray Traced more,
+since screen space no longer covers anything. The ray scene's size shows in the counters **Rays.Instances**,
+**Rays.Triangles** and **Rays.GeometryMemory**.
+
+The built-in `reflections` test scene (**Debug > New Reflections Test**, or `--profile-scene reflections` with
+`--profile-set reflections=hybrid`, `rays`, `screen` or `probes`) has a mirror, chrome, a polished floor and objects
+placed where screen space cannot see them. See [Built-in test scenes](../tools/test-scenes.md).

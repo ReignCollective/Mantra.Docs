@@ -65,8 +65,9 @@ them. Particles are drawn without lighting, as in **Unlit**.
 
 Fog and the camera's exposure, bloom and color effects are off in this mode, so the colors are exactly the legend's.
 
-Ray-traced reflections are being built in stages. For now nothing is drawn blue: the color is there for when
-surfaces start using rays.
+Blue shows only on cameras that use **Hybrid** or **Ray Traced** [reflections](../components/reflections.md), on a GPU
+that can trace rays. With Hybrid, a surface that screen space covers stays green, and turns blue where screen space
+runs out (near the edges of the screen, or where the reflected thing is off screen or hidden).
 
 ## The ray scene
 

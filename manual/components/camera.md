@@ -52,7 +52,7 @@ a camera property: it is one setting for the whole game, in **Settings > Graphic
 | `AmbientOcclusionIntensity` | `float` | `1` | 0 none, 1 as measured, above 1 darker. *Advanced.* |
 | `ContactShadows` | `bool` | `true` | Small sharp shadows where things touch, for every shadow-casting light. *Advanced.* |
 | `ContactShadowLength` | `float` | `0.25` | How far contact shadows reach, in meters. *Advanced.* |
-| `ScreenSpaceReflections` | `bool` | `true` | Smooth surfaces reflect what is on screen. |
+| `Reflections` | `ReflectionMethod` | `Hybrid` | How smooth surfaces find what they reflect: `ProbesAndSky`, `ScreenSpace`, `Hybrid` (screen space, then rays where it finds nothing) or `RayTraced`. Capped for the whole game by `Graphics.Reflections`. See [Reflections](reflections.md). |
 | `Bloom` | `bool` | `true` | Bright light glows. It spreads light, never adds any. |
 | `BloomIntensity` | `float` | `0.04` | How much of the image's light goes into the glow (0 to 1). |
 | `Dithering` | `bool` | `true` | Hides banding in dark gradients. Never touches black pixels. |
