@@ -11,6 +11,9 @@ after changing them. Lights that move or change while playing do not update bake
 A view with no light at all (no lights, no emissive surfaces, no environment light) ignores baked data, so a dark
 scene stays exactly dark.
 
+The sky is a backdrop in a bake, not a light, unless you switch on [Sky Light](#sky-light-daylight-from-the-sky):
+then daylight comes in through windows and open roofs.
+
 ## Probe Volume
 
 A box of space filled with a grid of light probes. Each probe stores the light arriving at it from every direction,
@@ -58,7 +61,44 @@ It shows the sky only when the scene's reflections are set to Sky.
    cover the room or area.
 2. Tick **Static** on the room's walls, floor and furniture: the bake only sees static objects. Put the lights where
    they will be.
-3. Press **Bake** in the Scene Lighting panel. The status bar shows the bake's progress.
+3. For daylight through windows or a glass roof, tick **Sky Light** in the Scene Lighting panel
+   ([below](#sky-light-daylight-from-the-sky)).
+4. Press **Bake** in the Scene Lighting panel. The status bar shows the bake's progress.
+
+## Sky Light: daylight from the sky
+
+A room with windows is lit by the sky outside as much as by its lamps. **Sky Light** makes the bake count the
+scene's sky as light: every probe records the sky it can really see, through windows, glass roofs, doorways and open
+sides, and the light that bounces on from there. A probe that sees no sky gets none, so a sealed room stays as dark as
+its lamps leave it, and an atrium under an open roof fills with daylight.
+
+Turn it on in the **Scene Lighting** panel, under **Global Illumination**, then press **Bake**:
+
+| Setting | Property | Default | What it does |
+| --- | --- | --- | --- |
+| Sky Light | `BakeSkyLight` | off | The bake counts the sky as light. It needs a sky image in the panel's **Sky** section. |
+| Intensity (under Sky Light) | `BakeSkyLightIntensity` | `1` | Multiplies the sky in the bake, on top of the sky's own Intensity. 1 is the sky as the camera sees it. Never negative. |
+
+Both are part of the scene's lighting (`scene.Settings.Lighting` in a script) and are saved in its `.scene` file.
+They are read when the scene is baked: changing them does nothing until the next bake, and the panel says when the
+baked files and the switch disagree.
+
+Good to know:
+
+- It works with any **Ambient** setting, None included, and whatever the camera's **Background** is. The sky's
+  **Rotation** turns the baked sky too.
+- **Ambient: Sky** on its own lights every surface as if nothing were above it, indoors too. Where a volume baked
+  with Sky Light covers a surface, that plain ambient steps aside and the baked sky takes its place: in the open the
+  brightness stays about the same, and indoors only the sky that really gets in counts. Nothing is counted twice.
+  Ambient **Color** and **Gradient** are not the sky, and are added as before.
+- Size the volume so the room's walls, floor and ceiling are inside its box (let it reach a little into them). A
+  volume fades out over the half cell around its box, and the plain sky ambient fades back in with it. Probes that
+  end up inside a wall are left out by the bake.
+- Sky Light is a source of light like the others, so the panel's darkness check lists it (**Bake: Sky Light**), and
+  **Make Dark** switches it off. Light already baked from the sky stays in the baked files until the next bake.
+- See-through surfaces (glass, curtains) are not part of a bake: the sky shines through them at full strength, and
+  they do not tint it.
+- Reflection Probes are not changed by it: they show the sky when the scene's **Reflections** are set to Sky.
 
 ## Example: switching baked light with the lights
 
