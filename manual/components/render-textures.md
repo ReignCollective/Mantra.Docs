@@ -1,7 +1,8 @@
 # Render textures
 
 A render texture is a texture a camera draws into. Put it on a material and the camera's picture shows on any object,
-live: a TV, a wall of security monitors, a rear-view mirror, a window into another place, a character portrait.
+live: a TV, a wall of security monitors, a rear-view mirror, a window into another place. A UI Image shows one too:
+a character portrait, a spinning item in an inventory, a minimap, a picture-in-picture camera.
 
 The quickest way to make one: select a Camera and press **Make Screen** in its section of the Properties panel. Mantra
 makes a render texture called "*Camera* Feed.rtex" and a material called "*Camera* Screen.mat" (the
@@ -31,7 +32,7 @@ takes.
 | **Match Screen** | off | Use the game window's size instead (times **Screen Scale**), following it when the window changes. For a texture that covers the screen. |
 | **Screen Scale** | 1 | With Match Screen: the share of the window's size, 0.1 to 1. 0.5 is half as wide and half as tall, a quarter of the pixels. |
 | **Kind** | Color | **Color**: a finished picture, made with its own camera's exposure, bloom and effects, 8 bits per channel. What TVs, monitors and minimaps show. **HDR**: light, not yet finished (16-bit floats, twice the memory): windows, portals and mirror-like surfaces that must be exactly as bright as what is around them. See [Color or HDR](#color-or-hdr). |
-| **Background** | Camera | What shows where the camera sees nothing: **Camera** draws the scene's sky or background color, **Solid Color** draws **Background Color**, **Transparent** leaves those pixels see-through (alpha 0). |
+| **Background** | Camera | What shows where the camera sees nothing: **Camera** draws the scene's sky or background color, **Solid Color** draws **Background Color**, **Transparent** leaves those pixels see-through (alpha 0): glass, particles and soft edges over them stay as see-through as they look, and anything solid stays solid. For a 3D object over the UI. |
 | **Background Color** | black | With Solid Color: the color, linear RGB. |
 | **Anti-aliasing** | Game Setting | How edges are smoothed: the game's own setting (TAA becomes SMAA here, because TAA's history would smear a picture seen through another camera), **Off**, **FXAA** or **MSAA 4x**. |
 | **Mipmaps** | on | Make smaller copies after each render, so the picture stays smooth on a far or tilted screen. Turn off for a texture only ever seen up close, to save a little time. |
@@ -66,6 +67,38 @@ Tiling, Offset, Wrap and Filter work as for any texture, so one feed can be crop
 
 A screen is usually a thin box ([Make Screen](#render-textures) makes one): every face of the built-in Cube shows the
 picture the right way up, seen from outside.
+
+## In the UI
+
+A UI [Image](ui.md#image)'s **Texture** takes a render texture like any picture (they are listed with the images), and
+shows it live. Two items in the Hierarchy's right click > **Create UI** menu set one up:
+
+- **Render Texture View**: an Image 320 x 180 showing a new 640 x 360 render texture (made in the Assets panel's
+  current folder), keeping its shape. Set any camera's **Target Texture** to that file and it shows there: a
+  rear-view mirror, a minimap, a second player's view.
+- **3D Preview**: a 3D object shown in the UI with nothing around it, for a character or an item in a menu. It makes a
+  512 x 512 render texture with a **Transparent** background, a small lit stage far below the scene (a cube as the
+  subject, a camera that sees no further than the stage, and a point light), and a 300 x 300 Image showing it in the
+  selected canvas (or the scene's first one, or a new one). Swap the cube for your model, and spin it in a script.
+  One undo step takes it all back.
+
+Use a **Color** render texture in the UI. The UI is drawn after the picture is finished, so an HDR texture would show
+its raw light values, too bright or too dark.
+
+An Image showing a render texture counts as seeing it for [Only When Seen](#only-when-seen), so a preview in a hidden
+menu costs nothing.
+
+## Windows and portals: UV Source Screen
+
+A material's **UV Source** (in its Surface section) sets where it reads its maps. **Mesh** (the default) uses the
+mesh's own texture coordinates. **Screen** uses where each pixel is on screen: the top-left of the view reads the
+top-left of the texture, the bottom-right the bottom-right, whatever the mesh's shape and wherever it is.
+
+That is what a portal needs. Give the far camera an **HDR** render texture with **Match Screen** on, keep that camera
+where the player's camera would be if it stood at the other end (the example [A portal](#a-portal) does this), and
+show the texture on the portal's surface with an **Unlit** material using UV Source Screen. Each pixel of the portal
+then shows exactly what lies behind it at the other end, lined up with the view, at any angle. Tiling and Offset still
+apply on top.
 
 ## Only When Seen
 
@@ -135,9 +168,8 @@ In the Editor, the Scene view and the Game view each draw their own copy of ever
 
 ## Not yet
 
-- **Transparent** backgrounds count only solid surfaces: glass or particles over the empty background are cut out
-  with it, and glass over a solid surface makes it partly see-through.
-- UI Images can't show render textures yet, a UI canvas can't be drawn into one, and scripts can't read their pixels.
+- A UI canvas can't be drawn into a render texture yet, clicks on a screen can't reach a UI on the other side, and
+  scripts can't read a render texture's pixels.
 
 ## Examples
 
@@ -247,5 +279,49 @@ public class CycleFeeds : Component
     }
 
     protected override void OnDestroy() => _feed?.Dispose();
+}
+```
+
+### A spinning item in a menu
+
+```csharp
+using Mantra.Engine;
+
+// On the Subject of a 3D Preview (Create UI > 3D Preview): turns it slowly, like an item on a shop counter.
+public class PreviewSpinner : Component
+{
+    public float DegreesPerSecond = 40f;
+
+    protected override void Update()
+    {
+        Transform.LocalEulerAngles += new System.Numerics.Vector3(0f, DegreesPerSecond * Time.DeltaTime, 0f);
+    }
+}
+```
+
+### A portal
+
+```csharp
+using Mantra.Engine;
+
+// On the far camera of a portal. Its Target Texture is an HDR render texture with Match Screen on, shown on the
+// portal's surface by an Unlit material with UV Source Screen. Each frame it stands where the viewer would stand
+// relative to There if There were Here, looking the same way, so the portal shows what lies behind it at the far end.
+public class PortalCamera : Component
+{
+    public Camera? Viewer;        // the player's camera
+    public GameObject? Here;      // the portal the player looks through
+    public GameObject? There;     // where it leads
+
+    protected override void LateUpdate()
+    {
+        if (Viewer is null || Here is null || There is null)
+            return;
+
+        Camera camera = GameObject.GetComponent<Camera>()!;
+        Transform.Position = There.Transform.Position + (Viewer.Transform.Position - Here.Transform.Position);
+        Transform.Rotation = Viewer.Transform.Rotation;
+        camera.FieldOfViewDegrees = Viewer.FieldOfViewDegrees;
+    }
 }
 ```
