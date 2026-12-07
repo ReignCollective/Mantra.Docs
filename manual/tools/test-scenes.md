@@ -28,6 +28,21 @@ The settings show in the scene's name (`Foliage Test (grass.density=12)`), so th
 measured. A key the scene doesn't have, or a value that can't be read, is reported and left at its default.
 `mrender --help-scenes` prints this list.
 
+## Same size, same settings
+
+A profiling run measures the Game view, so its numbers depend on how big that view is. `--profile-size` renders the
+Game view at a fixed size for the run, whatever the window's size, so runs on different machines measure the same
+number of pixels. Every report names the size it measured on its `conditions` line (`View=1920x1080`).
+
+`--profile-graphics` changes one of the game-wide [graphics settings](../scripting/graphics.md) for the run only, as
+`setting=value`, as many times as you need: `Reflections` (`ProbesAndSky`, `ScreenSpace`, `Hybrid`, `RayTraced`),
+`RayTracingQuality` (`Low`, `Medium`, `High`; `Quality` for short), `WaterReflections` and `AntiAliasing`. The
+project's **Settings > Graphics** page stays as it was.
+
+    # Ray-traced reflections at 1080p, Medium against High
+    Mantra.Editor --profile-run 300 --profile-scene reflections --profile-size 1920x1080 --profile-out runs/medium
+    Mantra.Editor --profile-run 300 --profile-scene reflections --profile-size 1920x1080 --profile-graphics quality=high --profile-out runs/high
+
 | Scene | What it is | Settings (default) |
 | --- | --- | --- |
 | `default` | The scene a new project starts with. | none |
