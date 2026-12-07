@@ -78,7 +78,7 @@ shows it live. Two items in the Hierarchy's right click > **Create UI** menu set
   rear-view mirror, a minimap, a second player's view.
 - **3D Preview**: a 3D object shown in the UI with nothing around it, for a character or an item in a menu. It makes a
   512 x 512 render texture with a **Transparent** background, a small lit stage far below the scene (a cube as the
-  subject, a camera that sees no further than the stage, and a point light), and a 300 x 300 Image showing it in the
+  subject, a camera that sees no further than the stage and reflects only the sky, and a point light), and a 300 x 300 Image showing it in the
   selected canvas (or the scene's first one, or a new one). Swap the cube for your model, and spin it in a script.
   One undo step takes it all back.
 
@@ -148,23 +148,29 @@ monitor.OwnMaterial().EmissiveTexture = feed;
 
 ## What it costs
 
-Each render texture that draws is one more full view of the scene: its own culling, shadows, lighting and effects, at
-its own size. A 512 x 288 feed has a sixth of the pixels of a 1280 x 720 screen, but each view also has a fixed cost
-(collecting what it sees, sun shadows), so ten small feeds cost more than one big view. To keep it cheap:
+Each render texture that draws is one more full view of the scene: its own culling, lighting and effects, at its own
+size, drawn just before the main view in one more trip to the GPU. A 512 x 288 feed has a sixth of the pixels of a
+1280 x 720 screen, but each view also has a fixed cost (collecting what it sees, lighting clusters, its picture's
+smaller copies), so ten small feeds cost more than one big view. Sun shadows cost a feed almost nothing: their cascades
+are kept from frame to frame and redrawn only when they need to be. To keep it cheap:
 
 - Leave **Only When Seen** on. It is the biggest saving: screens out of view cost nothing.
 - Use the smallest size that looks right. A screen a few hundred pixels tall on the player's screen needs no more.
-- Use **Every N Frames** for feeds that need not be smooth (security cameras at 2 to 4 frames).
+- Use **Every N Frames** for feeds that need not be smooth (security cameras at 2 to 4 frames). Feeds updating every
+  N frames take turns, so four security cameras at Every 4 Frames draw one per frame, not all four on the same one.
 - Turn off effects the feed doesn't need on its camera (Ambient Occlusion, Contact Shadows, Bloom), and use
-  **Anti-aliasing Off** or **FXAA**.
+  **Anti-aliasing Off** or **FXAA**. A feed camera with ray-traced reflections builds its own ray scene each time it
+  draws: **Screen Space** or **Probes** reflections skip that.
 
-In the Profiler, `Render.RenderTextures` is the time spent drawing them, and the counters
+In the Profiler, `Render.RenderTextures` is the CPU time spent drawing them and `GPU.RenderTextures` their GPU time
+(every feed's view, picture and smaller copies; it counts in GPU busy), and the counters
 `Render.RenderTexturesDrawn` and `Render.RenderTexturesSkipped` say how many drew and how many Only When Seen skipped
 each frame. The built-in test scene `rendertextures` (Debug menu, or `--profile-scene rendertextures`) has a wall of
 monitors, an HDR window and a camera filming its own screen; its settings `monitors`, `size`, `on` and `seen` compare
 the costs.
 
-In the Editor, the Scene view and the Game view each draw their own copy of every render texture they show.
+In the Editor, the Scene view and the Game view each draw their own copy of every render texture they show, while
+both are on screen at once (a view in a hidden tab draws nothing). A game draws one.
 
 ## Not yet
 
