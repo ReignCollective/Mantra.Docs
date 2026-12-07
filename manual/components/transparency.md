@@ -111,7 +111,9 @@ colored yet.
   shaded again. Many large overlapping see-through objects (overdraw) cost GPU time: the profiler shows it under
   `GPU.Transparent`.
 - With **TAA**, see-through surfaces trust the current frame more, so moving glass and particles smear less.
-- Baked lighting ([Probe Volume](probes.md)) does not see see-through objects.
+- Baked lighting ([Probe Volume](probes.md)) sees static see-through objects as the camera does: they dim and tint
+  the light that passes through them, and their glow is light. See
+  [See-through surfaces in a bake](probes.md#see-through-surfaces-in-a-bake).
 - Refractive glass costs a little more again: see [Refraction and frosted glass](#refraction-and-frosted-glass).
 
 ## Examples
