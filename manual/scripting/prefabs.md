@@ -69,7 +69,8 @@ the scene: the Hierarchy shows only its objects, and here you can change anythin
 add or remove components. **Save** (or Ctrl+S) writes the file and every copy in your scenes follows, keeping its own
 changes. **Back to Scene** returns to the scene, where you left it, with its undo history.
 
-A prefab has exactly one object at the top. Play is not available while a prefab is open.
+A prefab has exactly one object at the top. A model or another prefab dropped into the Scene view while a prefab is
+open goes under that object. Play is not available while a prefab is open.
 
 ## Prefabs inside prefabs
 

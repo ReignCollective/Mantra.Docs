@@ -38,6 +38,7 @@ Point and spot light falls off with the inverse square of the distance, and is w
 | `ShadowBias` | `float` | `1` | How far, in shadow map texels, a surface is moved toward the light before it is tested, against shadow "acne". 0 to 10. |
 | `NormalBias` | `float` | `1.5` | How far, in texels, a surface is moved out along its normal before it is tested. 0 to 10. |
 | `SourceSize` | `float` | `0.5` | How big the light is, which sets how soft `Soft` shadows get: the diameter in degrees as seen from the scene for a directional light (the sun is about 0.5), the radius in meters for point and spot lights. 0 to 20. |
+| `ShadowDistance` | `float` | `100` | Directional: how far from the camera the light's shadows reach, in meters. 10 to 1000. Past it nothing is shadowed from this light. |
 | `FogIntensity` | `float` | `1` | How strongly the light lights the scene's [lit fog](../scripting/fog.md#lit-fog): 1 is physical, 0 leaves the fog alone (the light still lights surfaces), above 1 strengthens its glow and light shafts. Never negative. |
 
 Values that cannot be right are kept in range by the setters: a negative intensity becomes 0, an inner angle is
@@ -55,6 +56,10 @@ clamped, and so on.
   while the sun turns or the camera moves, and once when an object starts or stops moving. So a still camera with a
   still sun (a menu, a puzzle board, a cutscene shot) costs the least. A sun that turns every frame (a day and night
   cycle) redraws them every frame; turning it in small steps every few frames keeps most of the saving.
+- A directional light's shadows reach `ShadowDistance` meters from the camera, 100 by default. Past it the light is
+  not shadowed at all, so the far end of a very large hall is lit as if it had no roof: set the distance to the
+  longest view. The same four cascades cover the whole distance, so a longer one makes the shadows near the camera a
+  little coarser.
 - Baked lighting ([Probe Volume](probes.md)) records the lights as they were when baked; it does not follow lights that
   change while playing.
 
