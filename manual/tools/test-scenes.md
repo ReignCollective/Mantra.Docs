@@ -30,9 +30,10 @@ measured. A key the scene doesn't have, or a value that can't be read, is report
 
 ## Same size, same settings
 
-A profiling run measures the Game view, so its numbers depend on how big that view is. `--profile-size` renders the
-Game view at a fixed size for the run, whatever the window's size, so runs on different machines measure the same
-number of pixels. Every report names the size it measured on its `conditions` line (`View=1920x1080`).
+A profiling run measures the view the editor shows, so its numbers depend on how big that view is. `--profile-size`
+brings the Game view to the front and renders it at a fixed size for the run, whatever the window's size, so runs on
+different machines measure the same number of pixels. Every report names the size of each view it measured on its
+`conditions` line (`GameView=1920x1080`, `SceneView=...`).
 
 `--profile-graphics` changes one of the game-wide [graphics settings](../scripting/graphics.md) for the run only, as
 `setting=value`, as many times as you need: `Reflections` (`ProbesAndSky`, `ScreenSpace`, `Hybrid`, `RayTraced`),
