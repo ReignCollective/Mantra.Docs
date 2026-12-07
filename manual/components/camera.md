@@ -6,12 +6,12 @@ What the player sees. A Camera takes its position and direction from its GameObj
 A camera looks along its object's +Z axis, so an unrotated camera at `(0, 0, -3)` faces the origin. Scale on the
 Transform is ignored.
 
-**Which camera the game uses:** of the Cameras that are enabled and whose objects are active, in every open scene, the
-game shows the one with the highest **Priority**. When several have the same priority, the active scene's camera wins,
-then the scene that was loaded first, then the first in hierarchy order (top to bottom in the Hierarchy panel). So a
-level loaded on top of a menu scene can take over the view by giving its camera a higher priority, with no script.
-To switch cameras from a script, change their priorities, or enable one and disable the others (see the example
-below).
+**Which camera the game uses:** of the Cameras that are enabled, whose objects are active and that draw to the screen
+(no **Target Texture**), in every open scene, the game shows the one with the highest **Priority**. When several have
+the same priority, the active scene's camera wins, then the scene that was loaded first, then the first in hierarchy
+order (top to bottom in the Hierarchy panel). So a level loaded on top of a menu scene can take over the view by
+giving its camera a higher priority, with no script. To switch cameras from a script, change their priorities, or
+enable one and disable the others (see the example below).
 
 ## Properties
 
@@ -25,6 +25,7 @@ below).
 | `NearClip` | `float` | `0.1` | Nothing closer than this is drawn, in meters. |
 | `FarClip` | `float` | `1000` | Nothing further than this is drawn, in meters. |
 | `Priority` | `int` | `0` | When several cameras are on, the game shows the one with the highest priority. |
+| `TargetTexture` | `string` | `""` | A [render texture](render-textures.md) to draw into instead of the screen: a `.rtex` file, or one made in code. A camera with a target is never the game's camera. The **Make Screen** button under the camera makes a texture, a screen material and a screen in one step. |
 
 ### Exposure
 
