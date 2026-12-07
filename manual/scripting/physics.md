@@ -193,6 +193,11 @@ if (Scene.Physics.Raycast(Transform.Position + Vector3.UnitY, -Vector3.UnitY, ou
 }
 ```
 
+`hit.TextureCoord` is the texture coordinate of the hit object's own mesh there ((0, 0) is a texture's top-left,
+(1, 1) its bottom-right), worked out from its Mesh Renderer's triangles when you ask for it, or `null` when the object
+has no Mesh Renderer or the ray misses its mesh. Use it to paint on a surface, place a decal, or find the pixel of a
+screen that was hit. Clicks on [UI drawn onto a screen](../components/render-textures.md#ui-on-a-screen) use it.
+
 | Method | What it answers |
 | --- | --- |
 | `Raycast(origin, direction, out hit, maxDistance, layers, triggers)` | The nearest collider along a ray. |

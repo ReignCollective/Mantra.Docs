@@ -2,7 +2,8 @@
 
 A render texture is a texture a camera draws into. Put it on a material and the camera's picture shows on any object,
 live: a TV, a wall of security monitors, a rear-view mirror, a window into another place. A UI Image shows one too:
-a character portrait, a spinning item in an inventory, a minimap, a picture-in-picture camera.
+a character portrait, a spinning item in an inventory, a minimap, a picture-in-picture camera. And a UI canvas can draw
+into one, so a menu shows, and is clicked, on a computer screen in the level.
 
 The quickest way to make one: select a Camera and press **Make Screen** in its section of the Properties panel. Mantra
 makes a render texture called "*Camera* Feed.rtex" and a material called "*Camera* Screen.mat" (the
@@ -88,6 +89,31 @@ its raw light values, too bright or too dark.
 An Image showing a render texture counts as seeing it for [Only When Seen](#only-when-seen), so a preview in a hidden
 menu costs nothing.
 
+## UI on a screen
+
+A canvas whose **Render Mode** is **Texture** draws into its **Target Texture** instead of the game's screen, laid out
+as a screen of the texture's size (a [Canvas Scaler](ui.md#canvas-scaler) scales it with the texture). Any material
+showing the texture shows the UI: an in-game computer, an arcade cabinet, a phone in the player's hand, a curved
+control panel that a flat World canvas couldn't follow.
+
+Right click in the Hierarchy > **Create UI** > **Canvas on a Screen** sets one up: a 960 x 540 render texture, a 16:9
+screen (a thin box with a Box Collider and an Emissive Screen material showing the texture), and a Texture canvas with
+a dark background and a button. Select the canvas to add UI to it as usual; the screen shows changes at once, in Edit
+mode too.
+
+- **Clicking.** While the game plays, the pointer works on the screen like on any canvas: buttons, sliders, dragging,
+  text fields. The game camera's ray through the pointer must hit a collider whose object shows the texture (in its
+  material's Base Map or Emissive Map); the mesh's texture coordinate there (with the material's Tiling and Offset)
+  says where on the canvas. So the screen needs a collider, and things in front of it block the pointer, as they
+  would block a real finger. Screen canvases on top still come first.
+- **Cost.** The UI is drawn into the texture only when something in it changed (or a script calls `Render()`): a
+  screen whose UI stands still costs nothing per frame. **Update**, **Every N Frames** and **Only When Seen** apply
+  as for cameras.
+- **With a camera.** When a camera also draws into the texture, the canvas draws over its picture: a security feed
+  with its time stamp, a viewfinder with its frame.
+- One canvas draws into one texture; when two canvases name the same one, the first draws and the Console says so.
+- Use a **Color** render texture: the UI is in screen colors.
+
 ## Windows and portals: UV Source Screen
 
 A material's **UV Source** (in its Surface section) sets where it reads its maps. **Mesh** (the default) uses the
@@ -141,10 +167,36 @@ monitor.OwnMaterial().EmissiveTexture = feed;
 | `MatchScreen`, `ScreenScale` | As in the inspector. |
 | `Update`, `UpdateInterval`, `OnlyWhenSeen`, `UpdateInEditMode` | As in the inspector (`RenderUpdate.EveryFrame`, `EveryNFrames`, `WhenAsked`). |
 | `Render()` | Draw on the next frame, whatever `Update` and `OnlyWhenSeen` say. |
+| `ReadPixelsAsync()` | The picture, read back after the next frame it has one: a `Task<TexturePixels>` to `await`. See [Reading the pixels](#reading-the-pixels). |
 | `Dispose()`, `IsDisposed` | Let it go now: its images are freed and materials showing it show white. |
 | `Save(string path)` | Write its settings to a `.rtex` file. |
 | `Camera.TargetTexture` | The render texture the camera draws into: a `.rtex` path or asset ID, or a render texture made in code. `""` (the default) draws to the screen. |
 | `Camera.HasTargetTexture` | True when the camera draws into a render texture. |
+| `Canvas.TargetTexture` | With `Canvas.RenderMode = CanvasRenderMode.Texture`: the render texture the canvas draws into. |
+| `RaycastHit.TextureCoord` | The texture coordinate of the hit mesh there (see [Physics](../scripting/physics.md#raycasts-and-other-queries)). |
+
+## Reading the pixels
+
+`ReadPixelsAsync()` copies the picture back from the GPU at the end of the next frame the texture has one, for a photo
+mode, a save slot's thumbnail, or a test of what a camera sees. Call `Render()` first for a fresh picture, and `await`
+the result (waiting on it would stop the frame it needs):
+
+<!-- fragment -->
+```csharp
+snapshot.Render();
+TexturePixels pixels = await snapshot.ReadPixelsAsync();
+pixels.SavePng(Path.Combine(Application.UserDataFolder, "Photos", "photo.png"));
+```
+
+| `TexturePixels` member | Description |
+| --- | --- |
+| `Width`, `Height` | The picture's size in pixels. |
+| `Rgba` | Four bytes per pixel (red, green, blue, alpha), rows from the top, colors as shown on screen. An HDR texture's light is clamped to 0 to 1 first. |
+| `GetPixel(x, y)` | One pixel, from the top-left, as `(R, G, B, A)` bytes. |
+| `ToPng()`, `SavePng(path)` | The picture as a PNG file's bytes, or written to a file (folders made as needed). |
+
+The task fails with `ObjectDisposedException` if the texture is disposed first. A read costs a copy and a short wait
+on the GPU: fine for a photo, too much to do every frame.
 
 ## What it costs
 
@@ -174,8 +226,9 @@ both are on screen at once (a view in a hidden tab draws nothing). A game draws 
 
 ## Not yet
 
-- A UI canvas can't be drawn into a render texture yet, clicks on a screen can't reach a UI on the other side, and
-  scripts can't read a render texture's pixels.
+- Clicking the UI on a screen works in the game, not yet in the editor's Scene view: select a Texture canvas's objects
+  in the Hierarchy to edit them.
+- Clicks on a screen showing a camera's picture can't reach a UI on the far side of that camera.
 
 ## Examples
 
@@ -329,5 +382,65 @@ public class PortalCamera : Component
         Transform.Rotation = Viewer.Transform.Rotation;
         camera.FieldOfViewDegrees = Viewer.FieldOfViewDegrees;
     }
+}
+```
+
+### Photo mode: save what a camera sees
+
+```csharp
+using Mantra.Engine;
+
+// On a camera with Target Texture set to a render texture whose Update is When Asked: F12 takes a photo and saves it
+// as a PNG in the game's user data folder.
+public class PhotoMode : Component
+{
+    private int _taken;
+
+    protected override async void Update()
+    {
+        if (!Input.WasKeyPressed(KeyCode.F12) || GameObject.GetComponent<Camera>() is not { HasTargetTexture: true } camera)
+            return;
+
+        RenderTexture photo = RenderTextures.Find(camera.TargetTexture)!;
+        photo.Render();
+        TexturePixels pixels = await photo.ReadPixelsAsync();
+        string path = Path.Combine(Application.UserDataFolder, "Photos", $"photo-{++_taken}.png");
+        pixels.SavePng(path);
+        Debug.Log($"Saved {path} ({pixels.Width} x {pixels.Height})");
+    }
+}
+```
+
+### A terminal made in code
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// On an object with a Mesh Renderer and a collider: gives it a screen with a UI of its own and a button that counts
+// presses. The same as Create UI > Canvas on a Screen, made while the game plays.
+public class Terminal : Component
+{
+    private RenderTexture? _screen;
+    private int _presses;
+
+    protected override void Start()
+    {
+        _screen = new RenderTexture(640, 360) { Name = "Terminal Screen" };
+        Material material = GameObject.GetComponent<MeshRenderer>()!.OwnMaterial();
+        MaterialPresets.Apply(MaterialPresets.EmissiveScreen, material);
+        material.EmissiveTexture = _screen;
+
+        GameObject ui = Scene.CreateUIObject("Terminal UI");
+        Canvas canvas = ui.AddComponent<Canvas>();
+        canvas.RenderMode = CanvasRenderMode.Texture;
+        canvas.TargetTexture = _screen;
+        ui.AddComponent<CanvasScaler>().ReferenceResolution = new Vector2(640f, 360f);
+
+        Button button = UIControls.CreateButton(ui.Transform, "Pressed 0 times");
+        button.Clicked += () => button.GameObject.GetComponentInChildren<Text>()!.Value = $"Pressed {++_presses} times";
+    }
+
+    protected override void OnDestroy() => _screen?.Dispose();
 }
 ```

@@ -46,7 +46,7 @@ for now.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `RenderMode` | `CanvasRenderMode` | `Screen` | `Screen`, `Camera` or `World` (see [UI in the 3D world](ui-world.md)). |
+| `RenderMode` | `CanvasRenderMode` | `Screen` | `Screen`, `Camera`, `World` or `Texture` (see [UI in the 3D world](ui-world.md)). |
 | `PlaneDistance` | `float` | `1` | Camera mode: meters in front of the camera. |
 | `FaceCamera` | `bool` | `false` | World mode: turn to face the same way as the camera every frame while playing. |
 | `SortOrder` | `int` | `0` | Screen canvases with a higher order are drawn on top. Equal orders keep Hierarchy order. |
