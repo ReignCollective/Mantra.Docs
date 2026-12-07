@@ -179,9 +179,11 @@ Without light, under the water is black too: the water never gives off light of 
 
 Where planar or screen-space reflections find nothing, the water reflects the reflection probes around it and the sky.
 
-**Ray Traced** water traces one ray per pixel where screen space finds nothing, as it is drawn (no blending over
-frames), so moving waves never smear. It uses the game's **Ray Tracing Quality** (see
-[Reflections](reflections.md#for-the-whole-game)): how far rays go, and whether the sun's shadows show in what they hit.
+**Ray Traced** water traces its rays where screen space finds nothing, as it is drawn (no blending over frames), so
+moving waves never smear. It uses the game's **Ray Tracing Quality** (see
+[Reflections](reflections.md#for-the-whole-game)): on Medium one ray serves each 2 x 2 block of pixels (a quarter of
+the rays; waves hide the difference), on High every pixel traces its own; the quality also sets how far rays go and
+what lights what they hit.
 On Low, on a GPU that cannot trace rays, and in planar reflections of other waters, it is exactly `ScreenSpace`. Water
 itself is not in the ray scene, so it never shows in another water's ray-traced reflection.
 
