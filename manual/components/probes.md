@@ -96,9 +96,25 @@ Good to know:
   end up inside a wall are left out by the bake.
 - Sky Light is a source of light like the others, so the panel's darkness check lists it (**Bake: Sky Light**), and
   **Make Dark** switches it off. Light already baked from the sky stays in the baked files until the next bake.
-- See-through surfaces (glass, curtains) are not part of a bake: the sky shines through them at full strength, and
-  they do not tint it.
+- Static see-through surfaces (glass, curtains, lamp shades) are part of the bake, see
+  [below](#see-through-surfaces-in-a-bake): a tinted pane tints the daylight that comes through it.
 - Reflection Probes are not changed by it: they show the sky when the scene's **Reflections** are set to Sky.
+
+## See-through surfaces in a bake
+
+A bake sees static see-through surfaces (materials with **Alpha Mode: Transparent**) the way the camera does, so
+they shape the light that passes through them:
+
+- **Blend: Normal** covers what is behind it by its alpha. Smoked glass at alpha 0.5 lets half of the sky through.
+- **Blend: Multiply** darkens what is behind it by its color: yellow glass or a sheer yellow curtain turns the
+  daylight behind it yellow.
+- **Blend: Additive** adds its own light and holds nothing back.
+- A see-through surface's **emissive** glow is light in the bake, like any emissive surface: a glowing lamp shade
+  or a backlit sign lights the room around it.
+
+Tick **Static** on the glass, curtains and shades that should count. Probes inside a see-through object (a glass
+case, a dome) are baked like any other: only solid objects leave the probes inside them out. Particles and water
+are never part of a bake.
 
 ## Example: switching baked light with the lights
 
