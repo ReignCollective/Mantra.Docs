@@ -9,7 +9,7 @@ class changes them while the game runs, for an options menu.
 | `AntiAliasing` | How every camera smooths jagged edges: an `AntiAliasing` value (below). Default `Msaa4x`. |
 | `VSync` | Present on the monitor's refresh. Default `true`. |
 | `TargetFrameRate` | The most frames per second to render, or `0` for unlimited (the default). |
-| `WaterReflections` | The best reflections any [water](../components/water.md) may use: `Planar` (the default: each water's own setting), `ScreenSpace` or `ProbesAndSky`. |
+| `WaterReflections` | The best reflections any [water](../components/water.md) may use: `Planar` (the default: each water's own setting), `RayTraced`, `ScreenSpace` or `ProbesAndSky`. |
 | `Reflections` | The best reflections any camera may use: a `ReflectionMethod` (`ProbesAndSky`, `ScreenSpace`, `Hybrid` or `RayTraced`, the default: each camera's own setting). See [Reflections](../components/reflections.md). |
 | `RayTracingQuality` | How much work ray-traced reflections may do: `Low`, `Medium` (the default) or `High`. |
 | `RayTracingSupported` | Whether the GPU can trace rays, so that `Hybrid` and `RayTraced` are more than `ScreenSpace`. Read-only. |
@@ -90,6 +90,7 @@ better than `Graphics.WaterReflections`. In the editor, the Settings panel's **G
 <!-- fragment -->
 ```csharp
 Graphics.WaterReflections = WaterReflections.ScreenSpace;   // Low: no water draws the scene twice
+Graphics.WaterReflections = WaterReflections.RayTraced;     // Medium: planar waters trace rays instead
 Graphics.WaterReflections = WaterReflections.Planar;        // High: each water as it asks
 ```
 
