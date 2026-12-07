@@ -5,8 +5,8 @@ meadow full of grass. They are made in code, so they are the same on every machi
 Use them to profile a change before and after, or to render a quick picture of a feature.
 
 In the editor, the **Debug** menu opens any of them as a new, unsaved scene (**Debug > New Light Stress Test**, **New
-Physics Stress Test**, **New Acoustics Demo** and so on). Open one in a command-line profiling run with
-`--profile-scene`, or render it with [`mrender`](render.md):
+Object Stress Test**, **New Physics Stress Test**, **New Acoustics Demo** and so on). Open one in a command-line
+profiling run with `--profile-scene`, or render it with [`mrender`](render.md):
 
     Mantra.Editor --profile-run 300 --profile-scene foliage
     mrender foliage --out meadow.png
@@ -35,6 +35,9 @@ brings the Game view to the front and renders it at a fixed size for the run, wh
 different machines measure the same number of pixels. Every report names the size of each view it measured on its
 `conditions` line (`GameView=1920x1080`, `SceneView=...`).
 
+Every profiling run (here, in a built game and in a benchmark) collects the garbage once, after the warm-up and
+before it records, so each run starts from a settled heap and runs before and after a change measure the same thing.
+
 `--profile-graphics` changes one of the game-wide [graphics settings](../scripting/graphics.md) for the run only, as
 `setting=value`, as many times as you need: `Reflections` (`ProbesAndSky`, `ScreenSpace`, `Hybrid`, `RayTraced`),
 `RayTracingQuality` (`Low`, `Medium`, `High`; `Quality` for short), `WaterReflections` and `AntiAliasing`. The
@@ -48,6 +51,7 @@ project's **Settings > Graphics** page stays as it was.
 | --- | --- | --- |
 | `default` | The scene a new project starts with. | none |
 | `stress` | Hundreds of small point and spot lights over a floor of pillars, no sun. | `lights` (512), `fog` for lit fog the lights shine through (false) |
+| `objects` | A city of buildings, roofs, posts, crates and balls in districts of 160 objects each, lit by a sun with shadows and street lamps. The objects that do not move are marked Static; a few spin and bob while playing (`--profile-play`). It measures how the renderer copes with many objects: the camera's culling, the shadow cascades and everything done per object each frame. `--benchmark` flies the camera down a street and up over the roofs. | `objects` (50000), `moving` (500), `static` (true; false leaves every object unmarked), `lights` street lamps (32), `spread` the city's width in meters (0: wide enough to keep the same density for any count) |
 | `physics` | Boxes and spheres dropped onto ramps. Add `--profile-play` to profile the simulation. | `boxes` (2000), `spheres` (500), `characters` (0) |
 | `characters` | The physics scene with character controllers wandering among the bodies. | `boxes` (2000), `spheres` (500), `characters` (200) |
 | `terrain` | A generated 4 x 4 km terrain seen from a slope. | `tiles` per side (16), `spacing` between samples in meters (1), `fog` for lit distance haze (false) |

@@ -286,7 +286,8 @@ runs. `--profile-run` records it:
 ```
 
 The game starts as usual (splash included), lets the warm-up frames pass (default 120) so loading and first-frame
-costs settle, records the given number of frames (default 600), then quits. It prints the report and saves:
+costs settle, collects the garbage once (so loading leftovers don't skew the run), records the given number of frames
+(default 600), then quits. It prints the report and saves:
 
 | File | What it is |
 | --- | --- |
