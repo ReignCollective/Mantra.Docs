@@ -69,7 +69,9 @@ A material is a `.mat` file in the project (Assets panel > right click > **Creat
 roughness, normal, occlusion and emissive maps, alpha. Its **Alpha Mode** is **Opaque**, **Masked** (cut out below
 the cutoff: leaves, fences) or **Transparent** (see-through: glass, holograms; see
 [Transparent materials](transparency.md)). Set a Mesh Renderer's material by picking it in the inspector,
-by dragging the material onto the object, or from a script by assigning the reference.
+by dragging the material onto the object, or from a script by assigning the reference. Its **Shading** (Lit or
+Unlit), **Tiling** and **Offset**, the **Start From...** presets, and the texture formats and settings are on
+[Materials and textures](materials.md).
 
 ### Built-in reflective materials
 

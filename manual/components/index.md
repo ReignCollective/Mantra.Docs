@@ -12,6 +12,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | --- | --- |
 | [Transform](transform.md) | Position, rotation, scale, and the parent/child hierarchy. Every GameObject has one. |
 | [Mesh Renderer](mesh-renderer.md) | Draws a mesh (built-in or from an FBX model) with a material. |
+| [Materials and textures](materials.md) | What surfaces are made of: lit or unlit, tiling, presets; texture formats (PNG, JPEG, TGA, BMP) and their wrap and filter settings. |
 | [Camera](camera.md) | What the player sees: projection, field of view, exposure, screen effects. |
 | [Light](light.md) | Directional, point and spot lights in physical units, with hard or soft shadows. |
 | [Terrain and Terrain Collider](terrain.md) | Large or small ground from a height map: painted layers, holes for caves, generated hills, solid to physics. |
