@@ -47,10 +47,14 @@ menu can lower it at runtime. **Ray Tracing Quality** on the same page decides h
 
 | | Low | Medium (default) | High |
 | --- | --- | --- | --- |
-| Rays | One for every 16 pixels | One for every 4 pixels | One for every 4 pixels |
-| Surfaces traced | Roughness up to 0.3 | Up to 0.5 | Up to 0.6 |
-| How far rays go | 60 m | 150 m | 400 m |
+| Rays | One for every 16 pixels | One for every 4 pixels | One for every pixel |
+| Glossy surfaces | One ray | One ray | Two rays |
+| Surfaces traced | Roughness up to 0.3 | Up to 0.5 | Up to 0.7 |
+| How far rays go | 60 m | 150 m | 500 m |
 | The sun's shadows in reflections | No | Yes | Yes |
+| Point and spot lights in reflections | No | No | Yes, with shadows |
+| Glass | Probes and the sky | One ray per pixel | One ray per pixel |
+| Ray Traced water | Screen space | One ray per 2 x 2 pixels | One ray per pixel |
 
 Rougher surfaces than that use probes and the sky: their reflections are blurry anyway.
 
@@ -84,23 +88,39 @@ What a ray hits is lit simply, which is what keeps rays cheap:
 
 - Its color comes from its material at a low texture detail, without normal maps.
 - It is lit by the directional lights (with the sun's shadows from Medium up), the scene's ambient light, baked probe
-  volumes and its own glow. Point and spot lights do not light it yet.
+  volumes and its own glow. On High, point and spot lights light it too: the 32 nearest the camera that reach within
+  the rays' range, in view or not, each with a shadow ray.
 - A shiny surface seen in a reflection shows probes and the sky, not a second reflection.
 - See-through surfaces are seen as their surface, as much as they are opaque; through the rest the reflection shows
   probes and the sky.
 - Terrain shows the color and material of its first layer only.
 
-Glossy surfaces trace one ray per pixel in a slightly different direction each frame, and the frames are blended, so
-their reflections settle over a few frames after something moves.
+Glossy surfaces trace one ray per traced pixel (two on High) in a slightly different direction each frame, and the
+frames are blended, so their reflections settle over a few frames after something moves.
 
 ## What it costs
 
 The Profiler shows the work on the GPU as **GPU.RayScene** (keeping the ray scene up to date), **GPU.RayTrace** (the
 rays) and **GPU.RayDenoise** (blending frames and scaling up). Rays from glass and water are traced as they are drawn,
-so their cost is part of **GPU.Transparent** and **GPU.Water**; it grows with how much of the screen they cover. On a current mid-range GPU at 1080p, Hybrid at Medium
-is expected to cost about 1 to 2 ms more than Screen Space; Low costs roughly a third of that, and Ray Traced more,
-since screen space no longer covers anything. The ray scene's size shows in the counters **Rays.Instances**,
-**Rays.Triangles** and **Rays.GeometryMemory**.
+so their cost is part of **GPU.Transparent** and **GPU.Water**, and grows with how much of the screen they cover. The
+ray scene's size shows in the counters **Rays.Instances**, **Rays.Triangles** and **Rays.GeometryMemory**.
+
+Measured on an RTX 5060 Ti with a 1920 x 1080 Game view:
+
+| | Medium | High |
+| --- | --- | --- |
+| Hybrid in the `reflections` test scene (GPU.RayTrace + GPU.RayDenoise) | 0.15 ms | 0.6 ms |
+| Ray Traced water in the `water` test scene (GPU.Water) | 2.6 ms | 2.9 ms |
+| Glass in the `transparency` test scene (GPU.Transparent) | 1.6 ms | |
+
+For comparison, ambient occlusion took 0.5 to 0.6 ms in each of these scenes. In a smaller Game view, Hybrid cost
+about 0.12 ms more than Screen Space, Ray Traced about 0.06 ms more (it skips the screen-space pass), and Ray Traced
+water cost about as much as planar reflections, which draw the scene a second time. Sharing one ray per 2 x 2 block
+saves less than the rays it skips suggest: on that GPU, Medium water cost only about a tenth less than High, which
+traces every pixel and further.
+
+Measure your own scenes at a fixed size and quality with `--profile-size` and `--profile-graphics` (see
+[Built-in test scenes](../tools/test-scenes.md#same-size-same-settings)).
 
 The built-in `reflections` test scene (**Debug > New Reflections Test**, or `--profile-scene reflections` with
 `--profile-set reflections=hybrid`, `rays`, `screen` or `probes`) has a mirror, chrome, a polished floor and objects
