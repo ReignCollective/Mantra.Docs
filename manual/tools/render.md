@@ -35,7 +35,7 @@ too; otherwise they are left empty and a warning says so.
 | `--out <file.png>` | the scene's name | Where to write the image. |
 | `--size <W>x<H>` | `1280x720` | The image size in pixels. |
 | `--camera <name>` | the first camera | Render through the camera on the object with this name. |
-| `--from <x,y,z>` `--to <x,y,z>` | | Place the camera by hand: its position, and the point it looks at. |
+| `--from <x,y,z>` `--to <x,y,z>` | | Place the camera by hand: its position, and the point it looks at. It keeps the scene camera's effects (reflections, anti-aliasing, bloom and so on) when the scene has a camera. |
 | `--fov <degrees>` | `60` | The field of view for `--from`. |
 | `--exposure <ev100>` | the camera's | Override the exposure. |
 | `--lighting <mode>` | `lit` | `lit`, `unlit`, `headlight` (lit plus a light at the camera) or `lightcount` (the light heat map), `reflections` (where reflections come from) or `rayscene` (the ray scene; see [draw modes](../editor/draw-modes.md#the-ray-scene)). |

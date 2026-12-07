@@ -45,7 +45,7 @@ of its Depth.
 | **Caustics** | `0.5` | How strongly the sunlight on things under the water gathers into moving bright lines: 0 to 1. They move the light around, never add any, and fade out a few meters down. |
 | **Caustics Texture** | `Water Caustics` (built in) | The caustics' pattern: a tiling grayscale image. Pick your own .png or clear it for none. |
 | **Caustics Scale** | `2` | Meters. The size of the caustics' pattern. |
-| **Reflections** | `Planar` | How the water shows what is above it: `Planar`, `ScreenSpace` or `ProbesAndSky` (see [Reflections](#reflections)). |
+| **Reflections** | `Planar` | How the water shows what is above it: `Planar`, `RayTraced`, `ScreenSpace` or `ProbesAndSky` (see [Reflections](#reflections)). |
 | **Reflection Resolution** | `Half` | Planar only. The size of the reflection against the view's: `Full`, `Half` or `Quarter`. |
 
 ### Presets
@@ -173,10 +173,17 @@ Without light, under the water is black too: the water never gives off light of 
 | Reflections | How | Good at | Not so good at |
 | --- | --- | --- | --- |
 | `Planar` | The scene drawn a second time, from the camera mirrored in the water, cut at the surface. | Exact: everything above the water shows, also what is off screen. | Costs one more (smaller, simpler) view per water height in sight. |
+| `RayTraced` | Screen space first, then a ray through the [ray scene](reflections.md#what-rays-see) wherever screen space finds nothing. | What is off screen or hidden shows too, without drawing the scene twice. | Needs a GPU that can trace rays and **Ray Tracing Quality** Medium or High; reflected objects are lit more simply than in planar reflections. |
 | `ScreenSpace` | Traced through this frame's image. | Almost free. | What is off screen or hidden behind something does not show in the water; near the screen's edges reflections fade to probes and the sky. |
 | `ProbesAndSky` | Reflection probes and the sky only. | The cheapest. | Nearby objects do not show at all. |
 
 Where planar or screen-space reflections find nothing, the water reflects the reflection probes around it and the sky.
+
+**Ray Traced** water traces one ray per pixel where screen space finds nothing, as it is drawn (no blending over
+frames), so moving waves never smear. It uses the game's **Ray Tracing Quality** (see
+[Reflections](reflections.md#for-the-whole-game)): how far rays go, and whether the sun's shadows show in what they hit.
+On Low, on a GPU that cannot trace rays, and in planar reflections of other waters, it is exactly `ScreenSpace`. Water
+itself is not in the ray scene, so it never shows in another water's ray-traced reflection.
 
 **Planar** reflections are drawn at **Reflection Resolution** (half the view's size by default) and leave out what
 costs much and shows little in a reflection: ambient occlusion, screen-space reflections, bloom and auto exposure
@@ -186,7 +193,8 @@ its reflection. The profiler shows the mirrored view under `GPU.PlanarReflection
 CPU), and the water's own drawing under `GPU.Water`.
 
 `Graphics.WaterReflections` caps every water's reflections for the whole game, for a quality option in a settings menu:
-each water reflects as its own **Reflections** asks, but no better than the cap. See
+each water reflects as its own **Reflections** asks, but no better than the cap. From the best to the cheapest:
+`Planar`, `RayTraced`, `ScreenSpace`, `ProbesAndSky`. See
 [Graphics settings](../scripting/graphics.md#water-reflections).
 
 ## See-through things and water

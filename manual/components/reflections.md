@@ -26,8 +26,18 @@ surface by the method its reflection came from: green for screen space, blue for
 - Use **Probes And Sky** for very rough worlds, or a camera that only draws a minimap or a menu background.
 - Use **Ray Traced** to see the most a reflection can show, for example to compare with Hybrid.
 
-Water has its own reflection setting (planar reflections, see [Water](water.md#reflections)), and glass and other
-see-through materials reflect probes and the sky for now.
+## Glass and water
+
+Glass and other see-through materials that keep their reflections (**Keep Reflections**) never use screen space: what
+is behind them is already drawn into the image, so the trace would find the wrong thing. With **Hybrid** or **Ray
+Traced** at Medium or High quality, a smooth see-through surface traces one ray as it is drawn, at full resolution
+and without blending frames, so a window shows the street behind the camera and a glass ball shows the room around it.
+Surfaces rougher than the quality's limit, Low quality and the other methods reflect probes and the sky.
+
+Water has its own **Reflections** setting, with planar reflections as the default; its `RayTraced` choice uses screen
+space first and rays where that finds nothing. See [Water](water.md#reflections).
+
+In the Reflections draw mode, traced glass and water are blue like any other surface.
 
 ## For the whole game
 
@@ -67,8 +77,8 @@ run there, start the editor or the game with the environment variable `MANTRA_NO
 ## What rays see
 
 Rays look into the [ray scene](../editor/draw-modes.md#the-ray-scene): every visible Mesh Renderer (unless its
-**Visible In Reflections** is off) and the terrain as a coarse stand-in. Water, foliage, particles, world canvases and
-3D text are not in it, so they show in reflections only through screen space.
+**Visible In Reflections** is off) and the terrain as a coarse stand-in, glass included. Water, foliage, particles,
+world canvases and 3D text are not in it, so they show in reflections only through screen space.
 
 What a ray hits is lit simply, which is what keeps rays cheap:
 
@@ -86,7 +96,8 @@ their reflections settle over a few frames after something moves.
 ## What it costs
 
 The Profiler shows the work on the GPU as **GPU.RayScene** (keeping the ray scene up to date), **GPU.RayTrace** (the
-rays) and **GPU.RayDenoise** (blending frames and scaling up). On a current mid-range GPU at 1080p, Hybrid at Medium
+rays) and **GPU.RayDenoise** (blending frames and scaling up). Rays from glass and water are traced as they are drawn,
+so their cost is part of **GPU.Transparent** and **GPU.Water**; it grows with how much of the screen they cover. On a current mid-range GPU at 1080p, Hybrid at Medium
 is expected to cost about 1 to 2 ms more than Screen Space; Low costs roughly a third of that, and Ray Traced more,
 since screen space no longer covers anything. The ray scene's size shows in the counters **Rays.Instances**,
 **Rays.Triangles** and **Rays.GeometryMemory**.
