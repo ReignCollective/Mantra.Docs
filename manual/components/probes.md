@@ -37,6 +37,15 @@ ignored).
 Smaller spacing captures light more finely, at the cost of a longer bake and more memory: a room usually looks right
 at 0.5 to 1 m.
 
+### Several volumes
+
+Give each room or space its own volume, sized to it: each then gets the spacing it needs, and no probe sits between
+two rooms. Where volumes overlap or touch, their light blends over the outer half cell of each.
+
+A scene can hold any number of volumes. A view uses up to 8 at a time: the ones nearest its camera, and a volume the
+camera is inside counts as nearest of all. In a building of many rooms that is the room the camera is in and the
+ones around it, and the choice follows the camera as it walks.
+
 ## Reflection Probe
 
 What the scene looks like from one point, used for the reflections of everything inside its box. The reflection is
