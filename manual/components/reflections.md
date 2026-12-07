@@ -105,9 +105,21 @@ rays) and **GPU.RayDenoise** (blending frames and scaling up). Rays from glass a
 so their cost is part of **GPU.Transparent** and **GPU.Water**, and grows with how much of the screen they cover. The
 ray scene's size shows in the counters **Rays.Instances**, **Rays.Triangles** and **Rays.GeometryMemory**.
 
-On an RTX 5060 Ti, in the editor's Game view at Medium, Hybrid cost about 0.12 ms more than Screen Space in the
-`reflections` test scene, and Ray Traced about 0.06 ms more (it skips the screen-space pass). Measure your own scenes
-at a fixed size and quality with `--profile-size` and `--profile-graphics` (see
+Measured on an RTX 5060 Ti with a 1920 x 1080 Game view:
+
+| | Medium | High |
+| --- | --- | --- |
+| Hybrid in the `reflections` test scene (GPU.RayTrace + GPU.RayDenoise) | 0.15 ms | 0.6 ms |
+| Ray Traced water in the `water` test scene (GPU.Water) | 2.6 ms | 2.9 ms |
+| Glass in the `transparency` test scene (GPU.Transparent) | 1.6 ms | |
+
+For comparison, ambient occlusion took 0.5 to 0.6 ms in each of these scenes. In a smaller Game view, Hybrid cost
+about 0.12 ms more than Screen Space, Ray Traced about 0.06 ms more (it skips the screen-space pass), and Ray Traced
+water cost about as much as planar reflections, which draw the scene a second time. Sharing one ray per 2 x 2 block
+saves less than the rays it skips suggest: on that GPU, Medium water cost only about a tenth less than High, which
+traces every pixel and further.
+
+Measure your own scenes at a fixed size and quality with `--profile-size` and `--profile-graphics` (see
 [Built-in test scenes](../tools/test-scenes.md#same-size-same-settings)).
 
 The built-in `reflections` test scene (**Debug > New Reflections Test**, or `--profile-scene reflections` with
