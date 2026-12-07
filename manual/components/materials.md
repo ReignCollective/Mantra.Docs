@@ -29,7 +29,7 @@ ray-traced reflections as its color.
 | Field | Default | What it does |
 | --- | --- | --- |
 | **Base Color** | white | Linear RGB and alpha, multiplied with the base map. |
-| **Base Map** | none | The surface's picture. |
+| **Base Map** | none | The surface's picture: an image, or a [render texture](render-textures.md) a camera draws into. |
 | **Vertex Colors** | off | Multiply the base color with the mesh's own vertex colors. |
 | **Metallic**, **Roughness** | 0, 0.6 | 0 is plastic, wood, stone; 1 is bare metal. Roughness 0 is a mirror, 1 is matte. (Lit only.) |
 | **Metal/Rough** | none | Roughness in green, metallic in blue (the glTF layout), multiplied with the two values. (Lit only.) |

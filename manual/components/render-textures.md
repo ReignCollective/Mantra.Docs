@@ -1,0 +1,251 @@
+# Render textures
+
+A render texture is a texture a camera draws into. Put it on a material and the camera's picture shows on any object,
+live: a TV, a wall of security monitors, a rear-view mirror, a window into another place, a character portrait.
+
+The quickest way to make one: select a Camera and press **Make Screen** in its section of the Properties panel. Mantra
+makes a render texture called "*Camera* Feed.rtex" and a material called "*Camera* Screen.mat" (the
+[Emissive Screen](materials.md#presets) preset showing the feed) in the Assets panel's current folder, and points the
+camera at the texture. If other objects with a Mesh Renderer are selected too, they get the screen material;
+otherwise a new screen (a thin box, 16:9) appears beside the camera. One undo step takes it all back.
+
+To do the same by hand:
+
+1. In the Assets panel, right click > **Create > Render Texture**. This makes a `.rtex` file.
+2. On the Camera that should film, set **Target Texture** to it.
+3. In a material, pick it in the **Base Map** or **Emissive Map** slot (render textures are listed with the images).
+
+A camera with a target texture draws only into it, never to the screen, and the game never picks it as its main
+camera, whatever its **Priority**. One camera draws into one texture; when two cameras name the same texture, the
+first one draws and the Console says so.
+
+## Settings
+
+Select a `.rtex` file in the Assets panel to edit it in the Properties panel. Changes are saved to the file and show at
+once in every view; Edit > Undo takes them back. The line under the fields gives the size it draws at and the memory it
+takes.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Width**, **Height** | 1024, 1024 | The picture's size in pixels, 1 to 8192. Match the screen's shape (a 16:9 screen wants 1024 x 576) or the picture stretches. |
+| **Match Screen** | off | Use the game window's size instead (times **Screen Scale**), following it when the window changes. For a texture that covers the screen. |
+| **Screen Scale** | 1 | With Match Screen: the share of the window's size, 0.1 to 1. 0.5 is half as wide and half as tall, a quarter of the pixels. |
+| **Kind** | Color | **Color**: a finished picture, made with its own camera's exposure, bloom and effects, 8 bits per channel. What TVs, monitors and minimaps show. **HDR**: light, not yet finished (16-bit floats, twice the memory): windows, portals and mirror-like surfaces that must be exactly as bright as what is around them. See [Color or HDR](#color-or-hdr). |
+| **Background** | Camera | What shows where the camera sees nothing: **Camera** draws the scene's sky or background color, **Solid Color** draws **Background Color**, **Transparent** leaves those pixels see-through (alpha 0). |
+| **Background Color** | black | With Solid Color: the color, linear RGB. |
+| **Anti-aliasing** | Game Setting | How edges are smoothed: the game's own setting (TAA becomes SMAA here, because TAA's history would smear a picture seen through another camera), **Off**, **FXAA** or **MSAA 4x**. |
+| **Mipmaps** | on | Make smaller copies after each render, so the picture stays smooth on a far or tilted screen. Turn off for a texture only ever seen up close, to save a little time. |
+| **Wrap**, **Filter** | Clamp, Smooth | As for [any texture](materials.md#texture-settings). Clamp stops the picture from repeating at the edges. |
+| **Update** | Every Frame | When the camera draws: **Every Frame**, **Every N Frames** (one frame in **Every N Frames**, 2 to 600: a cheaper feed for something that need not move smoothly), or **When Asked** (only when a script calls `Render()`: photos, portraits, a map redrawn when it changes). |
+| **Only When Seen** | on | Skip drawing on frames where nothing on screen shows the texture. Twenty monitors then cost nothing while none of them is in view. See [Only When Seen](#only-when-seen). |
+| **Update In Edit Mode** | on | Draw while editing too, so screens show their feeds while you build the level. Off: the texture only draws in Play mode. |
+
+## Color or HDR
+
+A **Color** texture holds a finished picture: its camera's exposure, bloom and tonemapping are already applied, exactly
+as that camera would show on screen. Shown on an [Emissive Screen](materials.md#presets) material, it glows like a real
+screen, and the camera looking at the screen adds its own exposure on top, so a TV looks dim in sunlight and bright in
+a dark room. That is what a TV, a monitor or a minimap should do.
+
+An **HDR** texture holds the light the camera sees, before any of that. A material showing it (an Unlit material, or
+the Emissive Map) gives back that light as it was, so the camera looking at it applies its exposure once, the same as
+to everything around it. The camera that films ignores its own exposure. Use it for windows into other places,
+portals, and screens that should look like an opening rather than a display.
+
+## Using render textures in materials
+
+- **Base Map** on an **Unlit** material: the picture as it is, with no shading. With **Ignore Exposure** on, it shows
+  the same in every light: for a minimap in the world.
+- **Emissive Map** (the Emissive Screen preset): a glossy black panel whose picture is its glow. It reflects the room
+  and adds light to bloom like a real screen. Raise **Intensity** for scenes lit with real-world brightness.
+- **Base Map** on a lit material: the picture as paint, shaded by the scene's lights. A poster, a painting that
+  changes.
+
+Tiling, Offset, Wrap and Filter work as for any texture, so one feed can be cropped or mirrored per material
+(a negative Tiling mirrors it).
+
+A screen is usually a thin box ([Make Screen](#render-textures) makes one): every face of the built-in Cube shows the
+picture the right way up, seen from outside.
+
+## Only When Seen
+
+With Only When Seen on (the default), a render texture is drawn on a frame only when something on screen showed it the
+frame before: an object using a material with the texture was drawn in view. So a camera filming a corridor costs
+nothing until the player looks at its monitor, and then the monitor shows the live picture again from the next frame.
+
+- A texture shown only on another render texture's picture (a monitor filmed by another camera) counts as seen while
+  that one is seen.
+- Cameras that only film each other's screens, with nobody watching any of them, stop after a few frames.
+- A camera filming its own screen shows the previous frame's picture inside it, a hall of mirrors. Each texture keeps
+  two pictures, so this is always safe.
+- `Render()` draws on the next frame whether or not the texture is seen.
+- Turn Only When Seen off for a texture the game uses in a way Mantra cannot see, so that it always draws.
+
+The first frame a camera targets a texture, it always draws, so a screen never shows white once it has been on screen.
+Until then, and after the texture is disposed, materials show white.
+
+## Scripting
+
+Make a render texture in code with `new RenderTexture(width, height)` and give it to a camera's `TargetTexture` and a
+material's texture slot. A `RenderTexture` is a `Texture`, so it goes anywhere a texture reference does:
+
+<!-- fragment -->
+```csharp
+var feed = new RenderTexture(512, 288) { Name = "Lobby Feed" };
+lobbyCamera.TargetTexture = feed;
+monitor.OwnMaterial().EmissiveTexture = feed;
+```
+
+| Member | Description |
+| --- | --- |
+| `new RenderTexture(int width = 1024, int height = 1024)` | A new render texture. One made while the game plays is let go at Stop. |
+| `RenderTextures.Load(string path)` | The render texture a project file names (`"Screens/Lobby.rtex"` or an asset ID). Every camera and material naming the file shares this object, so changing it in code changes it for all of them, until Stop (which reads the file again). |
+| `RenderTextures.Find(string reference)` | The render texture a reference names (a `.rtex` file, or one made in code that is not disposed), or `null`. |
+| `RenderTextures.IsMadeByScript(string reference)` | True when the reference names one made in code (it is not saved with a scene). |
+| `Width`, `Height`, `CurrentSize` | The size set, and the size it draws at now (the window's share with `MatchScreen`). |
+| `Resize(int width, int height)` | A new size, 1 to 8192 each way. What it showed is lost until the next render. |
+| `Kind`, `Background`, `BackgroundColor`, `AntiAliasing`, `Mipmaps`, `Wrap`, `Filter` | As in the inspector. |
+| `MatchScreen`, `ScreenScale` | As in the inspector. |
+| `Update`, `UpdateInterval`, `OnlyWhenSeen`, `UpdateInEditMode` | As in the inspector (`RenderUpdate.EveryFrame`, `EveryNFrames`, `WhenAsked`). |
+| `Render()` | Draw on the next frame, whatever `Update` and `OnlyWhenSeen` say. |
+| `Dispose()`, `IsDisposed` | Let it go now: its images are freed and materials showing it show white. |
+| `Save(string path)` | Write its settings to a `.rtex` file. |
+| `Camera.TargetTexture` | The render texture the camera draws into: a `.rtex` path or asset ID, or a render texture made in code. `""` (the default) draws to the screen. |
+| `Camera.HasTargetTexture` | True when the camera draws into a render texture. |
+
+## What it costs
+
+Each render texture that draws is one more full view of the scene: its own culling, shadows, lighting and effects, at
+its own size. A 512 x 288 feed has a sixth of the pixels of a 1280 x 720 screen, but each view also has a fixed cost
+(collecting what it sees, sun shadows), so ten small feeds cost more than one big view. To keep it cheap:
+
+- Leave **Only When Seen** on. It is the biggest saving: screens out of view cost nothing.
+- Use the smallest size that looks right. A screen a few hundred pixels tall on the player's screen needs no more.
+- Use **Every N Frames** for feeds that need not be smooth (security cameras at 2 to 4 frames).
+- Turn off effects the feed doesn't need on its camera (Ambient Occlusion, Contact Shadows, Bloom), and use
+  **Anti-aliasing Off** or **FXAA**.
+
+In the Profiler, `Render.RenderTextures` is the time spent drawing them, and the counters
+`Render.RenderTexturesDrawn` and `Render.RenderTexturesSkipped` say how many drew and how many Only When Seen skipped
+each frame. The built-in test scene `rendertextures` (Debug menu, or `--profile-scene rendertextures`) has a wall of
+monitors, an HDR window and a camera filming its own screen; its settings `monitors`, `size`, `on` and `seen` compare
+the costs.
+
+In the Editor, the Scene view and the Game view each draw their own copy of every render texture they show.
+
+## Not yet
+
+- **Transparent** backgrounds count only solid surfaces: glass or particles over the empty background are cut out
+  with it, and glass over a solid surface makes it partly see-through.
+- UI Images can't show render textures yet, a UI canvas can't be drawn into one, and scripts can't read their pixels.
+
+## Examples
+
+### A security camera that films every fourth frame
+
+```csharp
+using Mantra.Engine;
+
+// On the security camera's object: makes its feed in code and shows it on the monitor object named in the inspector.
+public class SecurityCamera : Component
+{
+    public GameObject? Monitor;
+
+    private RenderTexture? _feed;
+
+    protected override void Start()
+    {
+        _feed = new RenderTexture(512, 288)
+        {
+            Name = "Security Feed",
+            Update = RenderUpdate.EveryNFrames,
+            UpdateInterval = 4,
+            AntiAliasing = RenderTextureAntiAliasing.Off,
+        };
+
+        Camera camera = GameObject.GetComponent<Camera>()!;
+        camera.AmbientOcclusion = false;
+        camera.Bloom = false;
+        camera.TargetTexture = _feed;
+
+        if (Monitor?.GetComponent<MeshRenderer>() is { } screen)
+        {
+            Material material = screen.OwnMaterial();
+            MaterialPresets.Apply(MaterialPresets.EmissiveScreen, material);
+            material.EmissiveTexture = _feed;
+        }
+    }
+
+    protected override void OnDestroy() => _feed?.Dispose();
+}
+```
+
+### Take a photo when a key is pressed
+
+```csharp
+using Mantra.Engine;
+
+// On a camera with Target Texture set to "Photos/Snapshot.rtex", whose Update is When Asked: a picture frame using
+// the texture keeps the last photo until the next one.
+public class PhotoCamera : Component
+{
+    protected override void Update()
+    {
+        if (Input.WasKeyPressed(KeyCode.P))
+        {
+            RenderTextures.Load("Photos/Snapshot.rtex").Render();
+            Debug.Log("Click!");
+        }
+    }
+}
+```
+
+### Switch one monitor between several cameras
+
+```csharp
+using Mantra.Engine;
+
+// On a monitor: every few seconds, the next camera in the list draws into the monitor's feed and the others turn off.
+public class CycleFeeds : Component
+{
+    public Camera[] Cameras = [];
+    public float SecondsPerCamera = 4f;
+
+    private RenderTexture? _feed;
+    private int _current;
+    private float _timer;
+
+    protected override void Start()
+    {
+        _feed = new RenderTexture(640, 360) { Name = "Monitor Feed" };
+        MeshRenderer screen = GameObject.GetComponent<MeshRenderer>()!;
+        Material material = screen.OwnMaterial();
+        MaterialPresets.Apply(MaterialPresets.EmissiveScreen, material);
+        material.EmissiveTexture = _feed;
+        Show(0);
+    }
+
+    protected override void Update()
+    {
+        _timer += Time.DeltaTime;
+        if (_timer >= SecondsPerCamera && Cameras.Length > 0)
+        {
+            _timer = 0f;
+            Show((_current + 1) % Cameras.Length);
+        }
+    }
+
+    // Every camera draws into the same feed; only the one that is on does.
+    private void Show(int index)
+    {
+        _current = index;
+        for (int i = 0; i < Cameras.Length; i++)
+        {
+            Cameras[i].TargetTexture = _feed!;
+            Cameras[i].Enabled = i == index;
+        }
+    }
+
+    protected override void OnDestroy() => _feed?.Dispose();
+}
+```
