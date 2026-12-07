@@ -9,6 +9,7 @@ character, a cockpit display, or a menu that floats in front of the camera.
 | **Screen** (default) | Over the whole screen. | On top of everything, after lighting and screen effects. |
 | **Camera** | On a flat plane in front of the game's camera, at **Plane Distance**, sized so it just fills the view. It follows the camera. | In the world: closer objects cover it, and the camera's screen effects run over it. |
 | **World** | Where its object is, like any object: move, turn and scale it with its Transform. | In the world, as above. A World canvas can be anywhere in the Hierarchy, also under an ordinary object so that it moves with it. |
+| **Texture** | In a [render texture](render-textures.md#ui-on-a-screen) (**Target Texture**), laid out at its size. | Wherever a material shows that texture: a curved monitor, an arcade cabinet, a phone. Clicked through the collider of the object showing it. |
 
 Camera and World canvases are not lit by the scene's lights: their colors show as you set them, at the scene's
 exposure. The game's camera is the one the Game view shows (see [Camera](camera.md): the highest **Priority** wins).
@@ -29,7 +30,8 @@ To change an existing canvas, set **Render Mode** in its Canvas component.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `RenderMode` | `CanvasRenderMode` | `Screen` | `Screen`, `Camera` or `World` (see above). |
+| `RenderMode` | `CanvasRenderMode` | `Screen` | `Screen`, `Camera`, `World` or `Texture` (see above). |
+| `TargetTexture` | `string` (a `.rtex` asset) | none | Texture mode: the render texture it draws into. A `RenderTexture` made in code can be assigned directly. |
 | `PlaneDistance` | `float` | `1` | Camera mode: how far in front of the camera the canvas is, in meters. Objects closer to the camera than this cover it. |
 | `FaceCamera` | `bool` | `false` | World mode: while the game runs, the canvas turns to face the same way as the camera every frame, after every script's `LateUpdate`. For name tags and markers that should always be readable. |
 
