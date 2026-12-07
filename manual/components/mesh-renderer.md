@@ -71,7 +71,9 @@ the cutoff: leaves, fences) or **Transparent** (see-through: glass, holograms; s
 [Transparent materials](transparency.md)). Set a Mesh Renderer's material by picking it in the inspector,
 by dragging the material onto the object, or from a script by assigning the reference. Its **Shading** (Lit or
 Unlit), **Tiling** and **Offset**, the **Start From...** presets, and the texture formats and settings are on
-[Materials and textures](materials.md).
+[Materials and textures](materials.md). A script can also give the object a material of its own with
+`renderer.OwnMaterial()`, or draw with one made in code through `renderer.SetMaterial(material)`: see
+[Changing materials from scripts](materials.md#changing-materials-from-scripts).
 
 ### Built-in reflective materials
 

@@ -59,8 +59,59 @@ the look needs its own) the base color.
 | Unlit | Shading Unlit. |
 | Foliage Cutout | Masked at alpha 0.5, rough, not metallic: leaves, fences, grass cards. |
 
-Scripts can use the same presets: `MaterialPresets.Apply(MaterialPresets.Metal, material)` on a `Material` read with
-`Material.Load` (then `Save` it).
+Scripts can use the same presets: `MaterialPresets.Apply(MaterialPresets.Metal, material)` on any `Material`, such as
+one made in code, or one read with `Material.Load` (then `Save` it to change the file).
+
+## Changing materials from scripts
+
+A script can change materials while the game plays, in three ways:
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+public class MaterialTricks : Component
+{
+    protected override void Start()
+    {
+        // 1. A project material, shared: every object that uses the file changes.
+        Material lava = Materials.Load("Materials/Lava.mat");
+        lava.EmissiveIntensity = 4f;
+
+        // 2. This object's own copy: only this object changes.
+        MeshRenderer renderer = GameObject.GetComponent<MeshRenderer>()!;
+        Material mine = renderer.OwnMaterial();
+        mine.BaseColor = new Vector3(1f, 0.2f, 0.2f);
+        mine.BaseColorTexture = Textures.Load("Textures/Crate.png");
+        mine.Tiling = new Vector2(4f, 4f);
+
+        // 3. A brand-new material, which any number of objects can share.
+        var glow = new Material { Shading = Shading.Unlit, BaseColor = Vector3.One, Name = "Glow" };
+        renderer.SetMaterial(glow);
+    }
+}
+```
+
+- **`Materials.Load(path)`** gives the material every object using that file draws with; loading it again gives the
+  same one. Changes show on all of them from the next frame. **Stop puts it back** as the file says: a script never
+  writes the file. Built-in materials (`builtin:Glass`) can't be changed this way; copy one with `OwnMaterial`.
+- **`renderer.OwnMaterial()`** copies what the object draws with now (its file, a built-in material, or the default
+  look) into a material of its own, the first time it is called, and returns the same copy after that.
+- **`new Material { ... }`** with **`renderer.SetMaterial(material)`** draws with a material made in code. Every
+  property in this page's tables is there, by the inspector's names (`BaseColor`, `Roughness`, `EmissiveTexture`,
+  `AlphaMode`, `Tiling`, `Shading`, ...). `SetMaterial` also takes a material from `Materials.Load`.
+- **`Textures.Load(path)`** gives a texture (any of the formats below) with its `Width` and `Height`. Give it to any
+  texture property of a material.
+
+While the game plays, the object's **Material** field in the Properties panel shows the name of a material made by a
+script (or "Made by a script"). Materials made while playing are let go at Stop and are never saved with the scene; to
+keep a look, make a `.mat` file.
+
+**What it costs.** Changing a material uploads it again on the next frame, which is cheap. Objects that share a mesh
+still draw together in one instanced draw whatever their materials, so an object with its own material costs no extra
+draw call. Each material takes one of the renderer's 4,096 material slots while it is drawn; a material that hasn't
+been drawn for a few seconds gives its slot back. For a color, a glow or a fade on many objects, the Mesh Renderer's
+own **Tint**, **Emission** and **Alpha** are cheaper still: they take no slot at all.
 
 ## Textures
 
@@ -119,6 +170,58 @@ public class Highlightable : Component
             return;
         _lit = on;
         _renderer.Material = on ? HighlightMaterial : _normal;
+    }
+}
+```
+
+### Flash an object red when it is hit
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Fades this object's own material from red back to its normal color over a quarter of a second.
+public class HitFlash : Component
+{
+    private Material? _material;
+    private Vector3 _normal;
+    private float _flash;
+
+    protected override void Start()
+    {
+        _material = GameObject.GetComponent<MeshRenderer>()?.OwnMaterial();
+        _normal = _material?.BaseColor ?? Vector3.One;
+    }
+
+    public void Hit() => _flash = 1f;
+
+    protected override void Update()
+    {
+        if (_material is null || _flash <= 0f)
+            return;
+        _flash = MathF.Max(0f, _flash - Time.DeltaTime * 4f);
+        _material.BaseColor = Vector3.Lerp(_normal, new Vector3(1f, 0f, 0f), _flash);
+    }
+}
+```
+
+For many objects flashing at once, set the Mesh Renderer's `Tint` instead: it needs no material of its own.
+
+### Make every lava object pulse together
+
+```csharp
+using Mantra.Engine;
+
+public class LavaPulse : Component
+{
+    private Material? _lava;
+
+    protected override void Start() => _lava = Materials.Load("Materials/Lava.mat");
+
+    protected override void Update()
+    {
+        if (_lava is not null)
+            _lava.EmissiveIntensity = 3f + 1.5f * MathF.Sin(Time.ElapsedTime * 2f);
     }
 }
 ```
