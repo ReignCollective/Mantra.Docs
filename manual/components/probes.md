@@ -74,6 +74,36 @@ It shows the sky only when the scene's reflections are set to Sky.
    ([below](#sky-light-daylight-from-the-sky)).
 4. Press **Bake** in the Scene Lighting panel. The status bar shows the bake's progress.
 
+## Seeing probes in the Scene view
+
+The Scene view outlines every probe volume and reflection probe in the scene, so you can see what each one covers
+while you place and size it. The **Probes** menu in its toolbar picks which:
+
+| Choice | Shows |
+| --- | --- |
+| **Probes: All** (the default) | Every probe volume and reflection probe. The selected ones are brighter. |
+| **Probes: Selected** | Only the selected ones. |
+| **Probes: None** | None, selected or not. |
+
+What you see:
+
+- A **probe volume** is a yellow box. Select it and its probes show too: once baked, each is a small ball shaded by
+  the light it holds, as a white ball standing there would be lit (brighter on the side the light comes from, tinted
+  by the walls it bounces off). Before the first bake they are gray dots. A black ball is a probe that gets no light,
+  most often one buried in a wall or under the floor.
+- A **reflection probe** is an orange box (the same orange as probes in the
+  [Reflections draw mode](../editor/draw-modes.md#seeing-where-reflections-come-from)). The fainter box inside it is
+  where its reflection is at full strength: between the two it fades in over `BlendDistance`. The small ring at its
+  center is the point the reflection is captured from.
+
+The balls follow the Scene view's exposure (its camera's **Exposure**), so they look as bright as the baked light
+would on a white wall. With automatic exposure the volume's average probe is shown at about middle gray instead.
+A volume with a very fine grid shows every other probe (or fewer) so the view stays quick, and the outlines are
+drawn on top of the scene, through walls.
+
+To see which surfaces actually take their reflections from a probe, use the Scene view's
+[Reflections](../editor/draw-modes.md#seeing-where-reflections-come-from) draw mode: probes are orange there too.
+
 ## Sky Light: daylight from the sky
 
 A room with windows is lit by the sky outside as much as by its lamps. **Sky Light** makes the bake count the
