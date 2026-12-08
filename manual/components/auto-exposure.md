@@ -58,6 +58,22 @@ eye has adjusted. That is rarely what a game wants. Lower Amount keeps some of t
 | Center Weighted | The middle of the view counts most (a circle Metering Size across), fading out to the edges, which still count a little. | First- and third-person games: what the player looks at sets the exposure, and a bright window at the edge of the view does not darken the room. |
 | Spot | Only a circle in the middle of the view. | Aiming and close inspection. It can jump when the middle moves from a dark wall to a bright window. |
 
+## The exposure meter
+
+The **Meter** button in the Game view's toolbar (and in the Scene view's) draws the exposure meter over the picture:
+
+- The part of the view auto exposure looks at: one circle for Spot; for Center Weighted, the circle that counts fully
+  and a fainter one where the weight has faded to its least. Nothing is drawn for Whole View.
+- In the bottom-left corner, the histogram of the view's brightness, with an EV scale under it: each bar is how much
+  of the picture is that bright, placed at the exposure that would show it as middle grey. The shares that
+  **Ignore Darkest** and **Ignore Brightest** leave out are dimmed, so you can see what is being averaged.
+- Three markers: white where the exposure is now, teal where it is heading, and a dashed orange line at the
+  camera's own **Exposure** (where **Amount** pulls back toward).
+
+On a camera set to **Manual**, the meter still measures and shows what Auto *would* pick with the camera's settings,
+without changing the picture: a quick way to find a good fixed Exposure for a place. The meter costs one small pass
+per frame while it is on, and nothing while it is off. It is an editor tool: games never show it.
+
 ## From a script
 
 `Camera.CurrentExposure` is the exposure the last frame was drawn with, and `Camera.TargetExposure` where auto
@@ -126,6 +142,7 @@ public class AdjustingEyes : Component
 - Auto exposure costs very little: one small pass over the finished picture and a few numbers on the CPU.
 - A camera that draws into a [render texture](render-textures.md) adapts on its own, to what it sees.
 - Water's planar reflections use the exposure of the view they are seen in.
-- The Scene view copies the game camera's exposure settings, so it adapts the same way.
+- The Scene view copies the game camera's exposure settings, so it adapts the same way; its **Exposure: Fixed**
+  setting holds it still instead (see [The Scene view](../editor/scene-view.md#exposure)).
 - Scenes saved before Brighten Speed, Darken Speed, Amount and Metering existed keep working as they did: their one
   Speed becomes both speeds, Amount is 1 and Metering is Whole View.
