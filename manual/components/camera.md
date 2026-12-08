@@ -29,20 +29,36 @@ enable one and disable the others (see the example below).
 
 ### Exposure
 
-Lights in Mantra use physical units, so the camera needs an exposure, like a real one.
+Lights in Mantra use physical units, so the camera needs an exposure, like a real one. With **Exposure Mode** set to
+`Auto`, the camera adapts to what it sees, like an eye: see [Auto exposure](auto-exposure.md) for how it works and
+how to tune it. In the inspector these are under the **Exposure** foldout, by shorter names (**Mode**, **Min EV**,
+**Brighten Speed**...), and the Auto settings show only on Auto.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Exposure` | `float` | `0` | Manual exposure as EV100. Higher is darker: about 15 for direct sunlight (~100,000 lux), 7 for a lit interior, 0 for lights of a few lux. No exposure makes a scene with no light anything but black. |
-| `ExposureMode` | `ExposureMode` | `Manual` | `Manual` uses `Exposure`. `Auto` adapts to what the camera sees, like an eye, starting from `Exposure`. *Advanced.* |
-| `AutoExposureMin` | `float` | `-6` | Auto: the darkest scene it adapts to (EV100), the most it brightens. *Advanced.* |
-| `AutoExposureMax` | `float` | `18` | Auto: the brightest scene it adapts to (EV100), the most it darkens. *Advanced.* |
-| `AutoExposureSpeed` | `float` | `2` | Auto: how fast it adapts (0 freezes it). *Advanced.* |
-| `AutoExposureCompensation` | `float` | `0` | Auto: stops added to what it measures; positive is brighter. *Advanced.* |
+| `Exposure` | `float` | `0` | Manual exposure as EV100. Higher is darker: about 15 for direct sunlight (~100,000 lux), 7 for a lit interior, 0 for lights of a few lux. No exposure makes a scene with no light anything but black. On Auto, where it starts and what `AutoExposureAmount` holds it toward. |
+| `ExposureMode` | `ExposureMode` | `Manual` | `Manual` uses `Exposure`. `Auto` adapts to what the camera sees, starting from `Exposure`. |
+| `AutoExposureMin` | `float` | `-6` | Auto: the darkest scene it adapts to (EV100), the most it brightens. |
+| `AutoExposureMax` | `float` | `18` | Auto: the brightest scene it adapts to (EV100), the most it darkens. |
+| `AutoExposureBrightenSpeed` | `float` | `1` | Auto: how fast the picture brightens when the view gets darker (walking into a cave). 0 freezes it that way. |
+| `AutoExposureDarkenSpeed` | `float` | `3` | Auto: how fast the picture darkens when the view gets brighter (walking out into the sun). 0 freezes it that way. |
+| `AutoExposureAmount` | `float` | `0.7` | Auto: how far it corrects toward a normal brightness, 0 to 1. 1 always aims for middle grey, 0.5 goes half way from `Exposure`, 0 keeps `Exposure`. |
+| `AutoExposureCompensation` | `float` | `0` | Auto: stops added to what it measures; positive is brighter. |
+| `AutoExposureMetering` | `ExposureMetering` | `CenterWeighted` | Auto: which part of the view it looks at: `WholeView`, `CenterWeighted` or `Spot`. |
+| `AutoExposureMeteringSize` | `float` | `0.3` | Auto, Center Weighted and Spot: the size of the middle area, as a share of the view's height. |
+| `AutoExposureIgnoreDarkest` | `float` | `0.4` | Auto: the share of the darkest pixels left out. *Advanced.* |
+| `AutoExposureIgnoreBrightest` | `float` | `0.05` | Auto: the share of the brightest pixels left out. *Advanced.* |
+| `CurrentExposure` | `float` | | Read only: the exposure (EV100) the camera's last frame was drawn with. `Exposure` on Manual. |
+| `TargetExposure` | `float` | | Read only: where auto exposure is heading, measured from the last frame. `Exposure` on Manual. |
+
+Scenes saved before Brighten Speed, Darken Speed, Amount and Metering existed keep working as they did: their one
+Speed becomes both speeds, Amount is 1 and Metering is Whole View.
 
 ### Effects
 
-None of these ever adds light: a scene that is absolutely dark stays black with every effect on. Anti-aliasing is not
+In the inspector these are under the **Effects** foldout, with ambient occlusion and contact shadows in the
+**Advanced** foldout inside it; their sizes show only while they are on. None of these ever adds light: a scene that is absolutely dark stays black with every
+effect on. Anti-aliasing is not
 a camera property: it is one setting for the whole game, in **Settings > Graphics** (see
 [Graphics settings](../scripting/graphics.md)).
 
@@ -67,6 +83,7 @@ a camera property: it is one setting for the whole game, in **Settings > Graphic
 | `ScreenPointToRay(Vector2 screenPoint)` | The ray from the camera through a point on the game's screen, in pixels from the top-left. Pass `Input.MousePosition` to find what the mouse is over. |
 | `WorldToScreenPoint(Vector3 worldPoint)` | Where a world point shows on the screen, in the same pixels, or `null` when it is behind the camera. For name tags and markers. |
 | `ViewportPointToRay(Vector2 viewportPoint)` | The ray through a point given as a fraction of the screen: `(0.5, 0.5)` is the middle. |
+| `ResetExposure()` | Auto exposure jumps straight to what it measures at the next frame instead of easing there: call it after a teleport or a cut. Switching the game to another camera does this by itself. |
 
 ## Notes
 
@@ -217,9 +234,10 @@ public class ExposureToggle : Component
         if (_camera is null)
             return;
 
-        _camera.Exposure = ManualExposure;   // Auto starts from here
+        _camera.Exposure = ManualExposure;   // Auto starts from here, and Amount holds it toward this
         _camera.ExposureMode = ExposureMode.Auto;
-        _camera.AutoExposureSpeed = 1.5f;
+        _camera.AutoExposureBrightenSpeed = 0.5f;   // slow into the dark
+        _camera.AutoExposureDarkenSpeed = 2f;       // quicker into the light
     }
 
     protected override void Update()
