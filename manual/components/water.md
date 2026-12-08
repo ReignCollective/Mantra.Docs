@@ -191,8 +191,11 @@ itself is not in the ray scene, so it never shows in another water's ray-traced 
 costs much and shows little in a reflection: ambient occlusion, screen-space reflections, bloom and auto exposure
 (they use the view's exposure). Waters at the same height share one reflection, so a lake and an ocean at sea level
 cost one; up to four heights per view get one, and any more use screen-space reflections. The water itself is not in
-its reflection. The profiler shows the mirrored view under `GPU.PlanarReflection` (and `Render.PlanarReflection` on the
-CPU), and the water's own drawing under `GPU.Water`.
+its reflection. Objects and lamps that lie wholly under the water are left out of the mirrored view, since nothing of
+them could show in it. The profiler shows the mirrored view under `GPU.PlanarReflection` (and `Render.PlanarReflection`
+on the CPU), and the water's own drawing under `GPU.Water`. `Render.PlanarReflectionDrawn` counts the objects the
+mirrored views drew, and with `--profile-gpu-work` their work is counted in two parts: `PlanarReflection.Shadows` (the
+mirrored view's own shadow maps) and `PlanarReflection.Scene` (the rest of it). See [Counting GPU work](../tools/gpu-work.md).
 
 `Graphics.WaterReflections` caps every water's reflections for the whole game, for a quality option in a settings menu:
 each water reflects as its own **Reflections** asks, but no better than the cap. From the best to the cheapest:

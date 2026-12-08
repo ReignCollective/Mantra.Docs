@@ -15,7 +15,7 @@ numbers for it.
 | An object stands still | Almost nothing. While the camera moves, its box is tested against the camera's view each frame, several boxes at a time on several cores; while the camera stands still, not even that. Shadows and lights skip static objects out of their reach in whole blocks (see [Static](#static)). |
 | An object moves | Its box and its place in the GPU's list of draws are updated. If it casts shadows, the sun's shadow cascade it is in is drawn again that frame, and so is the shadow of any lamp whose range it is in. |
 | A mesh renderer's mesh or material changes | Only that one draw is updated. |
-| The camera moves | Every box is tested against the new view again (spread over several cores in a big scene). The sun's shadow cascades follow the camera, and each is drawn again when its area has moved. Nothing else is redone: the GPU's list of draws holds positions in the world, not on screen. |
+| The camera moves | Every box is tested against the new view again (spread over several cores in a big scene). The sun's shadow cascades follow the camera, and each is drawn again when its area has moved. Nothing else is redone: the GPU's list of draws holds positions in the world, not on screen. A terrain that casts shadows is kept in the cascades too: its detail in each cascade is chosen from where the camera stood when that cascade's area last moved. |
 | An object with a mesh is created, destroyed, switched on or off, or its **Static** changes | The view builds its list again: one pass over every mesh renderer in the scene, that frame. Fine now and then; in a big scene, avoid doing it every frame (switch a few objects on and off rather than many, or move what you need out of sight). |
 
 Shadows are cached: a lamp's shadow is only drawn again when something within its range moved or changed, and each
@@ -60,6 +60,8 @@ or reflections.
 | `Render.StaticDraws` | counter | Of those, the static objects' draws (the ones in the tree). |
 | `Render.Moved` | counter | Of those, the ones that moved or changed this frame. On a frame where the list was built again, all of them. |
 | `Render.Culled` | counter | Of those, the ones outside the camera's view this frame. |
+| `Render.Drawn` | counter | Of those, the ones the camera's view drew this frame (`Render.Draws` less `Render.Culled`). |
+| `Render.PlanarReflectionDrawn` | counter | The objects the [water's planar reflections](../components/water.md#reflections) drew this frame, added up over the water heights in view. |
 | `Render.Batches` | marker | Choosing and sorting what the camera and the shadows draw this frame, `Render.Cull` included. |
 | `Render.Cull` | marker | Testing boxes against the sides of the camera's view and of the sun's cascades. |
 | `Render.RayScene` | marker | Choosing what ray tracing sees: objects near the camera, and big ones further away. |

@@ -34,5 +34,9 @@ The report then has a GPU WORK table, one row per main pass and a total:
 `mprof compare` compares them like any other counter (as `GpuWork.<pass>.<count>`), so a before/after pair of runs
 shows exactly which pass does more or less work.
 
+A water's planar reflection draws the scene a second time in a view of its own. Its work has two rows:
+`PlanarReflection.Shadows` (that view's own shadow maps) and `PlanarReflection.Scene` (everything else it draws). Add
+them up for the whole reflection.
+
 Counting has a cost on a software GPU (the passes it counts run slower there; on real GPUs it costs next to nothing),
 so it is off unless asked for, and the pass times of a counted run should only be compared with another counted run.
