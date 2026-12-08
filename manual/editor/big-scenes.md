@@ -62,6 +62,7 @@ or reflections.
 | `Render.Culled` | counter | Of those, the ones outside the camera's view this frame. |
 | `Render.Drawn` | counter | Of those, the ones the camera's view drew this frame (`Render.Draws` less `Render.Culled`). |
 | `Render.PlanarReflectionDrawn` | counter | The objects the [water's planar reflections](../components/water.md#reflections) drew this frame, added up over the water heights in view. |
+| `Render.PlanarReflectionsSkipped` | counter | Waters inside the view whose planar reflection was not drawn this frame, because walls hid them. |
 | `Render.Batches` | marker | Choosing and sorting what the camera and the shadows draw this frame, `Render.Cull` included. |
 | `Render.Cull` | marker | Testing boxes against the sides of the camera's view and of the sun's cascades. |
 | `Render.RayScene` | marker | Choosing what ray tracing sees: objects near the camera, and big ones further away. |

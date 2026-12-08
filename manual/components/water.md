@@ -192,7 +192,12 @@ costs much and shows little in a reflection: ambient occlusion, screen-space ref
 (they use the view's exposure). Waters at the same height share one reflection, so a lake and an ocean at sea level
 cost one; up to four heights per view get one, and any more use screen-space reflections. The water itself is not in
 its reflection. Objects and lamps that lie wholly under the water are left out of the mirrored view, since nothing of
-them could show in it. The profiler shows the mirrored view under `GPU.PlanarReflection` (and `Render.PlanarReflection`
+them could show in it.
+
+A planar reflection is only drawn for water that can be seen. Water inside the view but hidden behind walls (a pool
+two rooms away) shows no pixel, and after three such frames in a row its mirrored view is no longer drawn. When the
+water comes back into sight, it uses screen-space reflection for one frame, then its planar reflection again from the
+next. So a level can have planar water in one room without the rooms around it paying for it. The profiler shows the mirrored view under `GPU.PlanarReflection` (and `Render.PlanarReflection`
 on the CPU), and the water's own drawing under `GPU.Water`. `Render.PlanarReflectionDrawn` counts the objects the
 mirrored views drew, and with `--profile-gpu-work` their work is counted in two parts: `PlanarReflection.Shadows` (the
 mirrored view's own shadow maps) and `PlanarReflection.Scene` (the rest of it). See [Counting GPU work](../tools/gpu-work.md).
