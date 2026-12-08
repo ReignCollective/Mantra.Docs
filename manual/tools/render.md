@@ -38,15 +38,18 @@ too; otherwise they are left empty and a warning says so.
 | `--from <x,y,z>` `--to <x,y,z>` | | Place the camera by hand: its position, and the point it looks at. It keeps the scene camera's effects (reflections, anti-aliasing, bloom and so on) when the scene has a camera. |
 | `--fov <degrees>` | `60` | The field of view for `--from`. |
 | `--exposure <ev100>` | the camera's | Override the exposure. |
+| `--reflections <method>` | the camera's | The camera's [reflections](../components/reflections.md): `probes`, `screen`, `hybrid` or `rays`. |
 | `--lighting <mode>` | `lit` | `lit`, `unlit`, `headlight` (lit plus a light at the camera) or `lightcount` (the light heat map), `reflections` (where reflections come from) or `rayscene` (the ray scene; see [draw modes](../editor/draw-modes.md#the-ray-scene)). |
 | `--wireframe <mode>` | `off` | `off`, `overlay` (the edges of the visible triangles over the image) or `only` (the edges of every triangle alone, on a dark background). See [Scene view draw modes](../editor/draw-modes.md). |
 | `--anti-aliasing <mode>` | the project's | `none`, `fxaa`, `smaa`, `msaa2x`, `msaa4x`, `msaa8x` or `taa` (see [Graphics settings](../scripting/graphics.md#anti-aliasing)). Without it, the project's **Settings > Graphics** choice, else `msaa4x`. `--aa` for short. |
 | `--terrain <overlay>` | `none` | Draw a terrain overlay: `hillshade`, `slope` or `contours` (see [Terrain](../components/terrain.md#seeing-the-shape)). |
 | `--contours <meters>` | from the view | The contour spacing for `--terrain contours`. |
 | `--frames <n>` | `8` | Frames rendered before the image is kept, so anti-aliasing and auto exposure settle. |
+| `--move <dx,dy,dz>` | | Slide the camera this many meters each frame, still looking the same way, to see how effects that blend frames (anti-aliasing, reflections, fog) hold up in motion. |
+| `--keep <n>` | `1` | Write each of the last `n` frames (`name_1.png` to `name_n.png`) instead of only the last. With `--move`, a short sequence to compare frame by frame. |
 | `--simulate <seconds>` | `0` | Play the scene this long before the picture. |
 | `--project <folder>` | | The project, when the scene file is not inside one. |
 | `--verbose` | | Also print the graphics setup steps. |
 
-It prints one line naming the file it wrote. The exit code is 0 on success, 1 for a mistake in the options and 2 when
+It prints one line for each file it wrote. The exit code is 0 on success, 1 for a mistake in the options and 2 when
 the scene or the camera can't be found.

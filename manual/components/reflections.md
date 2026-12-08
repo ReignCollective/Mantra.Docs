@@ -96,11 +96,13 @@ What a ray hits is lit simply, which is what keeps rays cheap:
 - Terrain shows the color and material of its first layer only.
 
 Glossy surfaces trace one ray per traced pixel (two on High) in a slightly different direction each frame, and the
-frames are blended, so their reflections settle over a few frames after something moves. Where the camera and the
-surface stand still, many more frames are blended (about 30 on glossy surfaces), so still chrome and other glossy
-metal show a calm reflection instead of a shimmering one; when either moves, the blend shortens again so reflections
-do not trail. A mirror-smooth surface traces one exact ray and keeps a shorter blend that stays within what this frame
-sees, so something moving in a still mirror leaves no trail either.
+frames are blended. Each pixel counts how many frames its blend holds, up to about two dozen on glossy surfaces, so
+reflections settle quickly where something just came into view and stay calm where the surface has been in view a
+while; the count starts again at edges and wherever something new is uncovered. Each frame the blend is kept close to
+what the rays around it find, so it follows reflections that change, without jumping each time one ray catches a small
+bright light (which made chrome and other glossy metal shimmer). Where the camera and the surface stand still, nothing
+can have moved, so glossy surfaces simply keep blending. Mirror-smooth surfaces trace one exact ray and blend only a
+few frames, kept within what the rays around them find, so nothing trails in a mirror.
 
 ## What it costs
 
