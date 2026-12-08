@@ -239,8 +239,8 @@ editor, Play mode shows the game in the Game view, whatever these settings say.
 
 ## When a built game runs
 
-The game opens its window and shows the [BRUTAL](#licenses) logo for under three seconds while it loads its start scene,
-then plays it. The logo time isn't wasted: besides loading the scene, the game prepares the drawing setups (pipelines)
+The game opens its window and shows the Mantra logo, then the [BRUTAL](#licenses) logo, about two seconds each, while
+it loads its start scene, then plays it. The logo time isn't wasted: besides loading the scene, the game prepares the drawing setups (pipelines)
 its anti-aliasing needs (MSAA in particular), and the ones for water and see-through materials if the game has any, so
 the first frame of the game, and the first one to show water or glass, doesn't pause to make them. The graphics
 driver's compiled form of them is kept in the game's user data folder (`Cache/PipelineCache.bin`), so later runs
@@ -314,7 +314,8 @@ those files with the game.
 Mantra is built on the BRUTAL game development framework, whose license asks every game made with it to:
 
 - show the BRUTAL logo before gameplay starts. Every built game does this by itself: the logo and BRUTAL's copyright
-  line show on a black screen as the game starts, and it can't be turned off;
+  line show on a black screen as the game starts, right after a Mantra logo of the same width, and it can't be turned
+  off;
 - credit BRUTAL in the game's credits. If your game has a credits screen, add this line to it:
   *BRUTAL game development framework is Copyright (c) 2024 Ahwoo Limited.*;
 - ship its `NOTICE.txt`, which every build does.
