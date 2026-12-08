@@ -7,6 +7,19 @@ The dropdown at the left of its toolbar picks how the view draws the scene: lit 
 and more. See [Scene view draw modes](draw-modes.md). Beside it, the **Probes** menu outlines
 [probe volumes and reflection probes](../components/probes.md#seeing-probes-in-the-scene-view).
 
+## Exposure
+
+The Scene view is exposed like the game's camera, so the lit view looks like the game. The **Exposure** dropdown picks:
+
+- **Exposure: Camera** (the default): the game camera's exposure. When that camera is on
+  [auto exposure](../components/auto-exposure.md), the view adapts to what it sees, like the game does. When the scene
+  has no camera, the view adapts on its own, so a sunlit scene is not blown out.
+- **Exposure: Fixed**: the camera's Exposure value, never adapting (0 with no camera). Handy while you light a scene,
+  because the picture holds still as you change lights.
+
+The **Meter** button shows the [exposure meter](../components/auto-exposure.md#the-exposure-meter) over the view. Both
+are view settings, saved with the editor's layout, never in the scene.
+
 ## Moving the view
 
 | To | Do this |
