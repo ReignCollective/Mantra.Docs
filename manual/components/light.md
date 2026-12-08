@@ -18,7 +18,7 @@ Intensities are physical, the same units as glTF's lights:
 
 How bright that looks depends on the [Camera](camera.md)'s exposure. At the default exposure (EV100 0), a white surface
 facing a 3 lux light is close to display white; for a sunlit scene, raise the camera's `Exposure` to about 15, or use
-auto exposure.
+[auto exposure](auto-exposure.md).
 
 Point and spot light falls off with the inverse square of the distance, and is windowed to reach exactly 0 at
 `Range`: nothing beyond it is lit.

@@ -12,6 +12,8 @@
   href: render-textures.md
 - name: Camera
   href: camera.md
+- name: Auto exposure (eye adaptation)
+  href: auto-exposure.md
 - name: Reflections
   href: reflections.md
 - name: Light

@@ -14,6 +14,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Mesh Renderer](mesh-renderer.md) | Draws a mesh (built-in or from an FBX model) with a material. |
 | [Materials and textures](materials.md) | What surfaces are made of: lit or unlit, tiling, presets; texture formats (PNG, JPEG, TGA, BMP) and their wrap and filter settings. |
 | [Camera](camera.md) | What the player sees: projection, field of view, exposure, screen effects. |
+| [Auto exposure](auto-exposure.md) | The camera adapting to light like an eye: speeds, amount, metering. |
 | [Light](light.md) | Directional, point and spot lights in physical units, with hard or soft shadows. |
 | [Terrain and Terrain Collider](terrain.md) | Large or small ground from a height map: painted layers, holes for caves, generated hills, solid to physics. |
 | [Foliage](foliage.md) | Grass and trees painted onto a terrain, drawn by the GPU: wind, light through the blades, built-in plants. |

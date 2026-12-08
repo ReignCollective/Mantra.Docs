@@ -174,8 +174,12 @@ inspector shows a value, never how it is saved.
 | `[Color]` | A `Vector3` or `Vector4` | Edits it with a color picker. The value is linear RGB, 0 to 1 per channel (a `Vector4` has alpha in W). |
 | `[Range(0f, 1f)]` | A number | Edits it with a slider between the two values. Scripts can still set any value. |
 | `[Asset(".mat")]` | A `string` | Picks a file of the project with that extension (`.mat`, `.physmat`, `.fbx`, `.png`, `.hdr`, `.scene`...). |
-| `[Advanced]` | Any shown member | Moves it under a collapsed **Advanced** foldout at the end of the component. |
-| `[ShowWhen("Other", value)]` | Any shown member | Shows it only while the member named `Other` equals `value`. |
+| `[Advanced]` | Any shown member | Moves it under a collapsed **Advanced** foldout at the end of the component, or at the end of its group. |
+| `[Label("Text")]` | Any shown member | Shows it under this label instead of its name split into words. Scripts still use the name. |
+| `[Group("Name")]` | Any shown member | Puts it under a foldout called **Name**, with the other members of that group, where the group's first member is. `"Outer/Inner"` nests one foldout in another. `Closed = true` makes the group start closed. |
+| `[ShowWhen("Other", value)]` | Any shown member | Shows it only while the member named `Other` equals `value`. Give several values (`[ShowWhen("Other", a, b)]`) to show it for any of them, and several `[ShowWhen]` to need all of them. A group whose members are all hidden this way hides too. |
+
+The inspector remembers which foldouts are open, per component type.
 
 ```csharp
 using System.Numerics;
@@ -191,6 +195,17 @@ public class Guard : Component
     // Only meaningful for Random, so only shown then.
     [ShowWhen(nameof(Mode), PatrolMode.Random)]
     public int RandomSeed { get; set; } = 1;
+
+    // Only for the modes that turn around at the ends.
+    [ShowWhen(nameof(Mode), PatrolMode.PingPong, PatrolMode.Random)]
+    public float PauseAtEnds { get; set; } = 1f;
+
+    // Grouped under a "Hearing" foldout; the range only while hearing is on.
+    [Group("Hearing")]
+    public bool CanHear { get; set; } = true;
+
+    [Group("Hearing"), ShowWhen(nameof(CanHear), true), Label("Range")]
+    public float HearingRange { get; set; } = 12f;
 
     // A color picker; the value is linear RGB.
     [Color]
