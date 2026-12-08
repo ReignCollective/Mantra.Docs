@@ -354,7 +354,7 @@ Every Transform can have a parent and children: move the parent and the children
 | --- | --- |
 | `Name` | The name shown in the Hierarchy. Settable. |
 | `Layer` | 0 to 31. Physics uses layers to decide what collides with what and to filter raycasts. See [Collisions, triggers and raycasts](physics.md#layers). |
-| `IsStatic` | Marks an object that never moves (the **Static** checkbox in the Properties panel). Only static objects are seen by the light bake ([Probe Volume and Reflection Probe](../components/probes.md)). |
+| `IsStatic` | Marks an object that never moves (the **Static** checkbox in the Properties panel). Only static objects are seen by the light bake ([Probe Volume and Reflection Probe](../components/probes.md)), and the renderer keeps them in a tree so big scenes draw faster. A static object can still be moved, but each move while playing costs extra and the Console warns once per object. Changing `IsStatic` makes every view rebuild its list of draws, so don't change it every frame. See [Big scenes and performance](../editor/big-scenes.md#static). |
 | `Id` | A `Guid` saved with the scene; stays the same across saves, loads and Play. |
 | `InstanceId` | A small number, unique in the scene for this session only. |
 | `Scene` | The scene the object is in. |

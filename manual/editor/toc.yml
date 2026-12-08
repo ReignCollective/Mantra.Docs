@@ -8,6 +8,8 @@
   href: building.md
 - name: Saved profiler files
   href: profiler-files.md
+- name: Big scenes and performance
+  href: big-scenes.md
 - name: The Scene view
   href: scene-view.md
 - name: Scene view draw modes
