@@ -215,7 +215,7 @@ The file also holds the terrain's [foliage](foliage.md): grass density and place
 | `Layer1Color` .. `Layer4Color` | `Vector3` (color) | white | Multiplies the layer's colors (linear RGB). White keeps them as they are. |
 | `BuiltinSurfaces` | `bool` | `true` | Whether layers with no material use the built-in surfaces. Off, they are plain surfaces in the layer's color: set the colors for flat-shaded or stylized ground. A layer whose material is a built-in surface draws with it either way. |
 | `Layer1Size` .. `Layer4Size` | `float` | 4, 8, 4, 8 | How many meters the layer's textures span before they repeat. |
-| `CastShadows` | `bool` | `true` | Whether the terrain casts shadows from the sun. |
+| `CastShadows` | `bool` | `true` | Whether the terrain casts shadows from the sun. Its shadow is kept from frame to frame like a still object's: a camera that moves does not draw the sun's cascades again until their areas move. |
 | `Detail` | `float` (advanced) | `1` | How far each detail level reaches: 1 is the least detail that still blends seamlessly, 2 keeps full detail twice as far. Clamped to 1..4. |
 
 Only the GameObject's **position** places the terrain. A terrain is never rotated or scaled, so its heights stay in

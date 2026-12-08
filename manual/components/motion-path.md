@@ -12,7 +12,16 @@ that are close together) and is travelled in `Duration` seconds at a constant sp
 spaced.
 
 The Profiler's benchmarks play a path from start to end with the scene's main camera as the target, which makes a
-repeatable camera fly-through for measuring performance.
+repeatable camera fly-through for measuring performance: **File > Run Benchmark** in the Profiler panel, or from a
+terminal:
+
+    Mantra.Editor --benchmark "Walkthrough" --profile-size 1920x1080 --profile-out runs/before
+
+Every frame of a benchmark moves the game on by exactly 1/60 s, so a path with a `Duration` of 400 records 24,000
+frames on any machine. `--benchmark-duration <seconds>` plays the path in that many seconds for one run, without
+changing the scene: on a slow machine, `--benchmark-duration 20` sweeps the same route in 1,200 frames. The camera
+then moves faster than usual, so things that are redrawn as the camera moves (the sun's shadow cascades) are redrawn
+more often than at the path's own pace. Compare runs made at the same duration.
 
 ## Making a path in the editor
 
