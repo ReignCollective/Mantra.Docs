@@ -26,6 +26,11 @@ Graphics.TargetFrameRate = 144;              // 0 = unlimited
 Changes made from a script are not saved to the project: a game that wants to remember a player's choice saves it
 itself. In the editor they last until Stop; while stopped, the Scene and Game views use the project's settings.
 
+Editing the Graphics page while playing also changes that value in the running game, so you can compare quality or
+frame rate without stopping. Only the value you edit changes: the others keep whatever a script set. The edit is saved
+to the project as usual, so the next Play starts with it too. Picking **VSync** there also replaces a VSync choice made
+with the Game view's toggle.
+
 ## Anti-aliasing
 
 A 3D image is drawn one pixel at a time, so the edge of an object becomes a staircase that crawls as the camera moves.
