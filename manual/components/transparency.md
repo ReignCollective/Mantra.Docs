@@ -101,6 +101,11 @@ hologram inside it). **Sort Priority** fixes that: a lower priority is always dr
 whatever their distance. It is on the material, on each Mesh Renderer (`SortPriority`, added to the material's) and on
 each Particle System (under **Advanced**). It goes from -100 to 100.
 
+The `glass` [test scene](../tools/test-scenes.md) (**Debug > New Glass Layers Test**) lays out these cases side by
+side: glass behind glass, deep stacks, one long glass mesh, things inside a glass box, water behind glass, every blend
+mixed, and two cases sorting cannot get right (crossing panes, and frosted glass over smoke, which shows the smoke
+sharp).
+
 ## Shadows
 
 A **Normal** see-through object casts a shadow as see-through as it is: a half-clear pane casts about half a shadow,
