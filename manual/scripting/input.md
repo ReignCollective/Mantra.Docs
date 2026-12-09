@@ -220,6 +220,10 @@ public class DebugKeys : Component
 
 `Was...Pressed` and `Was...Released` are true for exactly one frame, so read them in `Update`, not `FixedUpdate`.
 
+In the editor, a playing game only gets the keyboard, mouse and gamepad while the Game view has focus. Clicking another
+panel releases everything the game saw held, as if the player let go (see
+[Where input goes](../editor/playing.md#where-input-goes)). `HasGamepad` stays true while it does.
+
 ## Not here yet
 
 To lock, confine or hide the mouse cursor, see [The mouse cursor](cursor.md). There is no way yet to rumble a gamepad,

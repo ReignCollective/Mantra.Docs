@@ -24,7 +24,7 @@ the game, and it still moves and clicks as usual: draw your own pointer at `Inpu
 ## What you ask for, and what is in effect
 
 `LockMode` and `Visible` are the game's wish. The player can always take the cursor back: by switching to another
-window, or, in the editor, by pressing Escape or clicking another panel. The wish stays set while they do, and it applies
+window, or, in the editor, by pressing Escape or clicking another panel (both take [all input](../editor/playing.md#where-input-goes) away from the game). The wish stays set while they do, and it applies
 again as soon as the game gets the cursor back. So:
 
 - Set `LockMode` and `Visible` when the game's state changes (a menu opens, play resumes), not every frame.
@@ -124,10 +124,11 @@ public class CustomPointer : Component
 
 The editor only lets a game hold or hide the cursor while it is playing and the Game view has focus:
 
-- **Escape** lets go of the cursor. The key still reaches the game too, so a game that opens its pause menu on Escape
-  works the same in the editor and in a build.
-- **Clicking the Game view** gives the cursor back to the game. When that click locks the cursor, the game does not
-  get the click, so taking the mouse back does not fire a shot.
+- **Escape** lets go of the cursor and takes focus away from the Game view, so the keyboard, mouse and gamepad stop
+  reaching the game until you click it again. The key still reaches the game too, so a game that opens its pause menu
+  on Escape works the same in the editor and in a build.
+- **Clicking the Game view** gives focus, and with it the cursor, back to the game. The game does not get that click,
+  so taking the mouse back does not fire a shot.
 - **Pause, Stop, or clicking another panel** let go of the cursor, and the game's wish applies again when you resume
   or click back into the Game view.
 - **Every Play starts from a free, visible cursor**, and Stop puts it back, whatever a script left it as.

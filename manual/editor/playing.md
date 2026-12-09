@@ -33,14 +33,29 @@ The banner counts what will be kept. Kept values are an ordinary edit: the scene
 **Edit > Undo** puts the old values back. Objects that were made while playing have nothing to go back to, so they
 cannot be kept.
 
-## Where the keyboard goes
+## Where input goes
 
-The dropdown in the Game view's toolbar decides what happens to the keyboard when you press Play:
+While you play in the editor, the game only gets input while the Game view has focus: its tab is the one showing, it
+is the panel you clicked last, and the editor window is in front. Then the keyboard, the mouse and the gamepad are all
+the game's, and editor shortcuts stay out of the way.
+
+- **Click another panel** (or its tab, or another window) to take input away from the game. The game sees every key
+  and button come up and the gamepad's sticks go back to rest, so the player stops walking and the camera stops
+  turning while you use the Properties panel or the Hierarchy.
+- **Press Escape** while the game has locked or hidden the cursor to do the same without clicking anything: the
+  cursor comes back and the mouse is yours. The game still gets that Escape press, so a pause menu that opens on Escape
+  works as in a build. While the cursor is free, Escape is just a key for the game.
+- **Click the Game view** to give input back to the game. That click only gives focus: the game does not see it, so
+  clicking back in never fires a shot or presses a button in the game's menu.
+
+The dropdown in the Game view's toolbar decides where focus goes when you press Play:
 
 - **Focus on Play** (the default): the Game view comes to the front, and opens if it was closed, and the game gets
-  your keys straight away. Editor shortcuts stay out of the way while the Game view has the keyboard.
-- **Play Unfocused**: the keyboard stays where it was, and the panel showing in front stays in front. Click the Game
-  view when you want the game to get your keys.
+  your input straight away.
+- **Play Unfocused**: focus stays where it was, and the panel showing in front stays in front. The game gets no
+  keyboard, mouse or gamepad until you click the Game view.
+
+A built game is not affected: it gets input whenever its window has focus.
 
 ## Maximize on Play
 
