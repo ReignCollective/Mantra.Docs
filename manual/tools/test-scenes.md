@@ -51,6 +51,13 @@ Every report also lists the graphics settings it measured on its `conditions` li
 **settings differ**: the runs measured different work, so a change may come from the setting rather than from the
 code. That is what you want when comparing two settings on purpose, and a warning when you meant to compare code.
 
+The `conditions` line also says whether the game's scripts ran: `Scripts=loaded`, `Scripts=none` (the project has
+no scripts), or why they did not, such as `Scripts=not loaded (still compiling)` or `Scripts=out of date (compile
+errors)` (an older build ran). A comparison of a run whose scripts ran with one whose scripts did not is called out
+as **settings differ** too. `Scripts.Sources` is a short hash of the scripts and how many there are
+(`Scripts.Sources=CAE99B3634FF, 3 files`): when it differs, the comparison lists it as a plain difference, since the
+script code is often the very thing you are comparing.
+
     # Ray-traced reflections at 1080p, Medium against High
     Mantra.Editor --profile-run 300 --profile-scene reflections --profile-size 1920x1080 --profile-out runs/medium
     Mantra.Editor --profile-run 300 --profile-scene reflections --profile-size 1920x1080 --profile-graphics quality=high --profile-out runs/high

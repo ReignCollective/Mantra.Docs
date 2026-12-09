@@ -30,6 +30,12 @@ Every benchmark runs under the same conditions, so two runs can be compared:
   [Same size, same settings](../tools/test-scenes.md#same-size-same-settings)). To measure another setting for one
   run without changing the project, use `--profile-graphics`.
 
+- **The game's scripts are built first.** If they are still compiling (right after the editor opens, or after you
+  changed a script), the benchmark waits for the build before it enters Play, and the Profiler panel says
+  "waiting for the scripts to compile". A run that played without them would measure less work than the game does:
+  objects your scripts move would stand still. If the scripts have compile errors, the benchmark fails with that
+  reason (from a terminal, the editor exits with code 2) instead of measuring the game without them.
+
 When the benchmark ends, the Game view's size and vsync go back to what they were.
 
 Every frame of a benchmark moves the game on by exactly 1/60 s, so a path with a `Duration` of 400 records 24,000
