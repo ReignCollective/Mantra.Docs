@@ -42,9 +42,10 @@ at 0.5 to 1 m.
 Give each room or space its own volume, sized to it: each then gets the spacing it needs, and no probe sits between
 two rooms. Where volumes overlap or touch, their light blends over the outer half cell of each.
 
-A scene can hold any number of volumes. A view uses up to 8 at a time: the ones nearest its camera, and a volume the
-camera is inside counts as nearest of all. In a building of many rooms that is the room the camera is in and the
-ones around it, and the choice follows the camera as it walks.
+A scene can hold any number of volumes. A view uses up to 64 at a time, which covers a whole level in most games.
+Past that, it uses the 64 nearest its camera (a volume the camera is inside counts as nearest of all), and the choice
+follows the camera as it walks. A volume left out has no baked light, so if one far away but still in sight lights
+up suddenly as you walk toward it, the scene has more than 64: merge small neighbouring volumes into one.
 
 ## Reflection Probe
 
@@ -63,6 +64,8 @@ The box is centered on the GameObject, `Size` meters across, aligned with the wo
 | `Bounds` | `(Vector3 Min, Vector3 Max)` | | The box's corners in world space. Read only. |
 
 It shows the sky only when the scene's reflections are set to Sky.
+
+A view uses up to 32 reflection probes at a time; past that, the 32 nearest its camera.
 
 ## Setting one up
 
