@@ -29,16 +29,16 @@ The inspector shows them under the camera's **Exposure** foldout by short names;
 
 | Setting | Property | Default | What it does |
 | --- | --- | --- | --- |
-| Min EV | `AutoExposureMin` | 4 | The darkest scene it adapts to, in EV100: the most it brightens. |
-| Max EV | `AutoExposureMax` | 7.5 | The brightest scene it adapts to, in EV100: the most it darkens. |
+| Min EV | `AutoExposureMin` | 6 | The darkest scene it adapts to, in EV100: the most it brightens. |
+| Max EV | `AutoExposureMax` | 14 | The brightest scene it adapts to, in EV100: the most it darkens. |
 | Brighten Speed | `AutoExposureBrightenSpeed` | 1.5 | How fast the picture brightens when the view gets darker. Roughly the share of the way it goes in 1/speed seconds: 1 gets about two thirds of the way in a second. |
 | Darken Speed | `AutoExposureDarkenSpeed` | 4 | How fast the picture darkens when the view gets brighter. Eyes are quicker at this than at seeing in the dark, so the default is faster. |
 | Amount | `AutoExposureAmount` | 1 | How far it corrects toward a normal brightness, from 0 to 1. |
 | Compensation | `AutoExposureCompensation` | 0 | Stops added at the end. Positive is brighter. |
 | Metering | `AutoExposureMetering` | Center Weighted | Which part of the view it looks at (see below). |
 | Metering Size | `AutoExposureMeteringSize` | 0.5 | Center Weighted and Spot: the size of the middle area, as a share of the view's height. |
-| Ignore Darkest | `AutoExposureIgnoreDarkest` | 0 | The share of the darkest pixels left out, so a black corner does not brighten everything. Under **Advanced**. |
-| Ignore Brightest | `AutoExposureIgnoreBrightest` | 0 | The share of the brightest pixels left out, so a lamp or the sun does not darken everything. Under **Advanced**. |
+| Ignore Darkest | `AutoExposureIgnoreDarkest` | 0.4 | The share of the darkest pixels left out, so a black corner does not brighten everything. Under **Advanced**. |
+| Ignore Brightest | `AutoExposureIgnoreBrightest` | 0.05 | The share of the brightest pixels left out, so a lamp or the sun does not darken everything. Under **Advanced**. |
 
 ### Amount
 
@@ -145,7 +145,10 @@ public class AdjustingEyes : Component
 - The Scene view copies the game camera's exposure settings, so it adapts the same way; its **Exposure: Fixed**
   setting holds it still instead (see [The Scene view](../editor/scene-view.md#exposure)).
 - Scenes saved before Brighten Speed, Darken Speed, Amount and Metering existed keep working as they did: their one
-  Speed becomes both speeds, Amount is 1, Metering is Whole View, Ignore Darkest is 0.4 and Ignore Brightest 0.05.
+  Speed becomes both speeds, Amount is 1 and Metering is Whole View.
   Scenes saved before Mode existed stay on Manual. Cameras in saved scenes keep the values they were saved with; only
   new cameras get the defaults above.
-  The Main Camera of a new scene starts on Manual at Exposure 0, which suits the new scene's dim light.
+  The defaults are tuned for real-world light, like a new [Light](light.md)'s: Min EV 6 keeps rooms darker than a
+  dim lamp-lit lounge dark, and Max EV 14 leaves a clear sky above a noon sun a little over-exposed but still blue.
+  A new scene starts in that daylight: a 100,000 lux sun, the built-in sky lighting the shade, and a Main Camera on
+  these defaults.
