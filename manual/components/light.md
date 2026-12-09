@@ -38,7 +38,7 @@ Point and spot light falls off with the inverse square of the distance, and is w
 | `InnerAngle` | `float` | `30` | Spot: the full angle in degrees of the cone's bright core. 0 to 179. |
 | `OuterAngle` | `float` | `45` | Spot: the full angle in degrees of the whole cone; nothing outside it is lit. 1 to 179. |
 | `Shadows` | `LightShadows` | `None` | `None`, `Hard` (sharp, edge smoothed) or `Soft` (sharp near the caster, softer further away, from `SourceSize`). |
-| `ShadowResolution` | `int` | `0` | Point and spot: the shadow map tile size in pixels, a power of two from 128 to 2048, or 0 for Auto (sized by how much of the view the light covers). A point light uses six tiles. Directional lights use the view's cascades instead. |
+| `ShadowResolution` | `int` | `0` | Point and spot: the shadow map tile size in pixels, one of 128, 256, 512, 1024 or 2048 (the inspector shows a dropdown of these), or 0 for Auto (sized by how much of the view the light covers). A script that sets another value gets the nearest size (300 becomes 256), and an older scene with such a value loads onto it. A point light uses six tiles. Directional lights use the view's cascades instead. `Light.ShadowResolutions` lists the sizes. |
 | `ShadowBias` | `float` | `1` | How far, in shadow map texels, a surface is moved toward the light before it is tested, against shadow "acne". 0 to 10. |
 | `NormalBias` | `float` | `1.5` | How far, in texels, a surface is moved out along its normal before it is tested. 0 to 10. |
 | `SourceSize` | `float` | `0.5` | How big the light is, which sets how soft `Soft` shadows get: the diameter in degrees as seen from the scene for a directional light (the sun is about 0.5), the radius in meters for point and spot lights. 0 to 20. |
