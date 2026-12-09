@@ -42,6 +42,22 @@ at 0.5 to 1 m.
 Give each room or space its own volume, sized to it: each then gets the spacing it needs, and no probe sits between
 two rooms. Where volumes overlap or touch, their light blends over the outer half cell of each.
 
+A volume counts on a surface only as much as its probes can see that surface. Where two volumes overlap, one whose
+probes are all behind a wall (or inside it) gives way to the one whose probes can see. Past its own box, a volume
+fades out where its probes cannot see, so a bright room's light stays out of a dark room on the other side of a
+thin wall, even when the bright room's grid is coarse.
+
+### Probes inside walls and floors
+
+A probe inside a static, solid object is left out by the bake: it shows as a black ball and lights nothing, and the
+probes around it fill in. That includes objects left open where nobody looks, such as a floor block with no
+underside, or a wall block with no end faces where it meets another wall: a probe that sees only the backs of an
+object's faces, and the open sides, counts as inside it. A room made as one mesh, with its walls facing in, is not
+solid: a probe in it sees the fronts of the walls and is baked as usual.
+
+Probe files baked by older versions of Mantra still load. Bake again to get the finer record of how far each probe
+can see, which keeps the light smooth along walls near a probe.
+
 A scene can hold any number of volumes. A view uses up to 64 at a time, which covers a whole level in most games.
 Past that, it uses the 64 nearest its camera (a volume the camera is inside counts as nearest of all), and the choice
 follows the camera as it walks. A volume left out has no baked light, so if one far away but still in sight lights
