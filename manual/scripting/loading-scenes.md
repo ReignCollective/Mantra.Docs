@@ -194,6 +194,41 @@ public class BossDefeated : Component
 Built-in assets (the built-in materials, skies, textures and terrain surfaces) are made once and always stay. In the
 Editor, opening another scene and stopping play free what only the scene that was open, or the play, used.
 
+## Seeing what loading cost
+
+`LoadStats` keeps running totals of the slow one-time work loading does, since the game started. The totals only
+grow, so take a reading before and after a load and subtract.
+
+| Member | What it counts |
+| --- | --- |
+| `LoadStats.PipelinesBuilt`, `LoadStats.PipelineMilliseconds` | GPU pipelines built, and the time that took. Each one asks the graphics driver to compile shaders; drivers keep what they compiled, so the same pipelines are much quicker on the next run. |
+| `LoadStats.PipelineCacheBytes` | The size of the pipeline cache kept from an earlier run (0: none, everything is compiled from scratch). |
+| `LoadStats.TexturesPrepared` | Textures that were decoded ahead on another core, ready when first drawn. |
+| `LoadStats.TexturesDecodedOnUse` | Textures that were not ready and were decoded on the main thread when first drawn. Each one makes that frame longer: load the place with `LoadSceneInBackground`, or `Assets.Preload` what you will show. |
+
+```csharp
+using Mantra.Engine;
+
+// Logs what the first frames after a place change cost.
+public class LoadCostLogger : Component
+{
+    private int _pipelines;
+    private int _lateTextures;
+
+    public void BeforeLoad()
+    {
+        _pipelines = LoadStats.PipelinesBuilt;
+        _lateTextures = LoadStats.TexturesDecodedOnUse;
+    }
+
+    public void AfterFirstFrames()
+    {
+        Debug.Log($"Pipelines built: {LoadStats.PipelinesBuilt - _pipelines}, " +
+                  $"textures decoded late: {LoadStats.TexturesDecodedOnUse - _lateTextures}");
+    }
+}
+```
+
 ## Common mistakes
 
 - **Unloading the old place first.** Until the new one arrives the player would see nothing. Unload the old place once
