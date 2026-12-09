@@ -4,6 +4,8 @@
   href: playing.md
 - name: Copying and pasting
   href: copy-paste.md
+- name: Editing several objects at once
+  href: multi-editing.md
 - name: Building your game
   href: building.md
 - name: Saved profiler files
