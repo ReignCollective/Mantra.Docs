@@ -29,6 +29,15 @@ are view settings, saved with the editor's layout, never in the scene.
 | Zoom | The mouse wheel, or Alt + right-drag |
 | Frame the selection | **F** |
 
+## Selecting objects
+
+Click an object to select it; Ctrl+click (or Shift+click) adds it to the selection or takes it out. A click selects
+the surface under the pointer, tested against the object's own triangles, so no collider is needed and a big model
+(a whole room imported as one mesh) only takes the clicks that land on it: from inside a room, a click on a desk
+selects the desk. Clicking where nothing is drawn, such as the sky, clears the selection.
+
+Objects made [unpickable in the Hierarchy](scene-visibility.md) are skipped: the click goes on to what is behind them.
+
 ## The View Gizmo
 
 The View Gizmo in the top-right corner of the Scene view always shows which way the world's axes point from where you
