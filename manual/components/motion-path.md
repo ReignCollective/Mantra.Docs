@@ -17,7 +17,20 @@ The Profiler's benchmarks play a path from start to end with the scene's main ca
 repeatable camera fly-through for measuring performance: **File > Run Benchmark** in the Profiler panel, or from a
 terminal:
 
-    Mantra.Editor --benchmark "Walkthrough" --profile-size 1920x1080 --profile-out runs/before
+    Mantra.Editor --benchmark "Walkthrough" --profile-out runs/before
+
+Every benchmark runs under the same conditions, so two runs can be compared:
+
+- The Game view comes to the front and renders at **1920 x 1080**, whatever the panel's size (a smaller panel shows
+  it shrunk). From a terminal, `--profile-size` picks another size, such as `640x360` on a slow machine.
+- **Vsync and every frame rate cap are off** (the game's Target FPS and the editor's frame limit), so frame times
+  measure the work, not the display's refresh.
+- The graphics settings are the project's (**Settings > Graphics**). They are saved with the capture and listed in
+  its report, and comparing two runs with different settings says so (see
+  [Same size, same settings](../tools/test-scenes.md#same-size-same-settings)). To measure another setting for one
+  run without changing the project, use `--profile-graphics`.
+
+When the benchmark ends, the Game view's size and vsync go back to what they were.
 
 Every frame of a benchmark moves the game on by exactly 1/60 s, so a path with a `Duration` of 400 records 24,000
 frames on any machine. `--benchmark-duration <seconds>` plays the path in that many seconds for one run, without
