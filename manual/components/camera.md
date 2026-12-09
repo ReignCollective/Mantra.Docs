@@ -37,22 +37,25 @@ how to tune it. In the inspector these are under the **Exposure** foldout, by sh
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `Exposure` | `float` | `0` | Manual exposure as EV100. Higher is darker: about 15 for direct sunlight (~100,000 lux), 7 for a lit interior, 0 for lights of a few lux. No exposure makes a scene with no light anything but black. On Auto, where it starts and what `AutoExposureAmount` holds it toward. |
-| `ExposureMode` | `ExposureMode` | `Manual` | `Manual` uses `Exposure`. `Auto` adapts to what the camera sees, starting from `Exposure`. |
-| `AutoExposureMin` | `float` | `-6` | Auto: the darkest scene it adapts to (EV100), the most it brightens. |
-| `AutoExposureMax` | `float` | `18` | Auto: the brightest scene it adapts to (EV100), the most it darkens. |
-| `AutoExposureBrightenSpeed` | `float` | `1` | Auto: how fast the picture brightens when the view gets darker (walking into a cave). 0 freezes it that way. |
-| `AutoExposureDarkenSpeed` | `float` | `3` | Auto: how fast the picture darkens when the view gets brighter (walking out into the sun). 0 freezes it that way. |
-| `AutoExposureAmount` | `float` | `0.7` | Auto: how far it corrects toward a normal brightness, 0 to 1. 1 always aims for middle grey, 0.5 goes half way from `Exposure`, 0 keeps `Exposure`. |
+| `ExposureMode` | `ExposureMode` | `Auto` | `Manual` uses `Exposure`. `Auto` adapts to what the camera sees, starting from `Exposure`. |
+| `AutoExposureMin` | `float` | `4` | Auto: the darkest scene it adapts to (EV100), the most it brightens. |
+| `AutoExposureMax` | `float` | `7.5` | Auto: the brightest scene it adapts to (EV100), the most it darkens. |
+| `AutoExposureBrightenSpeed` | `float` | `1.5` | Auto: how fast the picture brightens when the view gets darker (walking into a cave). 0 freezes it that way. |
+| `AutoExposureDarkenSpeed` | `float` | `4` | Auto: how fast the picture darkens when the view gets brighter (walking out into the sun). 0 freezes it that way. |
+| `AutoExposureAmount` | `float` | `1` | Auto: how far it corrects toward a normal brightness, 0 to 1. 1 always aims for middle grey, 0.5 goes half way from `Exposure`, 0 keeps `Exposure`. |
 | `AutoExposureCompensation` | `float` | `0` | Auto: stops added to what it measures; positive is brighter. |
 | `AutoExposureMetering` | `ExposureMetering` | `CenterWeighted` | Auto: which part of the view it looks at: `WholeView`, `CenterWeighted` or `Spot`. |
-| `AutoExposureMeteringSize` | `float` | `0.3` | Auto, Center Weighted and Spot: the size of the middle area, as a share of the view's height. |
-| `AutoExposureIgnoreDarkest` | `float` | `0.4` | Auto: the share of the darkest pixels left out. *Advanced.* |
-| `AutoExposureIgnoreBrightest` | `float` | `0.05` | Auto: the share of the brightest pixels left out. *Advanced.* |
+| `AutoExposureMeteringSize` | `float` | `0.5` | Auto, Center Weighted and Spot: the size of the middle area, as a share of the view's height. |
+| `AutoExposureIgnoreDarkest` | `float` | `0` | Auto: the share of the darkest pixels left out. *Advanced.* |
+| `AutoExposureIgnoreBrightest` | `float` | `0` | Auto: the share of the brightest pixels left out. *Advanced.* |
 | `CurrentExposure` | `float` | | Read only: the exposure (EV100) the camera's last frame was drawn with. `Exposure` on Manual. |
 | `TargetExposure` | `float` | | Read only: where auto exposure is heading, measured from the last frame. `Exposure` on Manual. |
 
 Scenes saved before Brighten Speed, Darken Speed, Amount and Metering existed keep working as they did: their one
-Speed becomes both speeds, Amount is 1 and Metering is Whole View.
+Speed becomes both speeds, Amount is 1, Metering is Whole View, Ignore Darkest is 0.4 and Ignore Brightest 0.05.
+Scenes saved before Mode existed stay on Manual. Cameras in saved scenes keep the values they were saved with; only
+new cameras get the defaults above.
+The Main Camera of a new scene starts on Manual at Exposure 0, which suits the new scene's dim light.
 
 ### Effects
 

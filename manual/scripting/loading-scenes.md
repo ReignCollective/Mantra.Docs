@@ -201,7 +201,8 @@ grow, so take a reading before and after a load and subtract.
 
 | Member | What it counts |
 | --- | --- |
-| `LoadStats.PipelinesBuilt`, `LoadStats.PipelineMilliseconds` | GPU pipelines built, and the time that took. Each one asks the graphics driver to compile shaders; drivers keep what they compiled, so the same pipelines are much quicker on the next run. |
+| `LoadStats.PipelinesBuilt`, `LoadStats.PipelineMilliseconds` | GPU pipelines built, and the time that took, added up over every thread that built them. Each one asks the graphics driver to compile shaders; drivers keep what they compiled, so the same pipelines are much quicker on the next run. |
+| `LoadStats.PipelineWaitMilliseconds` | How long the main thread waited for pipelines that worker threads were still building when a frame needed them. Most pipelines are started early on worker threads (at startup, while a built game's splash shows), so this is usually far below `PipelineMilliseconds`; this is the part that delays a frame. |
 | `LoadStats.PipelineCacheBytes` | The size of the pipeline cache kept from an earlier run (0: none, everything is compiled from scratch). |
 | `LoadStats.TexturesPrepared` | Textures that were decoded ahead on another core, ready when first drawn. |
 | `LoadStats.TexturesDecodedOnUse` | Textures that were not ready and were decoded on the main thread when first drawn. Each one makes that frame longer: load the place with `LoadSceneInBackground`, or `Assets.Preload` what you will show. |
@@ -213,17 +214,20 @@ using Mantra.Engine;
 public class LoadCostLogger : Component
 {
     private int _pipelines;
+    private double _pipelineWait;
     private int _lateTextures;
 
     public void BeforeLoad()
     {
         _pipelines = LoadStats.PipelinesBuilt;
+        _pipelineWait = LoadStats.PipelineWaitMilliseconds;
         _lateTextures = LoadStats.TexturesDecodedOnUse;
     }
 
     public void AfterFirstFrames()
     {
         Debug.Log($"Pipelines built: {LoadStats.PipelinesBuilt - _pipelines}, " +
+                  $"waited for them: {LoadStats.PipelineWaitMilliseconds - _pipelineWait:0} ms, " +
                   $"textures decoded late: {LoadStats.TexturesDecodedOnUse - _lateTextures}");
     }
 }
