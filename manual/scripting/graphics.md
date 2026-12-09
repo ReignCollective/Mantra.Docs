@@ -111,16 +111,16 @@ softening can go. In the editor it is **Settings > Graphics > Shadows > Soft Sha
 | `Low` | 8 samples per pixel; the blur stops growing at 16 shadow map texels (a few centimeters near the camera), so the shadows of a big sun or a big lamp look sharper than they should. | The cheapest. |
 | `Medium` | 16 samples; wide blurs are read from smaller copies of the shadow maps, so the blur keeps growing with the light's size and the distance from the caster, up to 8 times Low's limit. The default. | About Low's cost where shadows are fairly sharp, a little more where they are very soft. The smaller copies are remade when a shadow map is redrawn, and take about a third of the shadow maps' memory (about 22 MB for a soft sun and 22 MB for soft lamps). |
 | `High` | As Medium, with 32 samples for the blur: smoother, less grainy wide shadows. | More than Medium where shadows are very soft. |
-| `RayTraced` | The sun's soft shadows are traced: rays from each pixel toward the sun's disk find what is in the way. Every shadow is exactly as soft as the sun's size and the distance to its caster make it, even where casters overlap, and stays sharp where it touches. Other lights use High. Without a GPU that can trace rays, it is High. | See [Ray-traced sun shadows](#ray-traced-sun-shadows). |
+| `RayTraced` | The soft shadows of the sun and of up to four point and spot lights are traced: rays from each pixel toward the light find what is in the way. Every shadow is exactly as soft as the light's size and the distance to its caster make it, even where casters overlap, and stays sharp where it touches. Other lights use High. Without a GPU that can trace rays, it is High. | See [Ray-traced shadows](#ray-traced-shadows). |
 
 Very soft shadows at Medium and High show a fine grain; with [TAA](#anti-aliasing) the grain changes every frame and
 blends away. Hard shadows (`Shadows = Hard`) are the same at every level, and planar water reflections always draw
 their shadows as Low.
 
-### Ray-traced sun shadows
+### Ray-traced shadows
 
 At `RayTraced`, each frame sends one shadow ray from every pixel the camera sees toward a random point of the sun's
-disk. **Ray Tracing Quality** (`Graphics.RayTracingQuality`) sets how many pixels get one: one in 16 at Low, one in 4
+disk, and one toward each traced lamp (a disk as wide as its **Source Size**, facing the pixel). **Ray Tracing Quality** (`Graphics.RayTracingQuality`) sets how many pixels get one: one in 16 at Low, one in 4
 at Medium, all of them at High. The rays of the last frames are blended, and then blurred as wide as the penumbra is
 at that spot, so the result is smooth.
 
@@ -131,18 +131,24 @@ grass and trees, see-through objects and everything else keep casting through th
 shadows are combined. So a scene of meshes gets fully traced shadows, and a landscape still gets the shadows of its
 hills and plants.
 
+The traced lamps are the four point and spot lights with `Soft` shadows that cover the most of the view (a lamp keeps
+its place while it stays among them). The others keep their shadow maps at High. A traced lamp still draws its shadow
+maps, for see-through surfaces, particles and fog; when something it lights cannot be hit by rays, that thing is drawn
+into a second set of its shadow maps, which the traced shadow is combined with.
+
 What it costs:
 
 - The rays themselves, and blending and blurring them (the Profiler's **GPU.RayShadows** and
-  **GPU.RayShadows.Denoise**), plus keeping the ray scene up to date (**GPU.RayScene**), which ray-traced reflections
+  **GPU.RayShadows.Denoise** for the sun, **GPU.RayLampShadows** and **GPU.RayLampShadows.Denoise** for the lamps),
+  plus keeping the ray scene up to date (**GPU.RayScene**), which ray-traced reflections
   share.
 - A second set of sun shadow maps for what rays cannot hit: about 86 MB more memory, and the terrain and plants are
   drawn into it again when they change. Grass swaying in the wind changes them every frame, so in a meadow this
-  second set costs about as much as the first (**GPU.Shadows**). The rays' own images take about 25 MB at 1080p.
+  second set costs about as much as the first (**GPU.Shadows**). The rays' own images take about 25 MB at 1080p, and
+  the lamps' about 40 MB more (at Medium Ray Tracing Quality).
 - The lit pass gets a little cheaper, since it reads the rays' result rather than filtering the shadow maps.
 - To compare, profile your scene at High and at Ray Traced on the graphics card you are aiming at.
-- Ray Traced only changes the sun. Point and spot lights, see-through surfaces, particles, fog and water reflections
-  read the shadow maps at High.
+- See-through surfaces, particles, fog and water reflections still read the shadow maps at High.
 
 <!-- fragment -->
 ```csharp

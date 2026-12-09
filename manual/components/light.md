@@ -63,8 +63,8 @@ clamped, and so on.
   shadows do (a pole's shadow is crisp at its foot and blurred at its tip). How soft they get depends on `SourceSize`:
   a sun of a few degrees, or a lamp with a big shade, gives broad soft shadows. The game-wide
   [Soft Shadows setting](../scripting/graphics.md#soft-shadows) decides how far the softening may go and what it costs:
-  at **Low** it stops growing early, so big lights look less soft than they should, and at **Ray Traced** the sun's
-  soft shadows are traced with rays. **Debug > New Soft Shadows Test**
+  at **Low** it stops growing early, so big lights look less soft than they should, and at **Ray Traced** the soft
+  shadows of the sun and of the four lamps that cover the most of the view are traced with rays. **Debug > New Soft Shadows Test**
   (`softshadows` in the [test scenes](../tools/test-scenes.md)) shows it on a pole, a table and a shelf.
 - A directional light's shadows reach `ShadowDistance` meters from the camera, 100 by default. Past it the light is
   not shadowed at all, so the far end of a very large hall is lit as if it had no roof: set the distance to the
