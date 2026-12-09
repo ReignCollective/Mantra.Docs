@@ -27,6 +27,52 @@ When nothing is remembered, for example in a project you just copied or cloned w
 opens the scene in `Assets/Scenes` that was saved most recently. A project with no saved scenes opens a new, unsaved
 scene.
 
+## How long opening takes
+
+When the editor has started and drawn its scene, the status bar says how long that took, for example "Ready in 4.2 s".
+The editor also writes each step to the project's `Library/Profiler/startup.txt`:
+
+```text
+Ready in 4.21 s (the editor drawn, with its scene)
+  .NET start                  0.06 s
+  Window and UI               0.30 s
+  Project and panels          0.35 s
+  Scripts (last build)        0.02 s
+  Open scene                  0.89 s
+  Scene renderer              0.70 s
+  Prepare pipelines           0.90 s
+  Other setup                 0.02 s
+  First frame                 0.97 s
+
+GPU pipelines: 58 built in 1.42 s; the cache kept from earlier runs had 3.1 MB
+Textures: 33 decoded ahead on other cores, 0 decoded when first drawn
+Scripts: loaded the last build (no script changed since)
+```
+
+- **Open scene** reads the scene file and waits for its models, textures, sky and terrains, which are read and decoded
+  on all your processor's cores meanwhile.
+- **Scene renderer**, **Prepare pipelines** and part of **First frame** are mostly GPU pipelines: the graphics driver
+  compiles the engine's shaders for your graphics card. The driver keeps what it compiled, so later starts are much
+  faster than the first one, and after a driver update or a new version of Mantra (whose shaders changed) it compiles
+  them again. The "cache" line says whether a kept cache was found.
+- **Textures decoded when first drawn** should be 0 after a normal start. Each one there made the first frame wait.
+
+The file is rewritten at every start (the scripts line is filled in once a build that was still running finishes). It
+is a good thing to attach when you report that opening is slow.
+
+### What is kept between starts
+
+The editor keeps work that comes out the same every time in the project's `Library` folder, so the next start skips
+it:
+
+| Kept in | What it is |
+| --- | --- |
+| `Library/ImportCache` | Imported models, and skies worked out for lighting. Made again when the source file changes. |
+| `Library/BuiltinCache` | The built-in terrain surfaces (rock, dirt, snow, grass), which take several seconds of processor time to make. |
+| `Library/ScriptAssemblies` | Your compiled scripts. If no script (and no Mantra assembly they use) changed since the last build, and that build had no errors or warnings, the editor loads it at once instead of building again, so **Play** works straight away. Any change builds them as before. |
+
+Deleting the `Library` folder is always safe: everything in it is made again, at the cost of a slower next start.
+
 ## Making a new project
 
 Choose **File > New Project...** and fill in:
