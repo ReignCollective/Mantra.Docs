@@ -52,10 +52,13 @@ clamped, and so on.
 - Many lights are cheap with Forward+ rendering, but every shadow-casting light costs shadow map draws. Give shadows to
   the lights that need them.
 - A directional light's shadows are kept from frame to frame. Objects that stand still are drawn into them once; only
-  objects that moved in the last 30 frames, and swaying plants, are drawn again every frame. They are drawn in full again
-  while the sun turns or the camera moves, and once when an object starts or stops moving. So a still camera with a
-  still sun (a menu, a puzzle board, a cutscene shot) costs the least. A sun that turns every frame (a day and night
-  cycle) redraws them every frame; turning it in small steps every few frames keeps most of the saving.
+  objects that moved in the last 30 frames, and swaying plants, are drawn again every frame. They are drawn in full
+  again while the sun turns or the camera moves, and once when an object starts or stops moving. When a quick camera
+  move makes several cascades want a new place at once, the nearest moves at once and the far ones one a frame, as
+  long as the place each has still covers its part of the view (so their shadows stay right while they wait). So a
+  still camera with a still sun (a menu, a puzzle board, a cutscene shot) costs the least. A sun that turns every
+  frame (a day and night cycle) redraws them every frame; turning it in small steps every few frames keeps most of the
+  saving.
 - A directional light's shadows reach `ShadowDistance` meters from the camera, 100 by default. Past it the light is
   not shadowed at all, so the far end of a very large hall is lit as if it had no roof: set the distance to the
   longest view. The same four cascades cover the whole distance, so a longer one makes the shadows near the camera a
