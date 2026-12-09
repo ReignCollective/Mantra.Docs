@@ -205,6 +205,7 @@ grow, so take a reading before and after a load and subtract.
 | `LoadStats.PipelineWaitMilliseconds` | How long the main thread waited for pipelines that worker threads were still building when a frame needed them. Most pipelines are started early on worker threads (at startup, while a built game's splash shows), so this is usually far below `PipelineMilliseconds`; this is the part that delays a frame. |
 | `LoadStats.PipelineCacheBytes` | The size of the pipeline cache kept from an earlier run (0: none, everything is compiled from scratch). |
 | `LoadStats.TexturesPrepared` | Textures that were decoded ahead on another core, ready when first drawn. |
+| `LoadStats.TexturesFromCache` | Textures read back already decoded from the editor's `Library/ImportCache/Textures` instead of decoded from their files (always 0 in a built game, which decodes them). |
 | `LoadStats.TexturesDecodedOnUse` | Textures that were not ready and were decoded on the main thread when first drawn. Each one makes that frame longer: load the place with `LoadSceneInBackground`, or `Assets.Preload` what you will show. |
 
 ```csharp

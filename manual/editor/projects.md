@@ -56,7 +56,7 @@ The editor answered from 1.31 s, while the scene opened in the background
   First frame with it         1.25 s
 
 GPU pipelines: 58 built, 4.10 s of work (on worker threads, several at once), the main thread waited 0.05 s for them; the cache kept from earlier runs had 3.1 MB
-Textures: 33 decoded ahead on other cores, 0 decoded when first drawn
+Textures: 33 decoded ahead on other cores, 0 decoded when first drawn; 33 read back from Library/ImportCache/Textures
 Scripts: loaded the last build (no script changed since)
 ```
 
@@ -82,6 +82,7 @@ it:
 | Kept in | What it is |
 | --- | --- |
 | `Library/ImportCache` | Imported models, and skies worked out for lighting. Made again when the source file changes. |
+| `Library/ImportCache/Textures` | Your textures, decoded. Reading one back is quicker than decoding its PNG or JPEG again. An entry is made the first time a texture is decoded, and is used only while the texture's file is unchanged: edit the file and it is decoded and kept again. Import settings such as Max Size apply after, so changing them needs no new entry. It takes roughly the size of the PNG files again (27 MB for 21 MB of PNGs). Entries of deleted textures stay until you delete the folder. |
 | `Library/BuiltinCache` | The built-in terrain surfaces (rock, dirt, snow, grass), which take several seconds of processor time to make. |
 | `Library/ScriptAssemblies` | Your compiled scripts. If no script (and no Mantra assembly they use) changed since the last build, and that build had no errors or warnings, the editor loads it at once instead of building again, so **Play** works straight away. Any change builds them as before. |
 
