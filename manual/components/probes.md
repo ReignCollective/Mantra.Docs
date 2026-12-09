@@ -52,7 +52,8 @@ thin wall, even when the bright room's grid is coarse.
 A probe inside a static, solid object is left out by the bake: it shows as a black ball and lights nothing, and the
 probes around it fill in. That includes objects left open where nobody looks, such as a floor block with no
 underside, or a wall block with no end faces where it meets another wall: a probe that sees only the backs of an
-object's faces, and the open sides, counts as inside it. A room made as one mesh, with its walls facing in, is not
+object's faces, and openings on one side of it, counts as inside it. A shell open on opposite sides (a building's
+outer walls with no roof and no floor) is not solid: a probe inside it is baked as usual. A room made as one mesh, with its walls facing in, is not
 solid: a probe in it sees the fronts of the walls and is baked as usual.
 
 Probe files baked by older versions of Mantra still load. Bake again to get the finer record of how far each probe
