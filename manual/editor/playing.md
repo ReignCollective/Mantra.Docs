@@ -10,13 +10,31 @@ Hold the pointer over a button to see its name.
 | Stop (square) | Ends the game and puts the scenes back the way they were before Play. |
 
 The game runs in the **Game** view. Changes you make while playing are thrown away at Stop, so you can experiment
-freely.
+freely, and you can undo them while you play (see [Undo while playing](#undo-while-playing)).
 
 ## Knowing you are playing
 
 While the game runs, the gaps around and between the panels turn blue, and a line beside the buttons reads
 **Playing: changes go back on Stop**. It is easy to start tuning a light while playing and forget; the tint is there
 so you notice before the values are lost. **Settings > Editor > Play Mode** turns the tint off or changes its color.
+
+## Undo while playing
+
+**Edit > Undo** (Ctrl+Z) and **Edit > Redo** (Ctrl+Y or Ctrl+Shift+Z) work while the game runs. Edits made while
+playing get an undo history of their own, which starts empty at Play: Undo takes back only what you changed since
+Play, in the running game, and never reaches the edits you made before it.
+
+At Stop the play history is thrown away with the rest of the play changes, and the history from before Play is back
+exactly as you left it, so the next Undo takes back your last edit from before Play.
+
+- **Asset edits stay.** Materials and other asset files are not part of the play copy, so a change to one made while
+  playing is still there after Stop. Those steps (the ones you did not undo while playing) move into the history from
+  before Play, so you can still undo them after Stop.
+- **The game keeps its keys.** While the Game view has focus, Ctrl+Z goes to the game, not to Undo. Click another
+  panel first, or use the Edit menu.
+- **Scripts change things too.** Undo puts back the value you edited, but a script that sets it every frame will set
+  it again at once.
+- Terrain sculpting, painting and foliage are not available while playing, as before.
 
 ## Keeping values after Stop
 
