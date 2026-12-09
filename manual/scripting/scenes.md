@@ -164,6 +164,40 @@ preload. Preloading something that is already loaded costs almost nothing, and `
 preloads are still at work. What a preload loaded stays loaded, even when no scene uses it yet, until
 `Assets.UnloadUnused()` (see [Freeing what nothing uses](loading-scenes.md#freeing-what-nothing-uses)).
 
+### Following a preload
+
+`Assets.BeginPreload(scene, priority)` preloads a scene's assets like `Assets.Preload(scene)`, and gives back an
+`AssetPreload` to follow and steer it, for a loading bar or a menu that says how far it has got:
+
+| Member | What it does |
+| --- | --- |
+| `Progress` | From 0 to 1: reading and decoding on other cores, then putting it on the graphics card. Only goes up. |
+| `IsDone`, `Task` | Whether it has ended, and a task to `await` (or `yield return`). |
+| `Priority` | How much of each frame it may use for the graphics card: `LoadPriority.Background` (the default, as `Assets.Preload`) or `LoadPriority.LoadingScreen`. Can be changed while it works. |
+| `Cancel()` | Stops it: nothing more goes to the graphics card for it, and its task is cancelled. |
+
+```csharp
+using Mantra.Engine;
+
+// Gets the next level's assets ready while the menu is up, with a bar that fills as it goes.
+public class LevelMenu : Component
+{
+    public SceneReference NextLevel { get; set; }
+    public Image? LoadingBar { get; set; }   // a Filled image
+
+    protected override async void Start()
+    {
+        AssetPreload preload = Assets.BeginPreload(NextLevel, LoadPriority.LoadingScreen);
+        while (!preload.IsDone)
+        {
+            if (LoadingBar is not null)
+                LoadingBar.FillAmount = preload.Progress;
+            await Wait.NextFrame();
+        }
+    }
+}
+```
+
 ## References between scenes
 
 While the game runs, a field can point at an object in any loaded scene, and `Scene.Destroy` destroys an object of any
