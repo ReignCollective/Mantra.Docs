@@ -66,9 +66,13 @@ How it works: when a view has refractive glass in sight, it copies the lit scene
 after drawing it, with a few blurred smaller copies, and glass looks into that copy. So:
 
 - Glass shows only what is **on screen**. Near the edges of the screen, what would come from off screen shows unbent.
-- A see-through thing **behind** refractive glass (another pane, smoke, a hologram) shows through it, but **unbent**
-  and not blurred, because it is drawn after the copy. Glass in front of glass is fine for windows; avoid frosted glass
-  over particles that must look blurred.
+- A see-through thing **behind** refractive glass (a plain pane, smoke, a hologram) shows through it, but **unbent**
+  and not blurred, because it is drawn after the copy. That is fine for windows; avoid frosted glass over particles
+  that must look blurred.
+- Refractive glass (or [water](water.md)) **behind** refractive glass is seen properly, bent, blurred and tinted by
+  both: where the near glass covers the far one on screen, the view copies the lit scene again just before it (a
+  frosted meeting-room wall in front of a fish tank). That costs one more copy each time, up to 4 a frame; the
+  profiler counts them under `Render.SceneColorCopies` and times them under `GPU.SceneColor`.
 - If the bent view would show something that is in front of the glass, the glass shows what is straight behind it
   instead, so nothing in front of the glass appears in it.
 - **Two Sided** refractive glass is passed through twice (its far side, then its near side), so a ball's Thickness
@@ -85,7 +89,10 @@ one object out without a material of its own. Many objects can share a material 
 ## Draw order
 
 See-through things are drawn after every solid surface and the sky, one object at a time, from the farthest to the
-nearest (by the center of each object's bounds), so nearer ones blend over farther ones. Particle systems are sorted
+nearest, so nearer ones blend over farther ones. An object's distance is that of the nearest point of its bounds, or,
+when the camera is inside its bounds, of where the view leaves them. So one mesh that holds every window of a building
+still draws after the desks and their contact shadows seen through it, and a glass court around the camera draws after
+what stands in the court in front of its far wall. Particle systems are sorted
 in the same list, so smoke drifting between two glass panes is drawn between them. [Water](water.md) is drawn in the same list too:
 see-through objects wholly under a water's surface come before it (they show through it), everything else after it.
 
