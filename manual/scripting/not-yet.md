@@ -7,7 +7,7 @@ feature around them. The second column says what to do today.
 | --- | --- |
 | Tags | Find objects by name or component instead (see [Finding objects](gameobjects.md#finding-objects-in-the-scene)). |
 | Mouse-over and click messages on objects | Raycast from the camera yourself. |
-| Header and tooltip attributes for the inspector | None yet (`[Range]` exists: see [Inspector fields](inspector-fields.md)). |
+| Header attributes for the inspector | None yet (`[Group]`, `[ToolTip]` and `[Range]` exist: see [Inspector fields](inspector-fields.md)). |
 | Gamepad rumble, several gamepads | None yet. (Locking and hiding the cursor: see [The mouse cursor](cursor.md).) |
 | Animation | Not in the engine yet. (Audio and particles are in: see [Audio Source and Audio Listener](../components/audio.md) and [Particle System](../components/particle-system.md).) |
 | Sound around corners, echoes and reverb | Not yet. [Acoustics](../components/acoustics.md) muffles sound through walls; paths around corners and room sound come next. |

@@ -185,6 +185,7 @@ inspector shows a value, never how it is saved.
 | `[Label("Text")]` | Any shown member | Shows it under this label instead of its name split into words. Scripts still use the name. |
 | `[Group("Name")]` | Any shown member | Puts it under a foldout called **Name**, with the other members of that group, where the group's first member is. `"Outer/Inner"` nests one foldout in another. `Closed = true` makes the group start closed. |
 | `[ShowWhen("Other", value)]` | Any shown member | Shows it only while the member named `Other` equals `value`. Give several values (`[ShowWhen("Other", a, b)]`) to show it for any of them, and several `[ShowWhen]` to need all of them. A group whose members are all hidden this way hides too. |
+| `[ToolTip("Text")]` | Any shown member | Shows the text when the pointer rests on the member's row: what it does, or the unit it is measured in. `\n` starts a new line. `[ToolTip("Text", "Other", a, b)]` shows it only while the member named `Other` equals `a` or `b`; give several and the first that holds is shown, with a plain `[ToolTip("Text")]` as the fallback (also used while several selected objects disagree on `Other`). |
 
 The inspector remembers which foldouts are open, per component type.
 
@@ -203,8 +204,11 @@ public class Guard : Component
     [ShowWhen(nameof(Mode), PatrolMode.Random)]
     public int RandomSeed { get; set; } = 1;
 
-    // Only for the modes that turn around at the ends.
+    // Only for the modes that turn around at the ends, with a tooltip that follows the mode (the way a
+    // light's Intensity names its unit for the light's type).
     [ShowWhen(nameof(Mode), PatrolMode.PingPong, PatrolMode.Random)]
+    [ToolTip("Seconds to wait at each end before turning back.", nameof(Mode), PatrolMode.PingPong)]
+    [ToolTip("Seconds to wait at each end before picking the next waypoint.", nameof(Mode), PatrolMode.Random)]
     public float PauseAtEnds { get; set; } = 1f;
 
     // Grouped under a "Hearing" foldout; the range only while hearing is on.
@@ -212,6 +216,7 @@ public class Guard : Component
     public bool CanHear { get; set; } = true;
 
     [Group("Hearing"), ShowWhen(nameof(CanHear), true), Label("Range")]
+    [ToolTip("How far away the guard hears footsteps, in meters.")]
     public float HearingRange { get; set; } = 12f;
 
     // A color picker; the value is linear RGB.
