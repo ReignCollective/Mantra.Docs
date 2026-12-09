@@ -41,7 +41,7 @@ before it records, so each run starts from a settled heap and runs before and af
 `--profile-graphics` changes one of the game-wide [graphics settings](../scripting/graphics.md) for the run only, as
 `setting=value`, as many times as you need: `Reflections` (`ProbesAndSky`, `ScreenSpace`, `Hybrid`, `RayTraced`),
 `RayTracingQuality` (`Low`, `Medium`, `High`; `Quality` for short), `WaterReflections`, `AntiAliasing` and
-`SoftShadows` (`Low`, `Medium`, `High`). The
+`SoftShadows` (`Low`, `Medium`, `High`, `RayTraced`). The
 project's **Settings > Graphics** page stays as it was.
 
     # Ray-traced reflections at 1080p, Medium against High
