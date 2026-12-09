@@ -194,13 +194,20 @@ cost one; up to four heights per view get one, and any more use screen-space ref
 its reflection. Objects and lamps that lie wholly under the water are left out of the mirrored view, since nothing of
 them could show in it.
 
+The mirrored view only draws the part of the picture its water covers on screen (with a little room for the waves),
+so a small pool in a big room costs a small view: fewer objects pass its culling and fewer pixels are drawn, at the
+same sharpness. A lake that fills most of the screen gets the whole view. The mirrored view draws no sun shadow maps
+of its own either: it uses the camera's, from the frame before, so the reflection of a sunlit wall keeps its shadows
+for no extra drawing. Something that moves shows its shadow in the reflection one frame late, and a point the
+camera's shadow maps do not reach (behind the camera, far off) is lit by the sun without a shadow in the reflection.
+
 A planar reflection is only drawn for water that can be seen. Water inside the view but hidden behind walls (a pool
 two rooms away) shows no pixel, and after three such frames in a row its mirrored view is no longer drawn. When the
 water comes back into sight, it uses screen-space reflection for one frame, then its planar reflection again from the
 next. So a level can have planar water in one room without the rooms around it paying for it. The profiler shows the mirrored view under `GPU.PlanarReflection` (and `Render.PlanarReflection`
 on the CPU), and the water's own drawing under `GPU.Water`. `Render.PlanarReflectionDrawn` counts the objects the
 mirrored views drew, and with `--profile-gpu-work` their work is counted in two parts: `PlanarReflection.Shadows` (the
-mirrored view's own shadow maps) and `PlanarReflection.Scene` (the rest of it). See [Counting GPU work](../tools/gpu-work.md).
+mirrored view's own shadow maps, now only those of point and spot lights) and `PlanarReflection.Scene` (the rest of it). See [Counting GPU work](../tools/gpu-work.md).
 
 `Graphics.WaterReflections` caps every water's reflections for the whole game, for a quality option in a settings menu:
 each water reflects as its own **Reflections** asks, but no better than the cap. From the best to the cheapest:
