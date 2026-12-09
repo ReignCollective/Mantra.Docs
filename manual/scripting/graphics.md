@@ -1,7 +1,7 @@
 # Graphics settings
 
 The **Graphics** page of the Settings panel holds what the game starts with: how edges are smoothed (anti-aliasing),
-vsync, a frame rate cap and the best reflections water may use. They are saved with the project in `ProjectSettings/Graphics.json`. The static `Graphics`
+vsync, a frame rate cap, the best reflections water may use and how soft shadows are drawn. They are saved with the project in `ProjectSettings/Graphics.json`. The static `Graphics`
 class changes them while the game runs, for an options menu.
 
 | Member of `Graphics` | What it is |
@@ -12,6 +12,7 @@ class changes them while the game runs, for an options menu.
 | `WaterReflections` | The best reflections any [water](../components/water.md) may use: `Planar` (the default: each water's own setting), `RayTraced`, `ScreenSpace` or `ProbesAndSky`. |
 | `Reflections` | The best reflections any camera may use: a `ReflectionMethod` (`ProbesAndSky`, `ScreenSpace`, `Hybrid` or `RayTraced`, the default: each camera's own setting). See [Reflections](../components/reflections.md). |
 | `RayTracingQuality` | How much work ray-traced reflections may do: `Low`, `Medium` (the default) or `High`. |
+| `SoftShadows` | How lights with `Soft` shadows draw them: a `SoftShadowQuality`, `Low`, `Medium` (the default) or `High`. See [Soft shadows](#soft-shadows). |
 | `RayTracingSupported` | Whether the GPU can trace rays, so that `Hybrid` and `RayTraced` are more than `ScreenSpace`. Read-only. |
 | `MaxMsaaSamples` | The most MSAA samples the graphics card can do (1, 2, 4 or 8). Read-only. |
 | `Changed` | An event raised when any of these settings changes. |
@@ -97,6 +98,27 @@ better than `Graphics.WaterReflections`. In the editor, the Settings panel's **G
 Graphics.WaterReflections = WaterReflections.ScreenSpace;   // Low: no water draws the scene twice
 Graphics.WaterReflections = WaterReflections.RayTraced;     // Medium: planar waters trace rays instead
 Graphics.WaterReflections = WaterReflections.Planar;        // High: each water as it asks
+```
+
+## Soft shadows
+
+A light whose `Shadows` is `Soft` gives shadows that are sharp where they touch their caster and softer further away,
+by the light's `SourceSize` (see [Light](../components/light.md#notes)). `Graphics.SoftShadows` decides how far that
+softening can go. In the editor it is **Settings > Graphics > Shadows > Soft Shadows**.
+
+| `SoftShadowQuality` | What it does | Cost |
+| --- | --- | --- |
+| `Low` | 8 samples per pixel; the blur stops growing at 16 shadow map texels (a few centimeters near the camera), so the shadows of a big sun or a big lamp look sharper than they should. | The cheapest. |
+| `Medium` | 16 samples; wide blurs are read from smaller copies of the shadow maps, so the blur keeps growing with the light's size and the distance from the caster, up to 8 times Low's limit. The default. | About Low's cost where shadows are fairly sharp, a little more where they are very soft. The smaller copies are remade when a shadow map is redrawn, and take about a third of the shadow maps' memory (about 22 MB for a soft sun and 22 MB for soft lamps). |
+| `High` | As Medium, with 32 samples for the blur: smoother, less grainy wide shadows. | More than Medium where shadows are very soft. |
+
+Very soft shadows at Medium and High show a fine grain; with [TAA](#anti-aliasing) the grain changes every frame and
+blends away. Hard shadows (`Shadows = Hard`) are the same at every level, and planar water reflections always draw
+their shadows as Low.
+
+<!-- fragment -->
+```csharp
+Graphics.SoftShadows = SoftShadowQuality.Low;   // for slow graphics cards
 ```
 
 ## Frame rate and vsync

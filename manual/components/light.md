@@ -59,6 +59,12 @@ clamped, and so on.
   still camera with a still sun (a menu, a puzzle board, a cutscene shot) costs the least. A sun that turns every
   frame (a day and night cycle) redraws them every frame; turning it in small steps every few frames keeps most of the
   saving.
+- `Soft` shadows are sharp where the shadow touches its caster and grow softer the further they fall from it, as real
+  shadows do (a pole's shadow is crisp at its foot and blurred at its tip). How soft they get depends on `SourceSize`:
+  a sun of a few degrees, or a lamp with a big shade, gives broad soft shadows. The game-wide
+  [Soft Shadows setting](../scripting/graphics.md#soft-shadows) decides how far the softening may go and what it costs:
+  at **Low** it stops growing early, so big lights look less soft than they should. **Debug > New Soft Shadows Test**
+  (`softshadows` in the [test scenes](../tools/test-scenes.md)) shows it on a pole, a table and a shelf.
 - A directional light's shadows reach `ShadowDistance` meters from the camera, 100 by default. Past it the light is
   not shadowed at all, so the far end of a very large hall is lit as if it had no roof: set the distance to the
   longest view. The same four cascades cover the whole distance, so a longer one makes the shadows near the camera a
