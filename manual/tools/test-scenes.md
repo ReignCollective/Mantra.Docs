@@ -44,6 +44,13 @@ before it records, so each run starts from a settled heap and runs before and af
 `SoftShadows` (`Low`, `Medium`, `High`, `RayTraced`). The
 project's **Settings > Graphics** page stays as it was.
 
+Every report also lists the graphics settings it measured on its `conditions` line (`Graphics.AntiAliasing=Msaa4x`,
+`Graphics.SoftShadows=Medium`, `Graphics.Reflections=...`, `Graphics.WaterReflections=...`,
+`Graphics.RayTracingQuality=...`), next to `Present` (vsync or not) and the view sizes. When you compare two runs
+(`--profile-compare`, `mprof compare` or **File > Compare With**), any of these that differ are called out as
+**settings differ**: the runs measured different work, so a change may come from the setting rather than from the
+code. That is what you want when comparing two settings on purpose, and a warning when you meant to compare code.
+
     # Ray-traced reflections at 1080p, Medium against High
     Mantra.Editor --profile-run 300 --profile-scene reflections --profile-size 1920x1080 --profile-out runs/medium
     Mantra.Editor --profile-run 300 --profile-scene reflections --profile-size 1920x1080 --profile-graphics quality=high --profile-out runs/high
