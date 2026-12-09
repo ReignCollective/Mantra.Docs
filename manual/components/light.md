@@ -20,6 +20,10 @@ New lights start at real-world brightness: a directional light at 100,000 lux (t
 at 1,000 cd (a bright ceiling lamp). Changing a light's `Type` while its `Intensity` is still the old type's default
 moves it to the new type's default; an intensity you chose stays.
 
+Rest the pointer on **Intensity** in the Properties panel to see its unit for the light's type, with real-world
+examples. The **Scene Lighting** panel's sky **Intensity** and a material's emissive
+**Intensity** (in nits) have tooltips like it.
+
 How bright that looks depends on the [Camera](camera.md)'s exposure. New cameras use [auto exposure](auto-exposure.md)
 tuned for these values: sunlit scenes settle around EV 14, lamp-lit rooms around EV 6 to 8. With a Manual exposure
 of EV100 0, a white surface facing a 3 lux light is close to display white; for a sunlit scene, use about 15.
