@@ -94,6 +94,20 @@ A view uses up to 32 reflection probes at a time; past that, the 32 nearest its 
    ([below](#sky-light-daylight-from-the-sky)).
 4. Press **Bake** in the Scene Lighting panel. The status bar shows the bake's progress.
 
+### While it bakes
+
+The editor keeps working during a bake: you can look around, select and edit objects, and even press Play.
+
+- The bake works on a **copy of the scene made when you pressed Bake**. Changes you make while it runs are not part
+  of this bake: bake again to include them.
+- The bake's button reads **Cancel** while it runs. Cancelling keeps the scene's baked files as they were.
+- New baked files replace the old ones only when the bake finishes, so the scene shows its old baked light until
+  then. The probes then point at the new files, so the scene has unsaved changes: save it to keep them.
+- Opening another scene cancels the bake.
+- The editor runs slower while it bakes: the bake takes a share of each frame, at least half when the editor is
+  slow. Bake time is mostly the GPU drawing each probe's views, so a faster GPU bakes faster. The work of turning
+  those views into light runs on the other CPU cores.
+
 ## Seeing probes in the Scene view
 
 The Scene view outlines every probe volume and reflection probe in the scene, so you can see what each one covers
