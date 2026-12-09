@@ -48,6 +48,11 @@ public class Enemy : Component
 }
 ```
 
+A number field shows what the component actually keeps. If a setter clamps or rounds, as `AttackRange` does above,
+dragging the label, typing or pressing Up and Down stops at the setter's limits, and the field never shows a value the
+property refused. Typed text is left alone while you type, and turns into the kept value when you press Enter or click
+elsewhere.
+
 The label is the member's name with spaces before capitals: `MoveSpeed` shows as **Move Speed**. A field named
 `_scoreValue` shows as **_score Value**, so prefer properties, or give the field a clean saved name with
 `[SerializeField(Name = "ScoreValue")]`.
@@ -65,6 +70,7 @@ The label is the member's name with spaces before capitals: `MoveSpeed` shows as
 | `Vector3` marked `[Color]` | A color swatch and picker (linear RGB) |
 | `Vector4` marked `[Color]` | A color swatch and picker with alpha (linear RGB, alpha in W) |
 | A number marked `[Range(min, max)]` | A slider with a number field, both kept between min and max |
+| An `int` marked `[Choices(...)]` | A dropdown of just those values |
 | `string` marked `[Asset(".ext")]` | A list of the project's files with that extension |
 | `SceneReference` | A slot for a scene file: drag one from the Assets panel, or pick it from a list. See [Scenes and the world](scenes.md#scene-fields) |
 | `GameObject` | A list of the scene's objects, then the project's prefabs, to pick from |
@@ -173,6 +179,7 @@ inspector shows a value, never how it is saved.
 | `[Hidden]` | Any saved member | Keeps it out of the inspector only: it is still saved and loaded. |
 | `[Color]` | A `Vector3` or `Vector4` | Edits it with a color picker. The value is linear RGB, 0 to 1 per channel (a `Vector4` has alpha in W). |
 | `[Range(0f, 1f)]` | A number | Edits it with a slider between the two values. Scripts can still set any value. |
+| `[Choices(0, 128, 256)]` | An `int` | Edits it with a dropdown of only these values. Add `[ChoiceLabel(0, "Auto")]` to show a value as text instead of the number. Scripts can still set any value: snap it in the setter if only these are valid. |
 | `[Asset(".mat")]` | A `string` | Picks a file of the project with that extension (`.mat`, `.physmat`, `.fbx`, `.png`, `.hdr`, `.scene`...). |
 | `[Advanced]` | Any shown member | Moves it under a collapsed **Advanced** foldout at the end of the component, or at the end of its group. |
 | `[Label("Text")]` | Any shown member | Shows it under this label instead of its name split into words. Scripts still use the name. |
@@ -221,6 +228,15 @@ public class Guard : Component
 
     [Advanced]
     public bool DrawDebugPath { get; set; }
+
+    // A dropdown of fixed values: Off, 2, 4 or 8. The setter snaps anything else a script sets.
+    private int _waypointCount = 4;
+    [Choices(0, 2, 4, 8), ChoiceLabel(0, "Off")]
+    public int WaypointCount
+    {
+        get => _waypointCount;
+        set => _waypointCount = value <= 0 ? 0 : value <= 2 ? 2 : value <= 4 ? 4 : 8;
+    }
 }
 ```
 
