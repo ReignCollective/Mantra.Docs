@@ -68,6 +68,8 @@ or reflections.
 | `Render.RayScene` | marker | Choosing what ray tracing sees: objects near the camera, and big ones further away. |
 | `Lighting.Shadows.Plan` | marker | Keeping track of which objects cast shadows and which moved. |
 | `Lighting.Shadows.Cascades` | marker | Placing the sun's cascades around the camera. |
+| `Lighting.SunCascadesRedrawn` | counter | The sun's cascades drawn in full this frame (the others were kept from earlier frames). |
+| `Lighting.SunCascadesWaiting` | counter | Far cascades that want a new place but kept the one they have this frame, waiting for their turn to be drawn again (one a frame, so a quick camera move does not draw all four in one frame). |
 | `Lighting.LocalLights` | marker | Choosing the lamps in view, and which of their shadows to draw again. |
 | `GPU.Shadows` | GPU pass | Drawing the shadows that changed: the GPU's side of all the above. |
 
