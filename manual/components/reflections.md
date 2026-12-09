@@ -47,9 +47,8 @@ menu can lower it at runtime. **Ray Tracing Quality** on the same page decides h
 
 | | Low | Medium (default) | High |
 | --- | --- | --- | --- |
-| Rays | One for every 16 pixels | One for every 4 pixels | One for every pixel |
-| Glossy surfaces | One ray | One ray | Two rays |
-| Surfaces traced | Roughness up to 0.3 | Up to 0.5 | Up to 0.7 |
+| Rays | One for every 16 pixels | One for every 4 pixels | One for every 4 pixels |
+| Surfaces traced | Roughness up to 0.3 | Up to 0.5 | Up to 0.6 |
 | How far rays go | 60 m | 150 m | 500 m |
 | The sun's shadows in reflections | No | Yes | Yes |
 | Point and spot lights in reflections | No | No | Yes, with shadows |
