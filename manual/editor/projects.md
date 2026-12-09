@@ -29,31 +29,44 @@ scene.
 
 ## How long opening takes
 
-When the editor has started and drawn its scene, the status bar says how long that took, for example "Ready in 4.2 s".
-The editor also writes each step to the project's `Library/Profiler/startup.txt`:
+When you open a project, the editor appears and answers straight away while the scene you had open last loads in the
+background. The Scene view says "Opening "Office"... 40%" and the window title "Opening Office...". Meanwhile the menus,
+the Assets panel, the Console and Settings work, and you can open another scene or project instead (the wait stops
+there). The Hierarchy, Properties, Scene Lighting and the Scene view wait, and so do Play and Save, because the scene
+isn't in yet. Everything the scene uses is read and decoded on all your processor's cores and put on the graphics
+card a part each frame; once it is all there, the scene's objects are made, which takes a moment, and it appears
+complete, with nothing popping in. The scenes that were open alongside it come back with it.
+
+When the scene is shown, the status bar says how long that took, for example "Ready in 4.2 s, the editor answered
+from 1.3 s". The editor also writes each step to the project's `Library/Profiler/startup.txt`:
 
 ```text
-Ready in 3.86 s (the editor drawn, with its scene)
+Ready in 4.21 s (the editor drawn, with its scene)
+The editor answered from 1.31 s, while the scene opened in the background
   .NET start                  0.06 s
   Window and UI               0.30 s
   Project and panels          0.35 s
   Scene renderer              0.40 s
   Scripts (last build)        0.02 s
-  Open scene                  0.89 s
+  Open scene                  0.03 s
   Other setup                 0.02 s
-  First frame                 1.82 s
+  First frame                 0.13 s
+  Loading the scene           1.40 s
+  Making its objects          0.25 s
+  First frame with it         1.25 s
 
 GPU pipelines: 58 built, 4.10 s of work (on worker threads, several at once), the main thread waited 0.05 s for them; the cache kept from earlier runs had 3.1 MB
 Textures: 33 decoded ahead on other cores, 0 decoded when first drawn
 Scripts: loaded the last build (no script changed since)
 ```
 
-- **Open scene** reads the scene file and waits for its models, textures, sky and terrains, which are read and decoded
-  on all your processor's cores meanwhile.
+- The steps up to **First frame** come before the editor answers. **Loading the scene** is the wait while the scene's
+  models, textures, sky and terrains are read, decoded and put on the graphics card, with the editor answering.
+  **Making its objects** builds the scene itself, and **First frame with it** is the first frame that draws it.
 - **GPU pipelines** are the graphics driver compiling the engine's shaders for your graphics card. The editor starts
   them before it opens the scene and builds many at once on worker threads, using all your processor's cores, while
   the scene loads. The "of work" figure adds up every thread's time, so it can be longer than the whole start; what
-  matters is how long the main thread **waited** for them, which shows up in **First frame**. The driver keeps what it
+  matters is how long the main thread **waited** for them, which shows up in the first frames. The driver keeps what it
   compiled, so later starts are much faster than the first one, and after a driver update or a new version of Mantra
   (whose shaders changed) it compiles them again. The "cache" part says whether a kept cache was found.
 - **Textures decoded when first drawn** should be 0 after a normal start. Each one there made the first frame wait.
