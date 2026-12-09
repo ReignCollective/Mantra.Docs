@@ -33,28 +33,29 @@ When the editor has started and drawn its scene, the status bar says how long th
 The editor also writes each step to the project's `Library/Profiler/startup.txt`:
 
 ```text
-Ready in 4.21 s (the editor drawn, with its scene)
+Ready in 3.86 s (the editor drawn, with its scene)
   .NET start                  0.06 s
   Window and UI               0.30 s
   Project and panels          0.35 s
+  Scene renderer              0.40 s
   Scripts (last build)        0.02 s
   Open scene                  0.89 s
-  Scene renderer              0.70 s
-  Prepare pipelines           0.90 s
   Other setup                 0.02 s
-  First frame                 0.97 s
+  First frame                 1.82 s
 
-GPU pipelines: 58 built in 1.42 s; the cache kept from earlier runs had 3.1 MB
+GPU pipelines: 58 built, 4.10 s of work (on worker threads, several at once), the main thread waited 0.05 s for them; the cache kept from earlier runs had 3.1 MB
 Textures: 33 decoded ahead on other cores, 0 decoded when first drawn
 Scripts: loaded the last build (no script changed since)
 ```
 
 - **Open scene** reads the scene file and waits for its models, textures, sky and terrains, which are read and decoded
   on all your processor's cores meanwhile.
-- **Scene renderer**, **Prepare pipelines** and part of **First frame** are mostly GPU pipelines: the graphics driver
-  compiles the engine's shaders for your graphics card. The driver keeps what it compiled, so later starts are much
-  faster than the first one, and after a driver update or a new version of Mantra (whose shaders changed) it compiles
-  them again. The "cache" line says whether a kept cache was found.
+- **GPU pipelines** are the graphics driver compiling the engine's shaders for your graphics card. The editor starts
+  them before it opens the scene and builds many at once on worker threads, using all your processor's cores, while
+  the scene loads. The "of work" figure adds up every thread's time, so it can be longer than the whole start; what
+  matters is how long the main thread **waited** for them, which shows up in **First frame**. The driver keeps what it
+  compiled, so later starts are much faster than the first one, and after a driver update or a new version of Mantra
+  (whose shaders changed) it compiles them again. The "cache" part says whether a kept cache was found.
 - **Textures decoded when first drawn** should be 0 after a normal start. Each one there made the first frame wait.
 
 The file is rewritten at every start (the scripts line is filled in once a build that was still running finishes). It
