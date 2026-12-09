@@ -1,15 +1,17 @@
 # Motion Path
 
-Moves another object (the `Target`) smoothly along a path through points in the scene, at an even speed: a camera
-fly-through, a moving platform, a patrol, a train on a track.
+Moves another object (the `Target`) smoothly along a path through points in the scene: a camera fly-through, a moving platform, a patrol, a train on a track.
 
 The path's **nodes are the children of the Motion Path's object**, in their order in the Hierarchy. So a node is
 moved, rotated, added, removed and reordered like any other object, and the Scene view draws the curve through them.
 Inactive children are skipped. A node can carry a [Path Node](#path-node) component for settings of its own.
 
 The curve passes through every node (a centripetal Catmull-Rom spline, which never loops or overshoots between nodes
-that are close together) and is travelled in `Duration` seconds at a constant speed, however unevenly the nodes are
-spaced.
+that are close together) and is travelled in `Duration` seconds. By default the speed is even all the way, however
+unevenly the nodes are spaced. To linger over one stretch and hurry through another, give nodes a
+[Path Node](#path-node) with a `Speed`: a multiple of the even speed (0.25 is a quarter as fast, 4 is four times as
+fast), blended smoothly from node to node. The whole path still takes `Duration`, so slowing one stretch makes the rest
+go faster; `BaseSpeed` tells you the meters per second at a Speed of 1.
 
 The Profiler's benchmarks play a path from start to end with the scene's main camera as the target, which makes a
 repeatable camera fly-through for measuring performance: **File > Run Benchmark** in the Profiler panel, or from a
@@ -22,6 +24,10 @@ frames on any machine. `--benchmark-duration <seconds>` plays the path in that m
 changing the scene: on a slow machine, `--benchmark-duration 20` sweeps the same route in 1,200 frames. The camera
 then moves faster than usual, so things that are redrawn as the camera moves (the sun's shadow cascades) are redrawn
 more often than at the path's own pace. Compare runs made at the same duration.
+
+A benchmark path usually wants both: slow over the places that test something (a water surface's reflection, a dark
+room for eye adaptation, a room full of particles) and fast along the corridors between them. Set a low `Speed` on the
+nodes of those places and a high one on the rest, then set `Duration` to the run time you want.
 
 ## Making a path in the editor
 
@@ -54,6 +60,7 @@ more often than at the path's own pace. Compare runs made at the same duration.
 | `IsFinished` | `bool` | True once a `Once` path has reached its end (until it is played again). |
 | `NodeCount` | `int` | The number of nodes (active children). |
 | `Length` | `float` | The path's length in meters (0 with fewer than two nodes). |
+| `BaseSpeed` | `float` | Meters per second where a node's `Speed` is 1 (the even speed when no node sets one). 0 with fewer than two nodes. |
 
 ## Methods and events
 
@@ -65,6 +72,7 @@ more often than at the path's own pace. Compare runs made at the same duration.
 | `Evaluate(float seconds)` | Where the path is at that time, as a `PathPose` (`Position`, `Rotation`, `FieldOfView`), without moving anything. `null` with no nodes. |
 | `GetNodes(List<Transform> into)` | Fills the list with the nodes, in order. |
 | `GetCurve(List<Vector3> into, int perSegment = 16)` | Points along the curve, for drawing it. |
+| `GetCurve(List<Vector3> into, List<float>? speeds, int perSegment = 16)` | The same, and the `Speed` multiple at each point. |
 | `event Action<MotionPath> Finished` | Raised when a `Once` path reaches its end. |
 
 `PathPose.FieldOfView` is `NaN` when no node sets a field of view.
@@ -76,6 +84,10 @@ An optional component on a node (a child of the path object).
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `FieldOfView` | `float` | `0` | The target camera's field of view, in degrees, at this node; blended between nodes. 0 leaves it as it is. Nodes without one blend between the nearest nodes that have one. |
+| `Speed` | `float` | `1` | How fast the target goes at this node, as a multiple of the path's even speed, from 0.05 to 20 (`PathNode.MinSpeed`, `PathNode.MaxSpeed`); blended smoothly to the next node's. Nodes without a Path Node count as 1. The path still takes `Duration` in all. |
+
+When some nodes have a `Speed` other than 1, the Scene view tints the curve: orange where it is slower (fully orange
+at a quarter speed), violet where it is faster (fully violet at four times).
 
 ## Examples
 
@@ -213,7 +225,7 @@ public class PlaceAlongPath : Component
 
         for (int i = 0; i < Count; i++)
         {
-            // Even spacing along the length: the path is travelled at a constant speed.
+            // Even spacing along the length: with no node Speed set, the path is travelled at an even speed.
             float seconds = path.Duration * i / Math.Max(1, Count - 1);
             if (path.Evaluate(seconds) is not { } pose)
                 return;
@@ -266,3 +278,36 @@ public class ZoomPath : Component
 ```
 
 The nodes keep their default rotation here, so the camera looks along +Z all the way; rotate the nodes to aim it.
+
+### Slow over the good bits
+
+Node speeds make one path linger where it matters and hurry elsewhere, in the same total time:
+
+```csharp
+using System.Collections.Generic;
+using Mantra.Engine;
+
+// Slows a path down to a quarter speed over the nodes named in Linger, and runs four times as fast everywhere else.
+// Put it on the path object.
+public class LingerAtShowcases : Component
+{
+    public string Linger { get; set; } = "Node 3,Node 4";
+
+    protected override void Awake()
+    {
+        if (GameObject.GetComponent<MotionPath>() is not { } path)
+            return;
+
+        var slow = new HashSet<string>(Linger.Split(','));
+        var nodes = new List<Transform>();
+        path.GetNodes(nodes);
+        foreach (Transform node in nodes)
+        {
+            PathNode settings = node.GameObject.GetComponent<PathNode>() ?? node.GameObject.AddComponent<PathNode>();
+            settings.Speed = slow.Contains(node.GameObject.Name) ? 0.25f : 4f;
+        }
+
+        Debug.Log($"Slow stretches move at {path.BaseSpeed * 0.25f:0.0} m/s, the rest at {path.BaseSpeed * 4f:0.0} m/s");
+    }
+}
+```
