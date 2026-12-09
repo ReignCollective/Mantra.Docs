@@ -19,7 +19,7 @@ are in local space, so the Transform's position, rotation and scale place them i
 | `EmissiveIntensity` | `float` | `0` | Multiplies `EmissiveColor`: luminance in nits, like a material's (1 shows close to white at the default exposure). |
 | `CastShadows` | `bool` | `true` | Whether the mesh casts shadows from lights that have them. |
 | `ReceiveShadows` | `bool` | `true` | Whether shadows (and contact shadows) fall on the mesh. |
-| `VisibleInReflections` | `bool` | `true` | Whether the mesh shows in ray-traced reflections. Turn it off for small details that would never be seen in one. See [The ray scene](../editor/draw-modes.md#the-ray-scene). |
+| `VisibleInReflections` | `bool` | `true` | Whether the mesh shows in ray-traced reflections, and casts [ray-traced sun shadows](../scripting/graphics.md#ray-traced-sun-shadows) (when it is off, its shadow comes from the shadow maps). Turn it off for small details that would never be seen in a reflection. See [The ray scene](../editor/draw-modes.md#the-ray-scene). |
 | `Alpha` | `float` | `1` | How see-through this object is, 0 to 1, multiplied with its material's alpha. Below 1 any material draws see-through, fading everything; see [Fading any object](transparency.md#fading-any-object). Kept to 8 bits. |
 | `SortPriority` | `int` | `0` | Added to the material's Sort Priority when the object is drawn see-through: lower is drawn before (behind) higher. See [Draw order](transparency.md#draw-order). |
 
