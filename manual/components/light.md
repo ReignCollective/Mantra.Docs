@@ -16,9 +16,13 @@ Intensities are physical, the same units as glTF's lights:
 - A **point** or **spot** light's `Intensity` is luminous intensity in **candela**: how bright it is in a direction.
   A candle is about 1 cd; a 60 W bulb about 70 cd.
 
-How bright that looks depends on the [Camera](camera.md)'s exposure. At the default exposure (EV100 0), a white surface
-facing a 3 lux light is close to display white; for a sunlit scene, raise the camera's `Exposure` to about 15, or use
-[auto exposure](auto-exposure.md).
+New lights start at real-world brightness: a directional light at 100,000 lux (the noon sun), a point or spot light
+at 1,000 cd (a bright ceiling lamp). Changing a light's `Type` while its `Intensity` is still the old type's default
+moves it to the new type's default; an intensity you chose stays.
+
+How bright that looks depends on the [Camera](camera.md)'s exposure. New cameras use [auto exposure](auto-exposure.md)
+tuned for these values: sunlit scenes settle around EV 14, lamp-lit rooms around EV 6 to 8. With a Manual exposure
+of EV100 0, a white surface facing a 3 lux light is close to display white; for a sunlit scene, use about 15.
 
 Point and spot light falls off with the inverse square of the distance, and is windowed to reach exactly 0 at
 `Range`: nothing beyond it is lit.
@@ -29,7 +33,7 @@ Point and spot light falls off with the inverse square of the distance, and is w
 | --- | --- | --- | --- |
 | `Type` | `LightType` | `Directional` | `Directional` (parallel rays, like the sun; position does not matter), `Point` (every direction from its position) or `Spot` (a cone along +Z). |
 | `Color` | `Vector3` (color) | `(1, 1, 1)` | Linear RGB, usually 0 to 1 per channel; brightness goes in `Intensity`. Never negative. |
-| `Intensity` | `float` | `3` | Lux for a directional light, candela for point and spot lights. 0 is off; never negative. |
+| `Intensity` | `float` | `100000` (directional), `1000` (point, spot) | Lux for a directional light, candela for point and spot lights. 0 is off; never negative. |
 | `Range` | `float` | `10` | Point and spot: the distance in meters at which the light reaches 0. At least 0.01. |
 | `InnerAngle` | `float` | `30` | Spot: the full angle in degrees of the cone's bright core. 0 to 179. |
 | `OuterAngle` | `float` | `45` | Spot: the full angle in degrees of the whole cone; nothing outside it is lit. 1 to 179. |
