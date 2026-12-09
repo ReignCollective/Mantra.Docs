@@ -2,6 +2,8 @@
   href: projects.md
 - name: Playing your game in the editor
   href: playing.md
+- name: Game view screenshots
+  href: screenshots.md
 - name: Copying and pasting
   href: copy-paste.md
 - name: Editing several objects at once

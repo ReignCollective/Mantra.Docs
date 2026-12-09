@@ -134,8 +134,12 @@ A binding is text of the form `Kind/Name`. Names are not case sensitive.
 
 Key names are those of the `KeyCode` enum: the letters `A` to `Z`, the digits `D0` to `D9`, `F1` to `F12`, `Space`,
 `Enter`, `Escape`, `Tab`, `Backspace`, `Left`, `Right`, `Up`, `Down`, `LeftShift`, `RightShift`, `LeftControl`,
-`RightControl`, `LeftAlt`, `RightAlt` and the rest. Keys are physical positions: `Key/W` is the key where W is on a
-US keyboard, whatever it types on the player's layout.
+`RightControl`, `LeftAlt`, `RightAlt`, `PrintScreen` and the rest. Keys are physical positions: `Key/W` is the key
+where W is on a US keyboard, whatever it types on the player's layout.
+
+`PrintScreen` is special on Windows: the system keeps the key's press to itself, so the game sees the press and the
+release together, in the same frame, when the key comes back up. `WasKeyPressed` still reports it; `IsKeyDown`
+never sees it held.
 
 Gamepad buttons are named by position so they mean the same on every controller: `South`, `East`, `West`, `North`,
 `LeftShoulder`, `RightShoulder`, `Back`, `Start`, `Guide`, `LeftStickPress`, `RightStickPress`, `DPadUp`,
