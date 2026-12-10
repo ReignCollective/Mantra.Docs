@@ -64,6 +64,11 @@ Past that, it uses the 64 nearest its camera (a volume the camera is inside coun
 follows the camera as it walks. A volume left out has no baked light, so if one far away but still in sight lights
 up suddenly as you walk toward it, the scene has more than 64: merge small neighbouring volumes into one.
 
+Each pixel blends only the volumes that can light it (the ones whose box, plus half a probe spacing, reaches it), so
+volumes in other rooms cost that pixel nothing. Where more than 8 volumes overlap the same small part of the view,
+the pixels there go through every volume in the view instead: the light is the same, only slower, so avoid stacking
+many volumes in one place.
+
 ## Reflection Probe
 
 What the scene looks like from one point, used for the reflections of everything inside its box. The reflection is
