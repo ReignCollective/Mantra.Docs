@@ -13,7 +13,7 @@ are in local space, so the Transform's position, rotation and scale place them i
 | `Model` | `string` (asset, `.fbx`) | `""` | An imported model whose mesh this draws, or `""` to draw `Mesh`. |
 | `ModelMesh` | `int` | `0` | Which of the model's meshes to draw. |
 | `ModelMeshName` | `string?` | | The name of the model's mesh being drawn (`null` without a model). Set it to pick a mesh by name, so code keeps working when the model's parts are reordered. A name the model does not have throws, listing the names it has. Not saved: `ModelMesh` is. |
-| `Material` | `string` (asset, `.mat`) | `""` | The material to draw with. `""`: the mesh's own vertex colors, on a rough, non-metallic surface that does not glow. The [built-in materials](transparency.md#built-in-materials) are `"builtin:Glass"`, `"builtin:Refractive Glass"`, `"builtin:Frosted Glass"`, `"builtin:Hologram"` and `"builtin:Stained Glass"`, plus the shiny [reflective materials](#built-in-reflective-materials) `"builtin:Mirror"`, `"builtin:Chrome"`, `"builtin:Brushed Metal"` and `"builtin:Polished Floor"`. |
+| `Material` | `string` (asset, `.mat`) | `""` | The material to draw with. `""`: the mesh's own vertex colors, on a rough, non-metallic surface that does not glow. `"builtin:Default Material"` is matte full white, what a new scene's objects start with. The [built-in materials](transparency.md#built-in-materials) are `"builtin:Glass"`, `"builtin:Refractive Glass"`, `"builtin:Frosted Glass"`, `"builtin:Hologram"` and `"builtin:Stained Glass"`, plus the shiny [reflective materials](#built-in-reflective-materials) `"builtin:Mirror"`, `"builtin:Chrome"`, `"builtin:Brushed Metal"` and `"builtin:Polished Floor"`. |
 | `Tint` | `Vector3` (color) | white | Multiplies the material's base color for this object alone (linear RGB, 0 to 1). |
 | `EmissiveColor` | `Vector3` (color) | black | Light this object gives off on top of its material's (linear RGB). |
 | `EmissiveIntensity` | `float` | `0` | Multiplies `EmissiveColor`: luminance in nits, like a material's (1 shows close to white at the default exposure). |
@@ -74,6 +74,12 @@ Unlit), **Tiling** and **Offset**, the **Start From...** presets, and the textur
 [Materials and textures](materials.md). A script can also give the object a material of its own with
 `renderer.OwnMaterial()`, or draw with one made in code through `renderer.SetMaterial(material)`: see
 [Changing materials from scripts](materials.md#changing-materials-from-scripts).
+
+### Default Material
+
+`BuiltinMaterials.Default` (`"builtin:Default Material"`) is matte, full white and not metallic. The Floor and Cube of a
+new scene use it. It shows light and shadow as they are, which suits blocking out a level before it has its own
+materials. To change it for one object, make a material file and pick that instead.
 
 ### Built-in reflective materials
 
