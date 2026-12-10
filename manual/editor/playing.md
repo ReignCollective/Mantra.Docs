@@ -14,9 +14,20 @@ freely, and you can undo them while you play (see [Undo while playing](#undo-whi
 
 ## Knowing you are playing
 
-While the game runs, the gaps around and between the panels turn blue, and a line beside the buttons reads
-**Playing: changes go back on Stop**. It is easy to start tuning a light while playing and forget; the tint is there
-so you notice before the values are lost. **Settings > Editor > Play Mode** turns the tint off or changes its color.
+While the game runs, the gaps around and between the panels turn blue. It is easy to start tuning a light while
+playing and forget; the tint is there so you notice before the values are lost.
+
+Each time you change the scene while playing (a value in Properties, a move in the Scene view, an Undo), a line beside
+the Stop button reads **Playing: changes go back on Stop** for a few seconds, then fades, the same way status bar
+messages do. Pressing **Ctrl+S** while playing shows **Can't save while playing: press Stop first** in the same place,
+since the scene can only be saved once the game has stopped.
+
+**Settings > Editor > Play Mode** sets the tint:
+
+- **Always Tint While Playing** on (the default): the tint stays for as long as the game runs.
+- **Always Tint While Playing** off: the tint shows only for a moment when you change the scene while playing, or press
+  Ctrl+S, and fades with the line beside Stop.
+- **Tint Color** changes its color.
 
 ## Undo while playing
 
@@ -47,7 +58,7 @@ To keep them when you press Stop:
 - **Anything, later:** choose **Copy Component** on its menu, press Stop, then **Paste Component Values** on the same
   component. The copy is on the clipboard, so it survives Stop (see [Copying and pasting](copy-paste.md)).
 
-The banner counts what will be kept. Kept values are an ordinary edit: the scene shows unsaved changes, and
+The line beside Stop counts what will be kept. Kept values are an ordinary edit: the scene shows unsaved changes, and
 **Edit > Undo** puts the old values back. Objects that were made while playing have nothing to go back to, so they
 cannot be kept.
 
