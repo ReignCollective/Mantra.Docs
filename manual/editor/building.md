@@ -265,7 +265,8 @@ used, it shows a message saying why and where the log is. A build records which 
 made with, so a game whose files come from two different builds (a new `Data` folder copied over an old game, say)
 says so at start, instead of failing later when a script calls something the program doesn't have. Unpacking the
 whole game again, into an empty folder, fixes it. If it crashes, the details are saved to a `crash-....txt` file
-beside the log.
+beside the log. If the graphics card stops responding (the driver reports the device as lost), the game says so in a
+message, saves the same crash file and exits with code 4, rather than hanging.
 
 A few options help when testing a build from a terminal:
 
