@@ -1,0 +1,51 @@
+# Built-in assets
+
+Mantra ships with assets you can use in any project without making files: materials, terrain surfaces, a sky,
+particle and water textures, sounds and acoustic presets. The Assets panel lists them in the **Built-in** folder,
+below your project's Assets folder, in one folder per kind.
+
+| Folder | What is in it |
+| --- | --- |
+| Materials | Default Material (matte white, what a new scene's floor and cube use), Glass, Refractive Glass, Frosted Glass, Hologram, Stained Glass, Mirror, Chrome, Brushed Metal, Polished Floor, Plaster |
+| Terrain Surfaces | Lawn Grass, Meadow Grass, Rock, Dirt, Snow |
+| Skies | Default Sky |
+| Textures | Soft Dot, Smoke, Spark, Ring (particles), Water Ripples, Water Foam, Water Caustics |
+| Audio Clips | Tone, Noise, Blip, Music, Birds |
+| Acoustic Materials | Generic, Brick, Concrete, Ceramic Tile, Gravel, Carpet, Glass, Plaster, Wood, Metal, Rock, Foliage, Fabric, Water |
+
+Use them like your own files: drag a material onto an object in the Scene view or the Hierarchy, drag any of them
+into a slot that takes them, or pick them from a slot's list, where they come right after None. The Assets panel's
+search finds them too.
+
+## They never change
+
+Built-in assets can't be renamed, moved or deleted, and nothing can be added to the Built-in folder. Selecting one
+shows its values in Properties, read-only. Objects that use a built-in never lose it.
+
+To change one, make your own copy: click **Make an Editable Copy** in Properties, or right-click it and pick the
+same item. Materials and acoustic presets can be copied. The copy goes to `Assets/Materials`, named
+"Default Material (1)" (then (2), and so on), with the built-in's values, and opens in Properties ready to edit.
+Point your objects at the copy to use it.
+
+## IDs
+
+Every built-in has a fixed ID, like the IDs your own assets keep in their `.meta` files. Scenes, prefabs and data
+assets save that ID, so a built-in that is renamed in a later version of Mantra still loads. Scenes saved before
+built-ins had IDs name them as `"builtin:Default Material"`, and they still load; saving them again writes the IDs.
+
+Scripts name built-ins by their constants, such as `BuiltinMaterials.Default`, `BuiltinSkies.DefaultSky` or
+`BuiltinAudioClips.Tone`. `BuiltinAssets.All` lists every built-in with its ID, and `BuiltinAssets.Find` looks one
+up by its reference or ID.
+
+```csharp
+using Mantra.Engine;
+
+public class Whiten : Component
+{
+    protected override void Start()
+    {
+        GameObject.GetComponent<MeshRenderer>()!.Material = BuiltinMaterials.Default;
+        Debug.Log($"Default Material's ID: {BuiltinAssets.Find(BuiltinMaterials.Default)!.Id}");
+    }
+}
+```

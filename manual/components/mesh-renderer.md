@@ -79,7 +79,8 @@ Unlit), **Tiling** and **Offset**, the **Start From...** presets, and the textur
 
 `BuiltinMaterials.Default` (`"builtin:Default Material"`) is matte, full white and not metallic. The Floor and Cube of a
 new scene use it. It shows light and shadow as they are, which suits blocking out a level before it has its own
-materials. To change it for one object, make a material file and pick that instead.
+materials. It is in the Assets panel's [Built-in folder](../editor/built-in-assets.md) and in every Material slot's
+list. To change it, make an editable copy and use that instead.
 
 ### Built-in reflective materials
 
