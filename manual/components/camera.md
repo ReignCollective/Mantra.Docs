@@ -58,7 +58,8 @@ new cameras get the defaults above.
 The defaults are tuned for real-world light, like a new [Light](light.md)'s: Min EV 6 keeps rooms darker than a
 dim lamp-lit lounge dark, and Max EV 14 leaves a clear sky above a noon sun a little over-exposed but still blue.
 A new scene starts in that daylight: a 100,000 lux sun, the built-in sky lighting the shade, and a Main Camera on
-these defaults.
+these defaults, 5 m back from a 1 m cube that rests on a 50 x 50 m floor (both in the
+[Default Material](mesh-renderer.md#default-material); the floor has a Box Collider and its top at Y 0).
 
 ### Effects
 

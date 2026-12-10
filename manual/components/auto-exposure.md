@@ -151,4 +151,4 @@ public class AdjustingEyes : Component
   The defaults are tuned for real-world light, like a new [Light](light.md)'s: Min EV 6 keeps rooms darker than a
   dim lamp-lit lounge dark, and Max EV 14 leaves a clear sky above a noon sun a little over-exposed but still blue.
   A new scene starts in that daylight: a 100,000 lux sun, the built-in sky lighting the shade, and a Main Camera on
-  these defaults.
+  these defaults, looking at a white cube on a white floor.
