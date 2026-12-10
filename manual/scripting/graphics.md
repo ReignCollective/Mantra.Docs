@@ -1,7 +1,7 @@
 # Graphics settings
 
 The **Graphics** page of the Settings panel holds what the game starts with: how edges are smoothed (anti-aliasing),
-vsync, a frame rate cap, the best reflections water may use and how soft shadows are drawn. They are saved with the project in `ProjectSettings/Graphics.json`. The static `Graphics`
+vsync, a frame rate cap, how many frames may be in flight, the best reflections water may use and how soft shadows are drawn. They are saved with the project in `ProjectSettings/Graphics.json`. The static `Graphics`
 class changes them while the game runs, for an options menu.
 
 | Member of `Graphics` | What it is |
@@ -13,6 +13,7 @@ class changes them while the game runs, for an options menu.
 | `Reflections` | The best reflections any camera may use: a `ReflectionMethod` (`ProbesAndSky`, `ScreenSpace`, `Hybrid` or `RayTraced`, the default: each camera's own setting). See [Reflections](../components/reflections.md). |
 | `RayTracingQuality` | How much work ray-traced reflections may do: `Low`, `Medium` (the default) or `High`. |
 | `SoftShadows` | How lights with `Soft` shadows draw them: a `SoftShadowQuality`, `Low`, `Medium` (the default), `High` or `RayTraced`. See [Soft shadows](#soft-shadows). |
+| `FramesInFlight` | How many frames the CPU may prepare while the GPU still draws: `2` (the default) or `1`. See [Frames in flight](#frames-in-flight). |
 | `RayTracingSupported` | Whether the GPU can trace rays, so that `Hybrid` and `RayTraced` are more than `ScreenSpace`. Read-only. |
 | `MaxMsaaSamples` | The most MSAA samples the graphics card can do (1, 2, 4 or 8). Read-only. |
 | `Changed` | An event raised when any of these settings changes. |
@@ -165,3 +166,40 @@ example.
 `Display.VSync` and `Display.TargetFrameRate`, from before the Graphics page, still work but are marked obsolete: use
 `Graphics.VSync` and `Graphics.TargetFrameRate`. A project's older `ProjectSettings/Display.json` is read when it has no
 `Graphics.json` yet.
+
+## Frames in flight
+
+A frame is made in two halves: the CPU runs the game's scripts, physics and animation and prepares what to draw, then
+the graphics card (GPU) draws it. With **Frames in Flight** at **2** (the default) the two overlap: while the GPU draws
+one frame, the CPU already runs the next one's update. A frame then takes about as long as the slower of the two halves
+instead of both added up, which is faster whenever both have real work. With **1**, every frame is drawn to the end
+before the next one starts.
+
+<!-- fragment -->
+```csharp
+Graphics.FramesInFlight = 1;   // the least input lag
+Graphics.FramesInFlight = 2;   // the default: the CPU and the GPU work at the same time
+```
+
+What 2 costs:
+
+- **Input lag.** What a key press changes reaches the screen up to one frame later than with 1. At 60 frames a second
+  that is up to 17 ms more; few players notice, but a fast competitive game may offer 1 as an option.
+- **What the GPU measured arrives later.** Auto exposure, the editor's exposure meter, the light counts and the GPU
+  times in the profiler come from a frame or two back. Auto exposure adapts over seconds, so this cannot be seen. The
+  [profiler](../editor/profiler-files.md) still files each GPU time under the frame that drew it: it holds every frame
+  back until its GPU times are in, so a capture's frame shows its own CPU and GPU times side by side.
+- **A little memory.** What the CPU hands the GPU each frame (the lights, where each object is, the UI's vertices) is
+  kept twice.
+
+Both values draw exactly the same pictures. The setting changes only when the work happens, never what is drawn. If
+something looks wrong only with 2, that is a bug in the engine: please report it.
+
+Rare changes still wait for the GPU to finish everything in flight first: resizing a view, changing anti-aliasing,
+loading a texture over one that is shown, a light's shadow map growing. Several of them show in the Profiler as
+**Wait.FramesInFlight**. With **1** the end of each frame shows as **Wait.QueueIdle**; with 2 the CPU waits for the frame
+before last as **Wait.FrameFence**, which is short when the CPU is the slower half and long when the GPU is.
+
+Headless tools (`mrender`, light bakes, screenshots of a single frame, and the engine's own tests) always wait for each
+frame: they read what they drew at once.
+
