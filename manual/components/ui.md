@@ -56,9 +56,14 @@ for now.
 
 | Property or method | Type | Description |
 | --- | --- | --- |
-| `ScaleFactor` | `float` | Pixels per UI unit as of the last frame (see Canvas Scaler). |
-| `ScreenSize` | `Vector2` | The screen size in pixels the canvas was last laid out for. |
+| `ScaleFactor` | `float` | Pixels per UI unit on the screen as it is now (see Canvas Scaler). |
+| `ScreenSize` | `Vector2` | The size in pixels of the screen the canvas fills: the game's screen as it was last drawn (the Game view in the Editor), the same space as `Input.MousePosition`. A Texture canvas gives the size of its texture. |
 | `ScreenToCanvasPoint(Vector2)` | `Vector2` | A point in screen pixels (from the bottom-left) in UI units. |
+
+`ScaleFactor` and `ScreenSize` follow the screen while the canvas is hidden too (its object switched off, or the
+component disabled), so a script can read them before it shows a menu, or use a HUD's canvas to turn the mouse position
+into UI units whether the HUD is showing or not. To aim a ray into the scene from the mouse, use
+`Camera.ScreenPointToRay(Input.MousePosition)`, which needs no canvas.
 
 ## Canvas Scaler
 
