@@ -125,3 +125,17 @@ On a minimal system with neither (for example a bare window manager), no file br
 
 To get the file browser, install `xdg-desktop-portal` with the portal for your desktop (such as
 `xdg-desktop-portal-gtk` or `xdg-desktop-portal-kde`), or install `zenity`.
+
+## If the graphics card stops responding
+
+Rarely, the graphics driver reports that the graphics card was *lost*: the card hit a fault, the driver reset it, or one
+frame took far too long. Nothing more can be drawn after that, so the editor closes at once instead of hanging:
+
+- each scene with unsaved changes is saved beside it as `Name (recovered <date> <time>).scene`, so it shows in
+  **File > Open** next time. Open it, check it, and save it under the scene's own name to keep the changes. The scene
+  file itself is never overwritten;
+- a short report (graphics card, graphics settings, whether the game was playing, and the error) is written to
+  `Library/Recovery/device-lost <date> <time>.txt`. Include it when reporting the problem;
+- a message box says what happened and where those files are. The editor exits with code 4.
+
+A built game does the same: it shows a message, saves a `crash-....txt` file beside its log, and exits with code 4.
