@@ -1,0 +1,231 @@
+# Node graphs
+
+A **node graph** is a file of nodes joined by links: a quest's steps, a conversation, a skill tree. Mantra has one
+graph system that every kind of graph builds on, and your scripts can make **graph kinds of their own**. Each kind
+picks its file extension, its node types and the types of value its ports carry; the engine saves and loads the
+graphs, checks every link, and tells you what is wrong with a graph.
+
+> The graph editor (a panel where you place nodes and drag links) comes next. Until then, graphs are made and read
+> from scripts, and graph files are plain text you can read and edit by hand.
+
+## Making a graph kind
+
+A kind is a class that extends `GraphKind`, marked with `[GraphKind]`. Its ID is saved in every graph file, and its
+extension is the extension of its files:
+
+```csharp
+using System;
+using Mantra.Engine;          // [ToolTip], [TextArea] and the other inspector attributes
+using Mantra.Engine.Graphs;
+
+[GraphKind("quest", Extension = ".quest", Name = "Quest")]
+public sealed class QuestGraph : GraphKind
+{
+    // Quest graphs hold quest nodes (and the reroute points every kind may use).
+    public override bool Allows(Type nodeType) => typeof(QuestNode).IsAssignableFrom(nodeType) || base.Allows(nodeType);
+
+    // Every quest graph needs exactly one Start node; a new graph gets one.
+    public override System.Collections.Generic.IReadOnlyList<string> RequiredNodes => ["quest.start"];
+
+    protected override void DefinePortTypes(PortTypeTable types)
+    {
+        types.Add(PortTypes.Flow).Add(PortTypes.Bool).Add(PortTypes.Int).Add(PortTypes.Text);
+        types.AddConversion(PortTypes.Int, PortTypes.Bool, v => (int)v! != 0);   // an int may feed a bool input
+    }
+}
+
+public abstract class QuestNode : Node;
+
+[NodeType("quest.start", "Quest/Start", Unique = true)]
+public sealed class StartNode : QuestNode
+{
+    [Output("next")] public Flow Next;
+}
+
+[NodeType("quest.objective", "Quest/Objective")]
+[ToolTip("Something the player must do.")]
+public sealed class ObjectiveNode : QuestNode
+{
+    [Input("in")] public Flow In;
+    [Output("next")] public Flow Next;
+    [Input("count")] public int Count = 1;      // used while nothing is linked to it
+
+    [TextArea, Inline] public string Text { get; set; } = "";
+
+    public override string Title => Text.Length > 0 ? $"Objective: {Text}" : base.Title;
+
+    public override void Validate(GraphDiagnostics diagnostics)
+    {
+        if (Text.Length == 0)
+            diagnostics.Warning("The objective has no text.");
+    }
+}
+```
+
+Once the script compiles, the kind and its node types are known everywhere, and forgotten again when scripts reload.
+
+## Node types
+
+A node type is a class that extends `Node` (here through `QuestNode`), marked `[NodeType(id, menuPath)]`:
+
+- **The ID is what files save**, never the class name, so you can rename or move the class freely. If you change the
+  ID itself, keep the old one in `FormerIds = ["old.id"]` so older graphs still load.
+- **Ports** are fields or properties marked `[Input]` or `[Output]`. The member's type picks the port's type:
+  `Flow` for "go on from here", `bool`, `int`, `float`, `Vector2`/`Vector3`/`Vector4`, `string` (text). Give a port
+  an ID (`[Input("count")]`) so renaming the member later doesn't break links; old port IDs go in `FormerIds` too.
+- A data input's member holds the value it uses **while nothing is linked to it**, saved with the graph.
+- **Settings** are the node's other fields and properties, saved by the same rules as a component's (see
+  [Inspector fields](inspector-fields.md)), with the same attributes: `[Range]`, `[ToolTip]`, `[TextArea]`, `[Asset]`...
+  `[Inline]` also shows a setting on the node itself in the graph editor.
+- `Unique = true` allows one such node per graph; `Required = true` on an input makes the graph invalid until it is
+  linked.
+- Override `Title` for a title that shows a setting, and `Validate` to report problems with the node's settings.
+
+### Changing a node type later
+
+When a node's settings change shape, raise its `Version` and bring older data up to date in `Upgrade`. It gets the
+saved settings before they are read:
+
+```csharp
+using System.Text.Json.Nodes;
+using Mantra.Engine.Graphs;
+
+[NodeType("quest.reward", "Quest/Reward", Version = 2)]
+public sealed class RewardNode : Node
+{
+    [Input("in")] public Flow In;
+
+    public int Coins { get; set; }
+
+    // Version 1 saved "Gold" as text.
+    public override void Upgrade(JsonObject fields, int fromVersion)
+    {
+        if (fromVersion < 2 && fields["Gold"] is JsonValue gold && int.TryParse(gold.GetValue<string>(), out int coins))
+        {
+            fields.Remove("Gold");
+            fields["Coins"] = coins;
+        }
+    }
+}
+```
+
+## Ports made from a list
+
+A node can add ports from its own settings by overriding `DefinePorts`: one output per choice, one per case. Make the
+list's items extend `GraphListItem`: each item keeps a hidden ID, and the port made from it uses that ID, so deleting
+the second choice keeps the links of the third.
+
+```csharp
+using System.Collections.Generic;
+using Mantra.Engine.Graphs;
+
+public sealed class Answer : GraphListItem
+{
+    public string Text { get; set; } = "";
+}
+
+[NodeType("quest.ask", "Quest/Ask")]
+public sealed class AskNode : Node
+{
+    [Input("in")] public Flow In;
+
+    public List<Answer> Answers { get; set; } = new();
+
+    protected override void DefinePorts(PortBuilder ports)
+    {
+        foreach (Answer answer in Answers)
+            ports.Output(answer.ItemId, PortTypes.Flow, answer.Text);
+    }
+}
+```
+
+After changing the list from a script, call `graph.RefreshNode(node)` so new items get IDs and the ports are built
+again.
+
+## Port types and links
+
+`PortTypes` holds the shared types: `Flow`, `Bool`, `Int`, `Float`, `Vector2`, `Vector3`, `Vector4`, `Color`,
+`Text`, `Object` and `Any`. A kind lists the ones it uses, can add its own (`new PortType("pose", "Pose", typeof(Pose))`),
+and says which may feed which with `AddConversion`.
+
+A link always goes from an output to an input, and the engine checks each one:
+
+- The types must match or have a conversion ("Text can't connect to Float.").
+- A data input takes one link, and so does a flow output: linking another replaces the old one. Data outputs and
+  flow inputs take many.
+- Data links may not form a loop (a value can't depend on itself). Flow links may: a quest can go back to an
+  earlier step.
+
+**Generic ports** take their type from what is linked: mark them `Dynamic = "T"` and list the types they may become
+with `[DynamicType("T", "float", "vector3")]` on the node. An Add node fed a float and a vector3 works in vector3
+(float converts to vector3), and is a float while nothing is linked.
+
+## Making, saving and loading graphs from a script
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+using Mantra.Engine.Graphs;
+
+public class QuestTools : Component
+{
+    public void MakeExample(string path)
+    {
+        // GraphRegistry.Kind<QuestGraph>() works too, in the same script as the kind.
+        GraphKind quest = GraphRegistry.FindKind("quest")!;
+        Graph graph = quest.CreateGraph();   // with its Start node
+        Node start = graph.Nodes[0];
+
+        Node find = graph.CreateNode(GraphRegistry.FindNodeType("quest.objective")!, new Vector2(240, 0));
+        graph.Connect(new PortRef(start.Id, "next"), new PortRef(find.Id, "in"));
+
+        if (!graph.TryConnect(new PortRef(find.Id, "next"), new PortRef(start.Id, "next"), out _, out string? why))
+            Debug.Log($"Not linked: {why}");   // "Both ports are outputs: link an output to an input."
+
+        GraphSerializer.Save(graph, path);
+    }
+
+    public void Check(string path)
+    {
+        Graph graph = GraphSerializer.Load(path, warning => Debug.LogWarning(warning));
+        foreach (GraphDiagnostic problem in graph.Validate().Items)
+            Debug.Log(problem.ToString());
+    }
+}
+```
+
+`graph.Validate()` lists every problem: wrong link types, inputs that need a link, loops, a missing Start node, and
+what each node's and kind's own `Validate` reports. Each problem names the node, port or link it is about.
+
+## The file
+
+Graph files are JSON with one line per node and per link, so a change shows as a small diff and merges well:
+
+<!-- fragment -->
+```json
+{
+  "format": "mantra.graph",
+  "version": 1,
+  "kind": "quest",
+  "nodes": [
+    {"id":"n3fa1","type":"quest.start","pos":[0,0]},
+    {"id":"n7b20","type":"quest.objective","pos":[240,0],"fields":{"Text":"Find the key"},"inputs":{"count":1}}
+  ],
+  "links": [
+    {"id":"l01c3","from":"n3fa1.next","to":"n7b20.in"}
+  ]
+}
+```
+
+Every node, link, group, comment and parameter has a short ID that never changes. Loading never throws data away: a
+node whose type is gone (a deleted script, or one that doesn't compile) loads as a **Missing** node that keeps its
+settings and links and is written back as it was, and entries the engine doesn't know are kept too.
+
+## Also in a graph
+
+- **Parameters** (`graph.AddParameter`): named, typed values of the whole graph, such as a quest's variables.
+- **Groups** and **comments**: frames and notes for the graph editor.
+- **Graph settings**: a kind can name a `GraphSettings` class (`SettingsType`) for values of the whole graph.
+- **Links with settings**: a kind can name its own `Link` class (`LinkType`) whose fields are saved with each link,
+  and nodes marked `PortLayout = PortLayout.Anywhere` link from anywhere on their border: the pieces a state machine
+  needs.

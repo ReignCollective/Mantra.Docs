@@ -16,6 +16,8 @@
   href: prefabs.md
 - name: Data assets
   href: data-assets.md
+- name: Node graphs
+  href: node-graphs.md
 - name: Scenes and the world
   href: scenes.md
 - name: Loading scenes
