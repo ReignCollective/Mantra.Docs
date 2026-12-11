@@ -6,7 +6,8 @@ illumination), and reflections that line up with a room.
 
 Both are **baked**: nothing changes until you press **Bake** in the Scene Lighting panel, which writes the results to
 files in `Assets`. The bake is a record of the scene's lights, emissive surfaces and sky at that moment: bake again
-after changing them. Lights that move or change while playing do not update baked light.
+after changing them, and only the probes your changes could reach are baked again
+([below](#baking-only-what-changed)). Lights that move or change while playing do not update baked light.
 
 A view with no light at all (no lights, no emissive surfaces, no environment light) ignores baked data, so a dark
 scene stays exactly dark.
@@ -98,6 +99,8 @@ A view uses up to 32 reflection probes at a time; past that, the 32 nearest its 
 3. For daylight through windows or a glass roof, tick **Sky Light** in the Scene Lighting panel
    ([below](#sky-light-daylight-from-the-sky)).
 4. Press **Bake** in the Scene Lighting panel. The status bar shows the bake's progress.
+5. Commit the scene's baked folder (`Assets/Baked/<scene name>`) along with the scene, `Lighting.bakecache` included,
+   so the next bake, yours or a teammate's, only redoes what changed.
 
 ### While it bakes
 
@@ -113,6 +116,71 @@ The editor keeps working during a bake: you can look around, select and edit obj
   slow. Bake time is mostly the GPU drawing each probe's views, so a faster GPU bakes faster. The work of turning
   those views into light runs on the other CPU cores.
 
+### Baking only what changed
+
+**Bake** redoes only the probes and reflection probes that a change since the last bake could reach. Move a lamp in
+one room and the bake redoes that room's probes, plus the ones in the next room that can see through the doorway
+into it; the rest of the level keeps its baked light as it was. **Rebake All**, under **Bake**, bakes everything
+again, whatever changed.
+
+Below **Exact Changes** the panel says what the next bake will do, and keeps it up to date as you edit: how many
+probes and reflection probes need baking, that the baked light is up to date, or that everything needs baking and
+why. To see
+where they are, pick **Probes: Needs Baking** in the Scene view's [Probes menu](#seeing-probes-in-the-scene-view):
+each probe to bake is a magenta dot.
+
+How it works: each bake keeps a record of what the scene held (every static object, light, probe volume and
+reflection probe, and the files they use) and of what each probe could see from where it stands. The next bake
+compares the scene with that record. A changed object or light counts for the probes that could see it, or see a
+surface it lights or shades; nothing else is baked again. Light that bounces on is followed bounce by bounce: where
+the probes it changed light other surfaces, the probes that see those surfaces are baked again too, until the change
+fades out.
+
+What counts as a change:
+
+| Change | What is baked again |
+| --- | --- |
+| A static object added, removed, moved, or given another mesh or material | The probes that could see it, before or after, and the ones in its shadow. |
+| A point or spot light changed, added or removed | The probes that could see a surface within its range (for a spot, within its cone). |
+| A material, texture or mesh file edited | The probes that could see any static object using it: one material used all over the level means most of it. |
+| A probe volume moved, resized or given another `Spacing`, `Bounces` or `Intensity` | That volume, and the probes that saw its light. |
+| A reflection probe moved | That reflection probe. |
+| A directional light (the sun), the sky, **Sky Light**, the Scene Lighting panel's settings, or the **Soft Shadows** quality | Everything. |
+| No record yet (the first bake), a damaged one, or one from another version of Mantra | Everything. |
+
+Objects that aren't **Static**, a reflection probe's `Size`, `BlendDistance` and `Intensity`,
+and anything that only shows while playing need no bake, so they never count.
+
+A light's reach counts as a box around its range (or its cone), walls and all: a probe in the next room that can see
+a wall within that box is baked again too. A range no bigger than the room needs keeps edits to its light cheap.
+
+The record is `Lighting.bakecache` in the scene's baked folder: about half a kilobyte per probe, much smaller than the
+`.probes` files beside it.
+Commit it with them. Without it, the next bake bakes everything once and writes a new one. A bake only rewrites the
+baked files whose contents changed, so the others stay untouched in source control.
+
+A bounce lets a change go on only where it is big enough to see: more than a thousandth of the probe's light. That
+keeps a small edit from spreading faintly through a whole level, and the result stays within a fraction of a percent
+of a full bake. Tick **Exact Changes** in the panel to let every change go on, however small: the bake then redoes
+a little more, and gives exactly what **Rebake All** would.
+
+### Baking from the command line
+
+The editor's program can bake a scene without opening a window, for example on a build server or overnight:
+
+```text
+Mantra.Editor --bake ~/Documents/Mantra/MyGame/Assets/Scenes/Office.scene
+```
+
+| Option | What it does |
+| --- | --- |
+| `--everything` | Bake everything again, like **Rebake All**. |
+| `--exact` | Let every change spread, like **Exact Changes**. |
+
+It bakes what changed, into the same folder as the editor, and prints its progress and what it did. If the scene's
+probes now point at new files, it saves the scene. It exits with `0` when the bake finished, `1` when it failed, and
+`2` when it couldn't start, for example when the file isn't a scene in a project.
+
 ## Seeing probes in the Scene view
 
 The Scene view outlines every probe volume and reflection probe in the scene, so you can see what each one covers
@@ -123,6 +191,7 @@ while you place and size it. The **Probes** menu in its toolbar picks which:
 | **Probes: All** (the default) | Every probe volume and reflection probe. The selected ones are brighter. |
 | **Probes: Selected** | Only the selected ones. |
 | **Probes: None** | None, selected or not. |
+| **Probes: Needs Baking** | Every probe volume and reflection probe, and a magenta dot on each probe and reflection probe the next **Bake** would redo ([above](#baking-only-what-changed)). |
 
 What you see:
 

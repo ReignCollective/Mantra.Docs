@@ -168,6 +168,9 @@ It builds what the Build panel is set to. Options change one build without chang
 The program prints each step and then the build report. It exits with `0` when the game was built, `1` when the build
 failed (the errors say why), and `2` when it couldn't start, for example when the folder isn't a project.
 
+A build uses the baked light already in the project. To bake a scene's light from the command line first, see
+[Baking from the command line](../components/probes.md#baking-from-the-command-line).
+
 ### Build.json
 
 The Build panel's settings are kept in `ProjectSettings/Build.json`, which you can also edit by hand or from a script:
