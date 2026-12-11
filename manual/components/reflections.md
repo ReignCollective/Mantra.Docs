@@ -100,14 +100,23 @@ What a ray hits is lit simply, which is what keeps rays cheap:
   probes and the sky.
 - Terrain shows the color and material of its first layer only.
 
-Glossy surfaces trace one ray per traced pixel (two on High) in a slightly different direction each frame, and the
-frames are blended. Each pixel counts how many frames its blend holds, up to about two dozen on glossy surfaces, so
+Glossy surfaces trace one ray per traced pixel in a slightly different direction each frame, and the frames are
+blended. Each pixel steps through its own evenly spread set of directions, so over the frames its rays cover the whole
+reflection without repeating, and neighboring pixels never lean the same way together. Each pixel counts how many frames
+its blend holds, up to about two dozen on glossy surfaces while the view moves and about fifty while it is still, so
 reflections settle quickly where something just came into view and stay calm where the surface has been in view a
 while; the count starts again at edges and wherever something new is uncovered. Each frame the blend is kept close to
 what the rays around it find, so it follows reflections that change, without jumping each time one ray catches a small
 bright light (which made chrome and other glossy metal shimmer). Where the camera and the surface stand still, nothing
 can have moved, so glossy surfaces simply keep blending. Mirror-smooth surfaces trace one exact ray and blend only a
 few frames, kept within what the rays around them find, so nothing trails in a mirror.
+
+A ray on a glossy surface sometimes hits something far brighter than what the rays beside it found: a lamp, or a wall
+in full sun, which under a real-strength sun can be hundreds of times brighter than an indoor surface. Such a ray is
+toned down to a little above its neighbors' brightness before it is blended, so brushed steel and glossy floors do not
+fill with bright specks that come and go (a "TV static" look). A bright reflection that many rays find, such as a
+lamp's soft glow in a polished floor, stays. Last, the blend is smoothed across the surface, more widely the rougher it
+is, which evens out what grain is left on rough metal.
 
 ## What it costs
 
