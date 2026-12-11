@@ -42,6 +42,15 @@ builds many renderers from one model.
 
 `MeshHandle.None` (the default) means no mesh. `handle.IsNone` tests for it.
 
+## Imported models
+
+Select an `.fbx` file in the Assets panel to see it in the Properties panel. A live preview of the model sits at the
+bottom of the panel, lit like the asset thumbnails: drag it to turn the model, scroll to zoom, and double-click to put
+the view back. Above the preview, the collapsible **Model Info** section lists its triangles, meshes, nodes and size,
+the materials it was imported with (each with the project `.mat` of the same name that it uses, or a note that there
+is none, so those parts draw with the model's vertex colors) and its animations. Animations are not imported yet, so that list
+says so.
+
 ## Meshes made by scripts
 
 `MeshData` is a mesh a script builds: corner positions and the triangles between them, with optional normals,
