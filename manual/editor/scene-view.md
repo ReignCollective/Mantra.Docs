@@ -46,7 +46,8 @@ are looking. Mantra is left-handed, with +Y up and +Z forward.
 - Six arrows turn with the view: **X** (red), **Y** (green) and **Z** (blue) point the positive way and carry their
   letter; the paler, unlabeled arrows point the negative way. Arrows nearer to you are drawn over the ones further away.
 - **Click an arrow** to look at the scene from that side, toward what the view is looking at. The view turns there
-  smoothly, keeping its distance.
+  smoothly, keeping its distance. While the pointer is on an arrow it turns yellow and points the other way, toward
+  the middle: the way you will be looking once you click it.
 - **Click the cube** in the middle to switch between perspective and orthographic.
 - **Drag** anywhere on the gizmo to orbit the view, like Alt + left-drag.
 - **Right-click** it for a menu with every view by name, the projection switch, and **Hide**. To bring a hidden gizmo
