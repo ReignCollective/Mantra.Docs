@@ -1,0 +1,7 @@
+/* Mantra's shark icon in the top bar, sized to the bar. */
+#logo {
+  width: 32px;
+  height: 32px;
+  margin-right: 0.5rem;
+  border-radius: 7px;
+}

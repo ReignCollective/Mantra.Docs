@@ -3,21 +3,34 @@
   "build": {
     "content": [
       {
-        "files": [ "index.md", "toc.yml", "manual/**/*.md", "manual/**/toc.yml" ]
+        "files": [
+          "index.md",
+          "toc.yml",
+          "manual/**/*.md",
+          "manual/**/toc.yml"
+        ]
       }
     ],
     "resource": [
       {
-        "files": [ "images/**" ]
+        "files": [
+          "images/**"
+        ]
       }
     ],
     "output": "_site",
-    "template": [ "default", "modern" ],
+    "template": [
+      "default",
+      "modern",
+      "template"
+    ],
     "globalMetadata": {
       "_appName": "Mantra",
       "_appTitle": "Mantra",
       "_appFooter": "Mantra Engine documentation",
-      "_enableSearch": true
+      "_enableSearch": true,
+      "_appLogoPath": "images/mantra-icon.png",
+      "_appFaviconPath": "images/favicon.ico"
     }
   }
 }
