@@ -8,7 +8,7 @@ the most complete:
 | --- | --- | --- | --- |
 | **Probes And Sky** | Baked [reflection probes](probes.md) and the sky only. | The cheapest. | Nearby objects never show, and nothing moves in them. |
 | **Screen Space** | Traced through the image the camera has already drawn, over probes and the sky. | Almost free. Exact for what is on screen. | Anything off screen, behind the camera or hidden behind something is missing; reflections fade near the edges of the screen. |
-| **Hybrid** (default) | Screen space first, then rays traced through a simplified copy of the scene wherever screen space finds nothing. | What is behind the camera, off screen or hidden shows too, at a small extra cost. | Needs a GPU that can trace rays (see below). Reflected objects are lit more simply than the real ones. |
+| **Hybrid** (default) | Screen space first on mirror-smooth surfaces, then rays traced through a simplified copy of the scene wherever screen space finds nothing. Glossy surfaces (roughness above about 0.1) use rays only. | What is behind the camera, off screen or hidden shows too, at a small extra cost. | Needs a GPU that can trace rays (see below). Reflected objects are lit more simply than the real ones. |
 | **Ray Traced** | Rays for every smooth surface, no screen-space step. | The same everywhere on screen. | The most rays, so the most expensive. Mostly for comparing and screenshots. |
 
 Where a method finds nothing, the reflection falls back to the reflection probes around the surface and then the sky
@@ -17,6 +17,12 @@ light that is in the scene, so a scene that is absolutely dark stays black.
 
 The Scene view's [Reflections draw mode](../editor/draw-modes.md#seeing-where-reflections-come-from) colors each
 surface by the method its reflection came from: green for screen space, blue for rays.
+
+Screen space only ever follows the mirror direction, so on a glossy surface it shows what is on screen as sharply as a
+mirror would, while rays scatter by the surface's roughness the way the real surface does. That is why Hybrid gives
+glossy surfaces to rays: a ceiling light reflected in a glossy floor looks the same whether the light is on screen or
+not, a soft glow rather than a crisp spot that fades as the light leaves the screen. If you want a light's reflection to
+read as a clear spot, make the surface smoother (roughness 0.1 to 0.2 for polished stone or lacquered wood).
 
 ## Which one to use
 

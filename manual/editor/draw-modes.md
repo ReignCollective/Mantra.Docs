@@ -66,8 +66,9 @@ them. Particles are drawn without lighting, as in **Unlit**.
 Fog and the camera's exposure, bloom and color effects are off in this mode, so the colors are exactly the legend's.
 
 Blue shows only on cameras that use **Hybrid** or **Ray Traced** [reflections](../components/reflections.md), on a GPU
-that can trace rays. With Hybrid, a surface that screen space covers stays green, and turns blue where screen space
-runs out (near the edges of the screen, or where the reflected thing is off screen or hidden). Glass is blue wherever it
+that can trace rays. With Hybrid, a mirror-smooth surface that screen space covers stays green, and turns blue where
+screen space runs out (near the edges of the screen, or where the reflected thing is off screen or hidden). Glossy
+surfaces (roughness above about 0.1) are blue: Hybrid gives them to rays. Glass is blue wherever it
 traces rays (Hybrid or Ray Traced at Medium or High quality), and water whose **Reflections** is `RayTraced` mixes
 green and blue the same way as Hybrid.
 
