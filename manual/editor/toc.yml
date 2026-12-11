@@ -10,6 +10,8 @@
   href: copy-paste.md
 - name: Editing several objects at once
   href: multi-editing.md
+- name: The Graph panel
+  href: graph-panel.md
 - name: Building your game
   href: building.md
 - name: Saved profiler files

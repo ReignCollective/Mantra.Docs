@@ -5,8 +5,8 @@ graph system that every kind of graph builds on, and your scripts can make **gra
 picks its file extension, its node types and the types of value its ports carry; the engine saves and loads the
 graphs, checks every link, and tells you what is wrong with a graph.
 
-> The graph editor (a panel where you place nodes and drag links) comes next. Until then, graphs are made and read
-> from scripts, and graph files are plain text you can read and edit by hand.
+Graphs are edited in the [Graph panel](../editor/graph-panel.md), made and read from scripts (below), and saved as
+plain text you can read and edit by hand.
 
 ## Making a graph kind
 
