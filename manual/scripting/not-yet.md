@@ -9,7 +9,6 @@ feature around them. The second column says what to do today.
 | Mouse-over and click messages on objects | Raycast from the camera yourself. |
 | Header attributes for the inspector | None yet (`[Group]`, `[ToolTip]` and `[Range]` exist: see [Inspector fields](inspector-fields.md)). |
 | Gamepad rumble, several gamepads | None yet. (Locking and hiding the cursor: see [The mouse cursor](cursor.md).) |
-| A graph editor panel | Graphs are made and read from scripts for now (see [Node graphs](node-graphs.md)); the editor panel comes next. |
 | Animation | Not in the engine yet. (Audio and particles are in: see [Audio Source and Audio Listener](../components/audio.md) and [Particle System](../components/particle-system.md).) |
 | Sound around corners, echoes and reverb | Not yet. [Acoustics](../components/acoustics.md) muffles sound through walls; paths around corners and room sound come next. |
 | UI keyboard and gamepad navigation, text fields, scroll views | Coming next; canvases, images, text, buttons, toggles, sliders and layouts are in: see [Game UI](../components/ui.md), [UI controls](../components/ui-controls.md) and [UI layout](../components/ui-layout.md). |
