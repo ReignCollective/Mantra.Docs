@@ -72,6 +72,12 @@ changes. **Back to Scene** returns to the scene, where you left it, with its und
 A prefab has exactly one object at the top. A model or another prefab dropped into the Scene view while a prefab is
 open goes under that object. Play is not available while a prefab is open.
 
+A prefab has no lights of its own, so while one is open the Scene view lights it with a sun of its own. The
+**Prefab Light** panel in the view's top-left corner sets it: **Sun** is its brightness in lux (up to 150,000, about
+a bright summer sun; 0 turns it off and leaves only a soft fill light) and **Angle** turns it around the prefab. The
+fill light brightens with the sun, so shaded sides stay readable. This light is only for viewing: it is not saved in
+the prefab, and copies in a scene are lit by that scene's lights. Drag the panel's title to move it.
+
 ## Prefabs inside prefabs
 
 A prefab can contain copies of other prefabs: a Squad prefab made of three Enemy copies, say. Change the Enemy prefab
