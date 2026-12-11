@@ -2,7 +2,7 @@
 
 The manual and scripting reference for the Mantra game engine and editor.
 
-Start reading at [index.md](index.md), or jump straight to:
+Read it online at https://reigncollective.github.io/Mantra.Docs/, or start reading here at [index.md](index.md), or jump straight to:
 
 - [Scripting](manual/scripting/index.md): writing C# components, the lifecycle, input, time, physics events
 - [Components](manual/components/index.md): every built-in component, its properties and working examples
@@ -57,8 +57,11 @@ dotnet tool install -g docfx
 docfx docfx.json --serve
 ```
 
-then open http://localhost:8080. `docfx docfx.json` alone writes the site to `_site/`, ready for GitHub Pages or any
-static host.
+then open http://localhost:8080. `docfx docfx.json` alone writes the site to `_site/`.
+
+The published manual is at https://reigncollective.github.io/Mantra.Docs/. The `Docs site` workflow
+(`.github/workflows/pages.yml`) builds it on every pull request and publishes it on every merge to `main`. It does not
+run the example checker, since that needs the engine repositories; run that locally.
 
 ## Writing a page
 
