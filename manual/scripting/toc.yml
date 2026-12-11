@@ -22,6 +22,8 @@
   href: loading-scenes.md
 - name: Logging and the Console
   href: logging.md
+- name: Drawing debug shapes
+  href: debug-drawing.md
 - name: The game and its program
   href: application.md
 - name: Players' choices (Preferences)
