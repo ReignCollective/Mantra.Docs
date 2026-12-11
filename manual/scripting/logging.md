@@ -48,6 +48,9 @@ public class LoggingExample : Component
 
 Any thread may log. Messages from other threads appear in the Console on the next frame.
 
+To see what code does in the world rather than read it, draw lines, rays and shapes into the views with
+`Debug.DrawLine` and its siblings: see [Drawing debug shapes](debug-drawing.md).
+
 ## The Console panel
 
 - Each message is one row: an icon for its level, the time, and its first line (a message with more lines ends in
