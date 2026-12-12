@@ -53,7 +53,7 @@ menu can lower it at runtime. **Ray Tracing Quality** on the same page decides h
 
 | | Low | Medium (default) | High |
 | --- | --- | --- | --- |
-| Rays | One for every 16 pixels | One for every 4 pixels | One for every 4 pixels |
+| Rays | One for every 16 pixels | One for every 4 pixels | One for every 4 pixels; three where a glossy surface just came into view |
 | Surfaces traced | Roughness up to 0.3 | Up to 0.5 | Up to 0.6 |
 | How far rays go | 60 m | 150 m | 500 m |
 | The sun's shadows in reflections | No | Yes | Yes |
@@ -103,25 +103,38 @@ What a ray hits is lit simply, which is what keeps rays cheap:
 Glossy surfaces trace one ray per traced pixel in a slightly different direction each frame, and the frames are
 blended. Each pixel steps through its own evenly spread set of directions, so over the frames its rays cover the whole
 reflection without repeating, and neighboring pixels never lean the same way together. Each pixel counts how many frames
-its blend holds, up to about two dozen on glossy surfaces while the view moves and about fifty while it is still, so
+its blend holds, up to about two dozen on glossy surfaces while the view moves and over a hundred while it is still, so
 reflections settle quickly where something just came into view and stay calm where the surface has been in view a
-while; the count starts again at edges and wherever something new is uncovered. Each frame the blend is kept close to
-what the rays around it find, so it follows reflections that change, without jumping each time one ray catches a small
-bright light (which made chrome and other glossy metal shimmer). Where the camera and the surface stand still, nothing
-can have moved, so glossy surfaces simply keep blending. Mirror-smooth surfaces trace one exact ray and blend only a
+while; the count starts again at edges and wherever something new is uncovered. On High, a glossy pixel whose blend is
+only a frame or two old traces three rays instead of one, so what comes into view starts out calmer.
+
+While the view moves, each frame the blend is kept close to what the rays around it find, so it follows reflections
+that change, without jumping each time one ray catches a small bright light (which made chrome and other glossy metal
+shimmer). Where the camera and the surface stand still, the blend keeps settling until it no longer changes from frame
+to frame, and only lets go of its past when the rays around it clearly disagree with it (a light switched off,
+something moved in the reflection): by more than their own noise explains, and judged on the rays' steady part, so a
+lamp that only an odd ray catches never counts as a change. Mirror-smooth surfaces trace one exact ray and blend only a
 few frames, kept within what the rays around them find, so nothing trails in a mirror.
 
 A ray on a glossy surface sometimes hits something far brighter than what the rays beside it found: a lamp, or a wall
-in full sun, which under a real-strength sun can be hundreds of times brighter than an indoor surface. Such a ray is
-toned down to a little above its neighbors' brightness before it is blended, so brushed steel and glossy floors do not
-fill with bright specks that come and go (a "TV static" look). A bright reflection that many rays find, such as a
-lamp's soft glow in a polished floor, stays. Last, the blend is smoothed across the surface, more widely the rougher it
-is, which evens out what grain is left on rough metal.
+in full sun, which under a real-strength sun can be hundreds of times brighter than an indoor surface. Blended as it
+is, such a ray lights its pixel for many frames, and a new one appears somewhere else every frame: brushed steel and
+glossy floors fill with bright specks that come and go (a "TV static" look). So a ray may be only as much brighter than
+its neighbors as can no longer show on its own once it is averaged: little in a pixel that just came into view, nearly
+all of its light where the blend holds many frames. A still view so keeps the soft glow of small lamps in polished
+metal without twinkling.
+
+Last, the blend is smoothed across the surface, as much as the real reflection is blurry there. A glossy surface
+spreads each point it reflects over a cone that widens with its roughness, so what is close to the surface stays sharp
+(a chair leg standing on a polished floor) and what is far from it blurs (the ceiling in that floor). Each traced pixel
+knows how far its rays went, and the smoothing reaches as far as about half of that blur, staying on the same surface
+(close to its plane, facing the same way, about as rough). It takes away what is left of the rays' noise without
+blurring anything the real surface would show sharp. Mirror-smooth surfaces are not smoothed.
 
 ## What it costs
 
 The Profiler shows the work on the GPU as **GPU.RayScene** (keeping the ray scene up to date), **GPU.RayTrace** (the
-rays) and **GPU.RayDenoise** (blending frames and scaling up). Rays from glass and water are traced as they are drawn,
+rays) and **GPU.RayDenoise** (blending frames, smoothing and scaling up). Rays from glass and water are traced as they are drawn,
 so their cost is part of **GPU.Transparent** and **GPU.Water**, and grows with how much of the screen they cover. The
 ray scene's size shows in the counters **Rays.Instances**, **Rays.Triangles** and **Rays.GeometryMemory**.
 
