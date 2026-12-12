@@ -116,6 +116,41 @@ node's title, or right-click > **Open Nested Graph**, to go in: the same tab sho
 shows where you are ("Talk > Scene"). Click a name there to go back out. Everything works the same inside, Undo
 included: undoing a change made inside goes back inside to show it.
 
+## Watching a graph run
+
+While the game plays, the toolbar of each open graph shows **Watching:** and the running copy it shows, named by
+the object that runs it ("Guard > Talk"). Click it to pick another copy when several objects run the same graph.
+For the copy you watch:
+
+- **The nodes its walks are on now** have a blue outline. A node inside a subgraph also lights up the Subgraph node
+  that leads to it.
+- **Wires glow** for a moment as control passes along them, with a dot running from one end to the other.
+- **Hover over a data port** to see the value it last had ("Now: 12.5") under its type. Values refresh a few
+  times a second.
+
+When Play stops, the marks go away.
+
+## Pause Here
+
+Right-click a node that control reaches (one with flow ports) and pick **Pause Here** to put a breakpoint on it: a
+red dot shows left of the node. When a running graph enters that node, Play pauses before the node does anything.
+The node's inputs are already worked out, so you can hover over them to see their values. The status bar says where
+it stopped ("Paused at Branch in Guard > Talk"), and the graph's tab comes forward with the node framed and that copy
+watched. Press Pause again to go on; the graph carries on from the node without stopping there again.
+Right-click > **Don't Pause Here** takes the breakpoint off. Breakpoints are kept until you close the editor, and
+they apply to every copy of the graph, and to every graph that uses it as a subgraph.
+
+## Previews
+
+Some node types show a small preview under their ports: a color, a curve or an image (see
+[Node previews](../scripting/node-graphs.md#node-previews)). Previews are only updated for nodes on screen, a few
+each frame, so a big graph stays fast.
+
+## Big graphs
+
+A graph of 1,000 nodes stays smooth. When you zoom out far (below half size), nodes draw as plain boxes without text,
+and wires use fewer points; zoom back in to read them.
+
 ## Undo
 
 Every change in a graph is a step of **Edit > Undo** (Ctrl+Z), like a change in the scene: a drag, a link, a paste,

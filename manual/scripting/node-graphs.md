@@ -143,6 +143,36 @@ public sealed class AskNode : Node
 After changing the list from a script, call `graph.RefreshNode(node)` so new items get IDs and the ports are built
 again.
 
+## Node previews
+
+A node can show a small preview under its ports in the Graph panel: a flat color, a curve, or an image. Give its size
+with `PreviewSize` and say what to show in `Preview`:
+
+```csharp
+using System.Numerics;
+using Mantra.Engine.Graphs;
+
+[NodeType("talk.mood", "Talk/Mood")]
+public sealed class MoodNode : Node
+{
+    [Output("mood")] public float Mood;
+
+    public Vector4 Color { get; set; } = new(0.9f, 0.5f, 0.2f, 1f);
+
+    public override Vector2 PreviewSize => new(120f, 24f);
+
+    public override NodePreview? Preview() => new NodePreview.Swatch(Color);
+}
+```
+
+- `NodePreview.Swatch(color)` fills the area with a color (red, green, blue, alpha from 0 to 1).
+- `NodePreview.Curve(values, min, max)` draws a line through evenly spaced values.
+- `NodePreview.Image(texture)` shows a texture from the editor's UI textures, for kinds that render their own previews
+  (a shader graph's node preview, a pose).
+
+`Preview` is only called for nodes on screen, a few per frame, so it may do some work. A preview that throws shows
+nothing.
+
 ## Port types and links
 
 `PortTypes` holds the shared types: `Flow`, `Bool`, `Int`, `Float`, `Vector2`, `Vector3`, `Vector4`, `Color`,
