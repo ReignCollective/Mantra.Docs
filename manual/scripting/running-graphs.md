@@ -194,6 +194,29 @@ from the same line. A kind can start its instances over instead (`RestartInstanc
 has errors, the last good one keeps running and the errors go to the Console. A graph that uses a subgraph is
 rebuilt when the subgraph changes.
 
+## Debugging and the profiler
+
+The Graph panel's live view ([Watching a graph run](../editor/graph-panel.md#watching-a-graph-run)) and
+**Pause Here** use `GraphDebugger`, which tools of your own can use too. It only works in the editor and Development
+builds, and only while `GraphDebugger.Enabled` is on (the editor turns it on during Play). Otherwise a running graph
+checks one flag per step and records nothing.
+
+- `GraphDebugger.Instances` lists the graph instances that are alive, and `InstancesOf(file)` lists those that run a
+  file or use it as a subgraph.
+- `GraphDebugger.Watch(instance)` gives a `GraphWatch`. Its `ActiveNodes` are the nodes the walks are on now, and
+  `PassedSince(time)` lists the wires control passed along, with when (times are `GraphDebugger.Now`).
+- `GraphDebugger.TryPeek(instance, key, port, output, out value)` reads the last value of a data port.
+- `GraphDebugger.SetBreakpoint(key, true)` makes a walk that enters the node wait there for one update and raises
+  `BreakpointHit`; the next update goes on from the node.
+
+Nodes are named by a key, `GraphDebugger.KeyOf(node)`: the graph file's full path, then the IDs of any nested
+graph nodes holding the node, then its own ID. The editor and the running game load the same file separately, so the
+key, not the node object, is what they share.
+
+Graphs show in the Profiler panel (**Window > Profiler**) and in `--profile-run` reports under a marker per kind, `Graphs.<Kind name>` (in Scripts),
+around each walker update and plan run. The `Graphs.Steps` counter is how many nodes ran in the frame, and
+`Graphs.Instances` how many graph instances there are (editor and Development builds).
+
 ## Checking every graph from the command line
 
 ```bash
