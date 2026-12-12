@@ -6,7 +6,8 @@ picks its file extension, its node types and the types of value its ports carry;
 graphs, checks every link, and tells you what is wrong with a graph.
 
 Graphs are edited in the [Graph panel](../editor/graph-panel.md), made and read from scripts (below), and saved as
-plain text you can read and edit by hand.
+plain text you can read and edit by hand. How a kind's graphs run (walked step by step, worked out every frame, or
+turned into code) is in [Running graphs](running-graphs.md).
 
 ## Making a graph kind
 
@@ -221,9 +222,59 @@ Every node, link, group, comment and parameter has a short ID that never changes
 node whose type is gone (a deleted script, or one that doesn't compile) loads as a **Missing** node that keeps its
 settings and links and is written back as it was, and entries the engine doesn't know are kept too.
 
+## Subgraphs and nested graphs
+
+There are two ways to put a graph inside a graph:
+
+- **Subgraphs** are graph files used by other graphs of the same kind, like a function: a "Greet the player" graph
+  used in many conversations. A kind allows them with `AllowsSubgraphs => true`. The subgraph's **Subgraph Input**
+  and **Subgraph Output** nodes list its ports (each row has a name and a type), and a **Subgraph** node using the
+  file shows those rows as its ports. Rows are linked by their IDs, so renaming one keeps every link. A subgraph that
+  uses itself, directly or through others, is an error. When a graph is prepared to run, the subgraph's nodes are
+  copied in (`InlinesSubgraphs`, the default), or kept as one node for kinds that call subgraphs themselves.
+- **Nested graphs** belong to one node and are saved inside it, in the same file: a state machine inside a state.
+  Make a node type that extends `NestedGraphNode` and names its child's kind:
+
+```csharp
+using System;
+using Mantra.Engine.Graphs;
+
+[GraphKind("machine", Extension = ".machine", Name = "State Machine")]
+public sealed class MachineGraph : GraphKind
+{
+    public override bool Allows(Type nodeType) => nodeType == typeof(StateNode) || nodeType == typeof(SubMachineNode) || base.Allows(nodeType);
+
+    protected override void DefinePortTypes(PortTypeTable types) => types.Add(PortTypes.Flow);
+}
+
+[NodeType("machine.state", "State", PortLayout = PortLayout.Anywhere)]
+public sealed class StateNode : Node
+{
+    public string Clip { get; set; } = "";
+}
+
+// A state that is a whole state machine of its own.
+[NodeType("machine.sub", "Sub-Machine", PortLayout = PortLayout.Anywhere)]
+public sealed class SubMachineNode : NestedGraphNode
+{
+    public override GraphKind ChildKind => GraphRegistry.Kind<MachineGraph>();
+}
+```
+
+`node.Child` is the graph inside (made, with its kind's required nodes, the first time it is used), and
+`graph.Owner` is the node holding a nested graph. In the file the child is written out in full under the node,
+indented, so an edit inside it still changes only a line or two. Problems inside show on the node.
+
+To make a subgraph from part of a graph in a script, `Subgraphs.Cut(graph, nodeIds)` copies the nodes into a new
+graph (links that crossed the cut become its Input and Output rows); save that file, then `Subgraphs.Replace(cut,
+reference)` puts a Subgraph node using it where the nodes were. The Graph panel's **Make Subgraph** does both.
+
 ## Also in a graph
 
-- **Parameters** (`graph.AddParameter`): named, typed values of the whole graph, such as a quest's variables.
+- **Parameters** (`graph.AddParameter`): named, typed values of the whole graph, such as a quest's variables. Kinds
+  with `UsesParameterNodes => true` get **Get Parameter** and **Set Parameter** nodes, which name a parameter by its
+  ID (so renaming it keeps them working). Each running copy of a graph has its own values
+  ([Running graphs](running-graphs.md)).
 - **Groups** and **comments**: frames and notes for the graph editor.
 - **Graph settings**: a kind can name a `GraphSettings` class (`SettingsType`) for values of the whole graph.
 - **Links with settings**: a kind can name its own `Link` class (`LinkType`) whose fields are saved with each link,
