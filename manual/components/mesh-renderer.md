@@ -48,8 +48,9 @@ Select an `.fbx` file in the Assets panel to see it in the Properties panel. A l
 bottom of the panel, lit like the asset thumbnails: drag it to turn the model, scroll to zoom, and double-click to put
 the view back. Above the preview, the collapsible **Model Info** section lists its triangles, meshes, nodes and size,
 the materials it was imported with (each with the project `.mat` of the same name that it uses, or a note that there
-is none, so those parts draw with the model's vertex colors) and its animations. Animations are not imported yet, so that list
-says so.
+is none, so those parts draw with the model's vertex colors), its **Rig** (how many bones it has and how many of its
+meshes are skinned) and its animations. Animations are not imported yet, so that list says so. Meshes that bend with
+bones are drawn by a [Skinned Mesh Renderer](skinned-mesh-renderer.md).
 
 ## Meshes made by scripts
 
