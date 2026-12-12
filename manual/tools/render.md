@@ -37,7 +37,7 @@ too; otherwise they are left empty and a warning says so.
 | `--camera <name>` | the first camera | Render through the camera on the object with this name. |
 | `--from <x,y,z>` `--to <x,y,z>` | | Place the camera by hand: its position, and the point it looks at. It keeps the scene camera's effects (reflections, anti-aliasing, bloom and so on) when the scene has a camera. |
 | `--fov <degrees>` | `60` | The field of view for `--from`. |
-| `--exposure <ev100>` | the camera's | Override the exposure. |
+| `--exposure <ev100>` | the camera's | Override the exposure: a fixed one, also for cameras set to Auto exposure. |
 | `--reflections <method>` | the camera's | The camera's [reflections](../components/reflections.md): `probes`, `screen`, `hybrid` or `rays`. |
 | `--lighting <mode>` | `lit` | `lit`, `unlit`, `headlight` (lit plus a light at the camera) or `lightcount` (the light heat map), `reflections` (where reflections come from) or `rayscene` (the ray scene; see [draw modes](../editor/draw-modes.md#the-ray-scene)). |
 | `--wireframe <mode>` | `off` | `off`, `overlay` (the edges of the visible triangles over the image) or `only` (the edges of every triangle alone, on a dark background). See [Scene view draw modes](../editor/draw-modes.md). |
