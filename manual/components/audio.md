@@ -45,7 +45,7 @@ positioned source is selected, the Scene view draws its **Max Distance** as a sp
 | `Volume` | `float` | `1` | Loudness, 0 to 1. |
 | `Pitch` | `float` | `1` | Playback speed: 2 is an octave up and twice as fast, 0.5 an octave down. 0.1 to 3. |
 | `Loop` | `bool` | `false` | Starts over at the end. |
-| `PlayOnStart` | `bool` | `true` | Starts playing by itself when the game starts (or when the source is created while playing). |
+| `PlayOnStart` | `bool` | `true` | Starts playing by itself when the game starts (or when the source is created while playing), and again each time it is re-enabled during Play (its Enabled toggle or its GameObject turned back on). A source without it stays quiet when re-enabled: call `Play` again. |
 | `Spatial` | `bool` | `true` | On: positioned. Off: the same in both ears (music, UI). The settings below only apply when on. |
 | `MinDistance` | `float` | `1` | Full volume closer than this, in meters. |
 | `MaxDistance` | `float` | `50` | Silent beyond this, in meters. Never less than `MinDistance`. |
