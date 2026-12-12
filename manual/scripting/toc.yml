@@ -18,6 +18,8 @@
   href: data-assets.md
 - name: Node graphs
   href: node-graphs.md
+- name: Running graphs
+  href: running-graphs.md
 - name: Scenes and the world
   href: scenes.md
 - name: Loading scenes

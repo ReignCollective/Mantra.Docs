@@ -77,6 +77,45 @@ the input uses when nothing is linked to it. Select several nodes of one type to
 A selected link shows the link's own fields (in graph kinds whose links have settings), and with nothing selected
 Properties shows the graph's settings.
 
+## Lists of rows
+
+Some nodes have a list of rows that each make a port: a choice's answers, a subgraph's inputs. With one such node
+selected, Properties shows each row's fields with a **Remove** button, and **Add to ...** at the end. Removing a row
+removes the links to its port.
+
+## Parameters
+
+With nothing selected, Properties lists the graph's **Parameters**: values of the whole graph, such as a quest's
+gold or a character's speed, that each running copy of the graph can set (see [Running graphs](../scripting/running-graphs.md)).
+Each has a name, a type, a starting value and **Exposed** (shown where the graph is used, to set per use). **Add
+Parameter** adds one; **Remove Parameter** removes it.
+
+In graph kinds that use them, a **Get Parameter** node gives a parameter's value and a **Set Parameter** node sets it
+when control reaches it. A new one reads the first parameter; pick another in Properties.
+
+## Subgraphs
+
+A **subgraph** is a graph file used as one node in other graphs of the same kind (in kinds that allow them).
+
+- **Make Subgraph**: select some nodes, right-click > **Make Subgraph**. They move to a new graph file in the same
+  folder ("Talk Part"), and a Subgraph node using it takes their place, linked as they were. Rename the file in the
+  Assets panel if you like; the Subgraph node follows it.
+- **Open a subgraph**: double-click the Subgraph node's title (or right-click > **Open Subgraph**). It opens in its own
+  tab.
+- **Make one by hand**: add a **Subgraph Input** and a **Subgraph Output** node to a graph, and give them rows: each
+  row is a port of the Subgraph nodes that use the file. Then add a **Subgraph** node to another graph and pick the
+  file in its **Asset** field.
+
+When a subgraph's rows change, every graph using it shows the new ports at once; links to rows that are still there
+stay.
+
+## Nested graphs
+
+Some node types hold a graph of their own, saved inside the node (a state machine inside a state). Double-click the
+node's title, or right-click > **Open Nested Graph**, to go in: the same tab shows the graph inside, and the toolbar
+shows where you are ("Talk > Scene"). Click a name there to go back out. Everything works the same inside, Undo
+included: undoing a change made inside goes back inside to show it.
+
 ## Undo
 
 Every change in a graph is a step of **Edit > Undo** (Ctrl+Z), like a change in the scene: a drag, a link, a paste,
