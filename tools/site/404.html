@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Page not found | Mantra</title>
+  <script>
+    // GitHub Pages shows this page for any address that has no file.
+    //  - An address from before the site had versions (/Mantra.Docs/manual/...) goes to the same page
+    //    in the newest release.
+    //  - A page that doesn't exist in the version asked for goes to that version's front page.
+    (function () {
+      var base = "{{BASE}}", fallback = "{{DEFAULT}}", versions = {{VERSIONS}};
+      var path = location.pathname;
+      if (path.indexOf(base) !== 0) return;
+      var rest = path.slice(base.length);
+      var first = rest.split("/")[0];
+      var target = versions.indexOf(first) >= 0 ? base + first + "/" : base + fallback + "/" + rest;
+      if (target !== path) location.replace(target + location.search + location.hash);
+    })();
+  </script>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 4rem auto; max-width: 36rem; padding: 0 1rem; color: #2B2D33; }
+    a { color: #0d6efd; }
+  </style>
+</head>
+<body>
+  <h1>Page not found</h1>
+  <p>Taking you to the <a href="{{BASE}}">Mantra manual</a>...</p>
+</body>
+</html>
