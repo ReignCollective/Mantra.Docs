@@ -52,8 +52,8 @@ Light light = gameObject.AddComponent<Light>();
 light.Type = LightType.Point;
 ```
 
-Right click in the Hierarchy for ready-made objects: **Create 3D Object** (Cube, Sphere, Floor, Terrain), **Create Lighting**
-(Light Probe Volume, Reflection Probe), **Create UI** (Canvas, Panel, Image, Text, Button, Toggle, Toggle Group, Slider, Progress Bar) and **Create Motion Path**. For anything else, **Create Empty** and add the
+Right click in the Hierarchy for ready-made objects: **Create 3D Object** (Cube, Sphere, Floor, Terrain), **Create Camera**,
+**Create Lighting** (Directional Light, Point Light, Spot Light, Light Probe Volume, Reflection Probe), **Create UI** (Canvas, Panel, Image, Text, Button, Toggle, Toggle Group, Slider, Progress Bar) and **Create Motion Path**. For anything else, **Create Empty** and add the
 components. Right-clicking an object makes the new one its child; right-clicking the empty space below the
 objects puts it at the top level. The **+** button at the left of the Hierarchy's toolbar opens the same Create
 items and always puts the new object at the top level, for when the list is too full to leave empty space to click.
