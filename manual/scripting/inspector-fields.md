@@ -183,11 +183,15 @@ inspector shows a value, never how it is saved.
 | `[Asset(".mat")]` | A `string` | Picks a file of the project with that extension (`.mat`, `.physmat`, `.fbx`, `.png`, `.hdr`, `.scene`...). |
 | `[Advanced]` | Any shown member | Moves it under a collapsed **Advanced** foldout at the end of the component, or at the end of its group. |
 | `[Label("Text")]` | Any shown member | Shows it under this label instead of its name split into words. Scripts still use the name. |
-| `[Group("Name")]` | Any shown member | Puts it under a foldout called **Name**, with the other members of that group, where the group's first member is. `"Outer/Inner"` nests one foldout in another. `Closed = true` makes the group start closed. |
-| `[ShowWhen("Other", value)]` | Any shown member | Shows it only while the member named `Other` equals `value`. Give several values (`[ShowWhen("Other", a, b)]`) to show it for any of them, and several `[ShowWhen]` to need all of them. A group whose members are all hidden this way hides too. |
+| `[Group("Name")]` | Any shown member | Puts it under a foldout called **Name**, with the other members of that group, where the group's first member is. `"Outer/Inner"` nests one foldout in another. `Closed = true` makes the group start closed. The rows inside a foldout are indented one step from its header. |
+| `[ShowWhen("Other", value)]` | Any shown member | Shows it only while the member named `Other` equals `value`. Give several values (`[ShowWhen("Other", a, b)]`) to show it for any of them, and several `[ShowWhen]` to need all of them. A group whose members are all hidden this way hides too. The row is indented one step, under the member it depends on. |
+| `[Indent]` | Any shown member | Indents its row one step (`[Indent(2)]` for two) under the row above, for a setting that belongs to another one. It adds to the indent a foldout or `[ShowWhen]` already gives. |
 | `[ToolTip("Text")]` | Any shown member | Shows the text when the pointer rests on the member's row: what it does, or the unit it is measured in. `\n` starts a new line. `[ToolTip("Text", "Other", a, b)]` shows it only while the member named `Other` equals `a` or `b`; give several and the first that holds is shown, with a plain `[ToolTip("Text")]` as the fallback (also used while several selected objects disagree on `Other`). |
 
 The inspector remembers which foldouts are open, per component type.
+
+An indented row moves only its label in: the label column gets narrower, so every control still starts at the same
+place and the values line up down the component.
 
 ```csharp
 using System.Numerics;
@@ -233,6 +237,10 @@ public class Guard : Component
 
     [Advanced]
     public bool DrawDebugPath { get; set; }
+
+    // Belongs to the toggle above, so its row is indented under it.
+    [Advanced, Indent, Color]
+    public Vector3 DebugPathColor { get; set; } = new(0f, 1f, 0f);
 
     // A dropdown of fixed values: Off, 2, 4 or 8. The setter snaps anything else a script sets.
     private int _waypointCount = 4;
