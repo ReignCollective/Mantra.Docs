@@ -3,6 +3,10 @@
 A light source. Its position and direction come from its GameObject's Transform: directional and spot lights shine
 along the object's +Z axis, the way a Camera looks.
 
+To add one, right click in the Hierarchy > **Create Lighting** > **Directional Light**, **Point Light** or **Spot Light**.
+Each is an object with just the Light component, at that type's default intensity. A new directional light comes tilted
+down, like an afternoon sun, and a new spot light points straight down, so both light something right away.
+
 Mantra's lighting is physical and starts **absolutely dark**: a new scene with no lights, no emissive surfaces and no
 environment light renders exactly black. Light only comes from Lights, emissive materials, the scene's environment
 (sky and ambient, in the Scene Lighting panel) and baked lighting.
