@@ -5,3 +5,24 @@
   margin-right: 0.5rem;
   border-radius: 7px;
 }
+
+/* Version dropdown: the current version's name beside the tag icon. */
+.version-label {
+  margin-left: 0.35rem;
+  font-size: 0.95rem;
+}
+
+/* The banner on any version that isn't the newest release. */
+.version-banner {
+  padding: 0.5rem 1rem;
+  text-align: center;
+  font-size: 0.95rem;
+  background: var(--bs-warning-bg-subtle);
+  color: var(--bs-warning-text-emphasis);
+  border-bottom: 1px solid var(--bs-warning-border-subtle);
+}
+
+.version-banner a {
+  color: inherit;
+  font-weight: 600;
+}

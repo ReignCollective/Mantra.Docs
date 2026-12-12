@@ -1,7 +1,13 @@
-# Builds the manual with DocFX and publishes it to GitHub Pages.
+# Builds the manual with DocFX and publishes it to GitHub Pages, one folder per version:
 #
-# Pull requests only build the site (so a broken page shows up before merging).
-# A push to main builds it and deploys it to https://reigncollective.github.io/Mantra.Docs/
+#   https://reigncollective.github.io/Mantra.Docs/          -> the newest release
+#   https://reigncollective.github.io/Mantra.Docs/0.1/      -> the release/0.1 branch
+#   https://reigncollective.github.io/Mantra.Docs/latest/   -> main (the next release)
+#
+# Pull requests only build their own branch, so a broken page shows up before merging.
+# A push to main rebuilds every version and deploys the whole site.
+# A push to a release/* branch asks main's copy of this workflow to do the same, because only main may
+# deploy to Pages. This file is the same on every branch.
 #
 # The compile check of the examples (tools/verify-examples.cs) is not run here:
 # it needs the engine repositories, which are private. Run it locally before pushing.
@@ -9,7 +15,7 @@ name: Docs site
 
 on:
   push:
-    branches: [main]
+    branches: [main, "release/**"]
   pull_request:
   workflow_dispatch:
 
@@ -17,14 +23,51 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages-${{ github.ref }}
+  group: pages-${{ (github.ref == 'refs/heads/main' && github.event_name != 'pull_request') && 'deploy' || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
+  # A pull request: build just this branch, with main's look when it targets a release branch.
+  check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: pr
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: main
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet tool install -g docfx
+      - name: Build the site
+        run: |
+          base="${{ github.base_ref }}"
+          if [ "$base" = "main" ]; then tools=pr; name=latest; else tools=main; name="${base#release/}"; fi
+          python3 "$tools/tools/build-site.py" --out _site "$name=pr"
+
+  # A push to a release branch: rebuild and redeploy from main.
+  redeploy:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run pages.yml --repo "${{ github.repository }}" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # A push to main, or a run by hand on main: build every version and deploy.
+  build:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -33,17 +76,26 @@ jobs:
       - name: Install DocFX
         run: dotnet tool install -g docfx
 
+      - name: Check out every release branch
+        run: |
+          versions="latest=."
+          for branch in $(git ls-remote --heads origin 'release/*' | sed 's#.*refs/heads/##'); do
+            name="${branch#release/}"
+            if ! [[ "$name" =~ ^[0-9]+\.[0-9]+$ ]]; then echo "Skipping $branch (not release/MAJOR.MINOR)"; continue; fi
+            git worktree add --detach "../release-$name" "origin/$branch"
+            versions="$versions $name=../release-$name"
+          done
+          echo "VERSIONS=$versions" >> "$GITHUB_ENV"
+
       - name: Build the site
-        run: docfx docfx.json --warningsAsErrors
+        run: python3 tools/build-site.py --out _site --base "/${{ github.event.repository.name }}/" $VERSIONS
 
       - name: Upload the site
-        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:

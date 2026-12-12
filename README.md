@@ -60,8 +60,36 @@ docfx docfx.json --serve
 then open http://localhost:8080. `docfx docfx.json` alone writes the site to `_site/`.
 
 The published manual is at https://reigncollective.github.io/Mantra.Docs/. The `Docs site` workflow
-(`.github/workflows/pages.yml`) builds it on every pull request and publishes it on every merge to `main`. It does not
-run the example checker, since that needs the engine repositories; run that locally.
+(`.github/workflows/pages.yml`) builds it on every pull request and publishes it on every merge. It does not run the
+example checker, since that needs the engine repositories; run that locally.
+
+## Versions
+
+The site has one manual per Mantra release, picked from a dropdown in the top bar:
+
+| Address | Built from | What it is |
+|---|---|---|
+| `/Mantra.Docs/` | | sends you to the newest release |
+| `/Mantra.Docs/0.1/` | the `release/0.1` branch | the manual for Mantra 0.1.x |
+| `/Mantra.Docs/latest/` | `main` | the manual for the next release, updated on every merge |
+
+- **New pages and changes for unreleased work** go to `main` as usual.
+- **A fix to a released version's manual** is a pull request into its `release/<major>.<minor>` branch (and into
+  `main` too, if the page is the same there).
+- **When Mantra ships a new minor or major version** (0.2.0, 1.0.0), create `release/<major>.<minor>` from `main`.
+  The next build adds it to the dropdown and makes it the default. Patch releases (0.1.1) don't get a branch of their
+  own: they share their minor version's.
+
+Every build rebuilds all versions with `tools/build-site.py`, using the look (`docfx.json`, `template/`, `images/`)
+from `main`, so release branches only need their manual pages. To build the whole versioned site locally:
+
+```
+git worktree add ../release-0.1 origin/release/0.1
+python3 tools/build-site.py --out _site latest=. 0.1=../release-0.1
+```
+
+Pages that aren't the newest release show a banner saying so, and addresses from before the site had versions
+(`/Mantra.Docs/manual/...`) forward to the same page in the newest release.
 
 ## Writing a page
 
