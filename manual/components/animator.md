@@ -4,8 +4,8 @@ An **animation clip** moves a model's objects over time: a walk, a wave, a door 
 animations in your FBX files, and each one is a small `.anim` file in your project that you can rename, trim and
 reference like any other asset. The **Animator** component plays clips on a model, and blends from one to the next.
 
-This page covers clips and playing them. Retargeting (playing one character's clips on another skeleton) and
-state machines built in the Graph panel come later.
+This page covers clips and playing them. Playing one character's clips on another skeleton is
+[Avatars and retargeting](retargeting.md); state machines built in the Graph panel come later.
 
 ## Getting animations from an FBX
 
@@ -34,6 +34,7 @@ The model's import settings are at the top of its Properties:
 | Setting | Default | Description |
 | --- | --- | --- |
 | Import Animations | on | Off ignores the file's animations (the model comes in still, and no clip files are made). |
+| Make Avatar | on | Makes an [avatar](retargeting.md) beside a model with a skeleton when it is imported (once: an avatar it already has is kept). |
 | Key Reduction | on | Drops keys that a straight line between their neighbors already gives (within 0.5 mm, 0.05 degrees and 0.1% scale), so clips take less memory. Off keeps every key as exported. |
 
 Changing a setting reimports the model.
@@ -49,8 +50,10 @@ Select a `.anim` file to see its settings and play it in the preview:
 | First Frame, Last Frame | The part of the take it plays, in frames of the take. Use them to split one long take into several clips: duplicate the clip file, then give each copy its own frames. |
 | Loop | Whether it starts over at the end. A new clip loops when its take ends in the pose it starts in. |
 | Speed | Plays it faster (2), slower (0.5) or backwards (-1). |
+| Preview On | Plays it in the preview on another avatar's model, retargeted (see [retargeting](retargeting.md)). |
 
-A clip file holds only these settings: its keys stay in the model. Export the FBX again from your modeling program
+A clip file holds only these settings: its keys stay in the model (a [baked clip](retargeting.md#baked-clips) is the
+exception: it holds its own keys). Export the FBX again from your modeling program
 and every clip made from it plays the new animation, with its own settings kept.
 
 Undo works on clip and import settings like on any other edit.
@@ -65,11 +68,13 @@ A model with animations or a skeleton gets an **Animator** on its root object wh
 | `Clip` | `string` | the model's first clip | The `.anim` file it plays when the game starts. |
 | `PlayOnStart` | `bool` | `true` | Whether `Clip` plays by itself when the game starts. |
 | `Speed` | `float` | `1` | Multiplies the speed of everything it plays: 1 as made, 0 holds the pose, 2 twice as fast. |
+| `Avatar` | `string` | the model's avatar | The character's `.avatar` file. Clips made for another avatar play [retargeted](retargeting.md). |
 | `UpdateMode` | `AnimatorUpdateMode` | `Normal` | `Normal` follows game time (it stops when the time scale is 0). `Unscaled` keeps going while the game is paused. |
 | `CurrentClip` | `AnimationClip?` | | The clip playing now. Read only. |
 | `IsPlaying` | `bool` | | Whether a clip is playing. A clip that does not loop still counts once it holds its last frame. Read only. |
 | `IsFinished` | `bool` | | True when the clip playing does not loop and has reached its end. Read only. |
 | `IsInTransition` | `bool` | | True during a crossfade. Read only. |
+| `IsRetargeted` | `bool` | | Whether the clip playing now plays through a retarget table. Read only. |
 | `Time` | `float` | | Seconds into the current clip. Set it to jump. |
 | `NormalizedTime` | `float` | | How far into the current clip, as a fraction of its length (1.5 is half way through its second loop). Read only. |
 
