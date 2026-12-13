@@ -8,6 +8,8 @@
   href: skinned-mesh-renderer.md
 - name: Animator and animation clips
   href: animator.md
+- name: Animator graphs
+  href: animator-graphs.md
 - name: Avatars and retargeting
   href: retargeting.md
 - name: Materials and textures

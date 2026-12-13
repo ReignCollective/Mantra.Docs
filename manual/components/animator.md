@@ -5,7 +5,8 @@ animations in your FBX files, and each one is a small `.anim` file in your proje
 reference like any other asset. The **Animator** component plays clips on a model, and blends from one to the next.
 
 This page covers clips and playing them. Playing one character's clips on another skeleton is
-[Avatars and retargeting](retargeting.md); state machines built in the Graph panel come later.
+[Avatars and retargeting](retargeting.md). To let a graph of states and transitions decide what plays, give the
+Animator an [Animator graph](animator-graphs.md).
 
 ## Getting animations from an FBX
 
@@ -66,7 +67,8 @@ A model with animations or a skeleton gets an **Animator** on its root object wh
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Clip` | `string` | the model's first clip | The `.anim` file it plays when the game starts. |
+| `Controller` | `string` | none | The [Animator graph](animator-graphs.md) (`.animator`) or Animator variant (`.animvariant`) it plays. With one, `Clip` is not used. |
+| `Clip` | `string` | the model's first clip | The `.anim` file it plays when the game starts, when it has no `Controller`. |
 | `PlayOnStart` | `bool` | `true` | Whether `Clip` plays by itself when the game starts. |
 | `Speed` | `float` | `1` | Multiplies the speed of everything it plays: 1 as made, 0 holds the pose, 2 twice as fast. |
 | `Avatar` | `string` | the model's avatar | The character's `.avatar` file. Clips made for another avatar play [retargeted](retargeting.md). |
@@ -81,9 +83,11 @@ A model with animations or a skeleton gets an **Animator** on its root object wh
 
 | Method | Description |
 | --- | --- |
-| `Play(clip, time = 0)` | Plays a clip at once, from `time` seconds. `clip` is an `AnimationClip`, or a `.anim` file's path (from the `Assets` folder) or asset ID. |
-| `CrossFade(clip, duration, time = 0)` | Blends from what plays now to `clip` over `duration` seconds. Both play meanwhile, the new one weighing more and more. A crossfade that interrupts another starts from the pose on screen. |
+| `Play(clip, time = 0, layer = 0)` | Plays a clip at once, from `time` seconds. `clip` is an `AnimationClip`, or a `.anim` file's path (from the `Assets` folder) or asset ID. With a `Controller`, it can also be a state's name. |
+| `CrossFade(clip, duration, time = 0, layer = 0)` | Blends from what plays now to `clip` over `duration` seconds. Both play meanwhile, the new one weighing more and more. A crossfade that interrupts another starts from the pose on screen. |
 | `Stop()` | Stops. The objects keep the pose they are in. |
+
+The members for parameters, layers and states are on the [Animator graphs](animator-graphs.md#scripting) page.
 
 The Animator only plays in Play mode and in builds. In the editor the scene stays in its saved pose, and clips play
 in the Properties preview instead.
