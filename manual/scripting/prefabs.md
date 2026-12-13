@@ -65,9 +65,11 @@ be moved up and down among themselves, below the prefab's own.
 ## Editing a prefab on its own
 
 Double-click the prefab in the Assets panel, or click **Open** on a copy. The prefab opens on its own, in place of
-the scene: the Hierarchy shows only its objects, and here you can change anything, delete or reorder its parts, and
-add or remove components. **Save** (or Ctrl+S) writes the file and every copy in your scenes follows, keeping its own
-changes. **Back to Scene** returns to the scene, where you left it, with its undo history.
+the scene, and the Scene view comes to the front (even if the Game view was showing) with the keyboard: the Hierarchy
+shows only its objects, and here you can change anything, delete or reorder its parts, and add or remove components.
+Two buttons appear at the right end of the Scene view's toolbar: **Save Prefab** (or Ctrl+S) writes the file and every
+copy in your scenes follows, keeping its own changes. **Back to Scene** returns to the scene, where you left it, with
+its undo history.
 
 A prefab has exactly one object at the top. A model or another prefab dropped into the Scene view while a prefab is
 open goes under that object. Play is not available while a prefab is open.
@@ -76,7 +78,8 @@ A prefab has no lights of its own, so while one is open the Scene view lights it
 **Prefab Light** panel in the view's top-left corner sets it: **Sun** is its brightness in lux (up to 150,000, about
 a bright summer sun; 0 turns it off and leaves only a soft fill light) and **Angle** turns it around the prefab. The
 fill light brightens with the sun, so shaded sides stay readable. This light is only for viewing: it is not saved in
-the prefab, and copies in a scene are lit by that scene's lights. Drag the panel's title to move it.
+the prefab, and copies in a scene are lit by that scene's lights. Drag the panel's title to move it. Like the view's
+other floating buttons, the panel fades out while the pointer rests and comes back when it moves over the view.
 
 ## Prefabs inside prefabs
 
