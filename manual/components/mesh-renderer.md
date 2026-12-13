@@ -49,8 +49,13 @@ bottom of the panel, lit like the asset thumbnails: drag it to turn the model, s
 the view back. Above the preview, the collapsible **Model Info** section lists its triangles, meshes, nodes and size,
 the materials it was imported with (each with the project `.mat` of the same name that it uses, or a note that there
 is none, so those parts draw with the model's vertex colors), its **Rig** (how many bones it has and how many of its
-meshes are skinned) and its animations. Animations are not imported yet, so that list says so. Meshes that bend with
-bones are drawn by a [Skinned Mesh Renderer](skinned-mesh-renderer.md).
+meshes are skinned) and its animations (see [Animator](animator.md)). Meshes that bend with bones are drawn by a
+[Skinned Mesh Renderer](skinned-mesh-renderer.md).
+
+To make the preview bigger or smaller, drag the grip at the top of the bottom block, just above Model Info. Only the
+preview changes size: Model Info and the animation player keep their height and move with it. Double-click the grip to
+go back to the automatic size (square, at most half the panel). The editor remembers the height, and the same preview
+in an animation clip's Properties uses it too.
 
 ## Meshes made by scripts
 
