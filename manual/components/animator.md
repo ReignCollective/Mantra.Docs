@@ -27,7 +27,8 @@ file changes.
 
 Select the model in the Assets panel to see its animations in Model Info: each take's length and frame count. Click
 one to play it in the preview under the panel. Under the preview, the player has a Play/Pause button, a timeline you
-can drag to scrub, and the time and frame. Previewing never changes the scene: nothing in the Scene view moves.
+can drag to scrub, and the time and frame. Previewing never changes the scene: nothing in the Scene view moves. Drag
+the grip above Model Info to resize the preview (see [Imported models](mesh-renderer.md#imported-models)).
 
 The model's import settings are at the top of its Properties:
 
