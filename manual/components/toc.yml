@@ -6,6 +6,8 @@
   href: mesh-renderer.md
 - name: Skinned Mesh Renderer
   href: skinned-mesh-renderer.md
+- name: Animator and animation clips
+  href: animator.md
 - name: Materials and textures
   href: materials.md
 - name: Transparent materials

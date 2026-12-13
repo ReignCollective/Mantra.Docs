@@ -58,8 +58,9 @@ all move every frame, each costs a few microseconds of CPU and one compute dispa
 - Up to four bones per vertex are used: the strongest four, rescaled to add up to one. Weights below 0.001 are
   dropped.
 
-Animations in the file are not imported yet: they come with animation clips. For now a model arrives in its bind
-pose (or the pose it was saved in) and you pose it by turning its bones.
+Animations in the file are imported as animation clips: see [Animator and animation clips](animator.md) for
+exporting them and playing them. A model is placed in its bind pose (or the pose it was saved in) until its
+Animator plays.
 
 ## Example: posing bones from a script
 
