@@ -65,6 +65,12 @@ pick the **Sprite**, so all of a game's icons can come from one picture. (UI ima
 from the neighbouring sprites, so with smooth filtering leave a pixel of space between icons; pixel art with
 **Pixelated Sharp** needs none.)
 
+## Making an animation
+
+Select one sprite of a run of frames and click **Make Animation**: it makes a [sprite animation](../components/sprite-animation.md)
+beside the picture from that sprite and every sprite named like it apart from a number at the end (`Walk 1` to
+`Walk 4` make `Walk.anim`), in the sheet's order, and shows it in Properties.
+
 ## Where it is kept
 
 The sprites live in the picture's `.meta` file, beside its ID and import settings:

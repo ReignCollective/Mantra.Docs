@@ -79,6 +79,9 @@ Each condition tests one parameter:
 | Bool | Is True, Is False |
 | Trigger | Is set (a trigger is used up by the transition it starts) |
 
+A state's clip can also be a [sprite animation](sprite-animation.md), so a 2D character's graph is made the same way.
+Sprites don't blend, so transitions between sprite animations switch half way through; give them a Duration of 0.
+
 ## Parameters
 
 Parameters are the values your scripts set. Open the **Layers** tab with nothing selected to see the graph's
