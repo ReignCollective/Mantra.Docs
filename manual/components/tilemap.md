@@ -34,7 +34,7 @@ time. Each cell can also be turned and mirrored (`TileFlags`): `FlipX`, `FlipY`,
 Select a Tilemap, and the **Tile Palette** shows over the Scene view (drag its title to move it). Press the Scene view's
 **2D** button to look straight at the grid.
 
-1. Pick a **Picture**: one of the project's images, or the built-in shapes. The palette shows it with its sprites
+1. Pick a **Picture**: one of the project's images, a [rule tile](#rule-tiles), or the built-in shapes. The palette shows it with its sprites
    outlined. Cut a tile set into sprites first in the Sprite Editor (**Slice > Grid**, with the tile size).
 2. Click a sprite to paint with it. Drag a box over several to paint them all at once, laid out as they are in the
    picture (a **stamp**: a tree of four tiles, a house front).
@@ -55,6 +55,56 @@ time (a stamp turns as a whole), and **Flip X** and **Flip Y** mirror them.
 
 Every stroke, from pressing the button to letting go, is one step to undo. Tiles are saved with the scene, packed small:
 10,000 tiles take less than a kilobyte.
+
+## Rule tiles
+
+A **rule tile** is one tile you paint that picks its sprite from its neighbours: paint a blob of "Ground" and its top
+edge gets grass, its corners get rounded corners and its inside stays plain dirt, by itself. Change the cells and the
+ones around them update.
+
+Make one with the Assets panel's **Create > Rule Tile**, select it, and set it up in Properties:
+
+- **Picture**: the tile set its sprites come from (cut into sprites in the Sprite Editor).
+- **Default**: the sprite shown when no rule matches (usually the plain inside).
+- **Rules**, tried from the top; the first that matches a cell wins. Each rule has:
+  - a 3 x 3 grid of the cell's eight neighbours. Click a square to go round **Any** (blank: anything or nothing),
+    **This** (a green square: the same rule tile) and **Not this** (a red cross: another tile or an empty cell).
+    Right-click sets Any;
+  - the sprite it shows. **Add Sprite** gives it several: each cell picks one, always the same one for that cell, for
+    variety such as grass with a few flowers;
+  - which copies of the pattern also match: **Fixed** (only as drawn), **Rotated** (also turned a quarter, a half and
+    three quarters, with the sprite turned to match: one top-edge sprite makes all four edges), **Mirror X**,
+    **Mirror Y** or **Mirror X and Y** (the sprite is mirrored to match);
+  - **Up** and **Down** to change the order, and **x** to remove it.
+
+Put the most particular rules first. For an island of ground with one corner sprite and one edge sprite, both drawn for
+the top-left of the island:
+
+| Rule | Pattern (top row first) | Copies | Sprite |
+| --- | --- | --- | --- |
+| 1 | not this above, not this on the left, this on the right, this below | Rotated | Corner |
+| 2 | not this above, this on the left, the right and below | Rotated | Edge |
+| Default | | | Middle |
+
+Then pick the rule tile in the Tile Palette's **Picture** list (it says "(rule tile)"), click it, and paint. A rule
+tile goes in a cell like any tile, so Box, Fill, Pick, Erase and undo all work with it. Its rules turn and mirror its
+sprites, so Turn and Flip do not apply to it.
+
+A .ruletile file is short JSON, easy to read in a diff: each rule's `pattern` is the grid as three rows of three
+letters (`x` this, `o` not this, `.` any; the middle is the cell itself).
+
+```json
+{
+  "format": "mantra.ruletile",
+  "version": 1,
+  "texture": "Sprites/Ground.png",
+  "default": "Middle",
+  "rules": [
+    { "pattern": ".o./oxx/.x.", "transform": "Rotated", "sprites": ["Corner"] },
+    { "pattern": ".o./xxx/.x.", "transform": "Rotated", "sprites": ["Edge"] }
+  ]
+}
+```
 
 ## Settings
 
@@ -82,6 +132,7 @@ for the ground, one for walls and props on top.
 | `GetTile(x, y)` | The palette index of the tile in a cell, or -1 when it is empty. |
 | `GetTileDefinition(x, y)` | The tile in a cell (its `Texture` and `Sprite`), or `null`. |
 | `GetTileFlags(x, y)`, `HasTile(x, y)` | How the cell's tile is turned; whether the cell holds a tile. |
+| `GetDrawnTile(x, y)` | What a cell shows and how it is turned: its tile, or for a rule tile the picture and sprite its rules picked. `null` when empty. |
 | `BoxFill(x0, y0, x1, y1, tile, flags = None)` | Fills a rectangle of cells, corners included. |
 | `FloodFill(x, y, tile, flags = None)` | Fills the cells joined to (x, y) that hold the same tile, and returns how many changed. |
 | `Tiles` | The palette: every tile the map can place, by index. |
@@ -229,6 +280,33 @@ public class TileCounter : Component
             string name = map.Tiles[tile].Sprite;
             Counts[name] = Counts.GetValueOrDefault(name) + 1;
         }
+    }
+}
+```
+
+Digging through ground painted with a rule tile: click a cell to remove it, and the cells around it pick new edges and
+corners by themselves.
+
+```csharp
+using Mantra.Engine;
+
+public class Digger : Component
+{
+    public Camera? Camera;
+    public Tilemap? Ground;
+
+    protected override void Update()
+    {
+        if (Ground is null || Camera is null || !Input.WasMouseButtonPressed(MouseButton.Left) || UIInput.IsPointerOverUI)
+            return;
+        if (Ground.CellAtScreenPoint(Camera, Input.MousePosition) is not { } cell || !Ground.HasTile(cell.X, cell.Y))
+            return;
+
+        Ground.ClearTile(cell.X, cell.Y);
+
+        // What the cell below shows now (an edge, if the ground there is a rule tile).
+        if (Ground.GetDrawnTile(cell.X, cell.Y - 1) is { } below)
+            Debug.Log($"Below: {below.Tile.Sprite}");
     }
 }
 ```
