@@ -3,7 +3,7 @@
 A **sprite sheet** is one picture holding many sprites: the frames of a walk, the tiles of a level, a page of props.
 The **Sprite Editor** cuts a picture into named sprites (slices), and a [Sprite Renderer](../components/sprite-renderer.md)
 then shows one of them by name. The picture stays one file and one texture, so sprites cut from the same sheet are drawn
-together.
+together. A [Tilemap](../components/tilemap.md) paints a sheet's sprites as tiles.
 
 ## Opening it
 
