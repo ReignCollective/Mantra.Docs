@@ -215,8 +215,8 @@ A static class for scripts, about the UI's input as a whole.
 
 | Member | Description |
 | --- | --- |
-| `IsPointerOverUI` | True while the pointer is over a part of the UI it can hit. Check it to ignore clicks meant for a menu. |
-| `PointerOver` | The object the pointer hits, or null. |
+| `IsPointerOverUI` | True while the pointer is over a part of the UI it can hit. Check it to ignore clicks meant for a menu. A [sprite that takes pointer events](sprite-renderer.md#clicking-sprites) is not UI. |
+| `PointerOver` | The object the pointer hits, or null: a UI element, or where there is no UI, a sprite that takes pointer events. |
 | `Selected` | The selected object (the last control used), or null. |
 | `SetSelected(GameObject?)` | Selects an object (null selects nothing). |
 | `IsSelectionShown`, `Move`, `Submit`, `Cancel` | Keyboard and gamepad navigation (see [UI navigation](ui-navigation.md#in-scripts)). |

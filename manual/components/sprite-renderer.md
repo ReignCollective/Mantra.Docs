@@ -89,6 +89,85 @@ priorities or depths.
 Sprites that end up next to each other in that order and share a picture and settings are drawn together, in one
 draw, so thousands of sprites using a few pictures stay cheap.
 
+## Clicking sprites
+
+Sprites in the world can get the same pointer events as UI elements: give the sprite's object, or a parent of it, a
+component implementing `IPointerClickHandler`, `IPointerEnterHandler`, `IPointerExitHandler`, `IPointerDownHandler`,
+`IPointerUpHandler`, the drag handlers or `IScrollHandler` (see [UI controls](ui-controls.md)). A handler on a parent
+takes the events of every sprite under it, and `PointerEvent.Hovered` says which one the pointer is on.
+
+- The UI comes first: a click on a panel in front of a sprite goes to the panel.
+- Of the sprites under the pointer, the one drawn on top gets the event: the highest `SortPriority`, then the nearest.
+  Sprites with no pointer handler on them or above them let the pointer through to the ones behind.
+- The whole rectangle counts, transparent pixels too. 3D objects don't block it.
+- The game's camera decides what is under the pointer (the camera with the highest Priority).
+
+To ask instead, without events, use the camera: `Camera.SpriteAtScreenPoint(Input.MousePosition)` is the sprite drawn
+on top under the mouse, and `Camera.ScreenToWorldPoint(Input.MousePosition)` the mouse's position in the world, on the
+Z = 0 plane (or another depth).
+
+A tile that changes color when clicked, and lights up under the pointer:
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+public class ClickableTile : Component, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
+{
+    public Vector4 Normal = new(1f, 1f, 1f, 1f);
+    public Vector4 Hover = new(1.3f, 1.3f, 1.3f, 1f);
+
+    private SpriteRenderer? _sprite;
+    private bool _planted;
+
+    protected override void Start()
+    {
+        _sprite = GameObject.GetComponent<SpriteRenderer>();
+    }
+
+    public void OnPointerEnter(PointerEvent e)
+    {
+        if (_sprite is not null)
+            _sprite.Color = Hover;
+    }
+
+    public void OnPointerExit(PointerEvent e)
+    {
+        if (_sprite is not null)
+            _sprite.Color = Normal;
+    }
+
+    public void OnPointerClick(PointerEvent e)
+    {
+        _planted = !_planted;
+        Debug.Log($"{GameObject.Name} is {(_planted ? "planted" : "empty")}");
+    }
+}
+```
+
+A grid cell from the mouse, without any sprite at all:
+
+```csharp
+using System;
+using System.Numerics;
+using Mantra.Engine;
+
+public class GridCursor : Component
+{
+    public Camera? Camera;
+
+    protected override void Update()
+    {
+        if (Camera is null || !Input.WasMouseButtonPressed(MouseButton.Left) || UIInput.IsPointerOverUI)
+            return;
+
+        Vector3 point = Camera.ScreenToWorldPoint(Input.MousePosition);
+        int column = (int)MathF.Floor(point.X), row = (int)MathF.Floor(point.Y);
+        Debug.Log($"Cell {column}, {row}");
+    }
+}
+```
+
 ## Examples
 
 A character that faces the way it walks:
