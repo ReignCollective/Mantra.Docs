@@ -7,7 +7,8 @@ flat props.
 Add one with **Add Component > Rendering > Sprite Renderer**, or make a new object with the Hierarchy's
 **New > Create 2D Object** menu: **Sprite** (a plain square), or one of the built-in shapes (**Square**, **Circle**,
 **Triangle**, **Rounded Square**, **Hexagon**). Then pick the picture in **Texture**: any image in the project (PNG,
-JPEG, TGA or BMP) or a built-in shape.
+JPEG, TGA or BMP) or a built-in shape. When the picture is a sprite sheet cut into several sprites in the
+[Sprite Editor](../editor/sprite-editor.md), pick which one to show in **Sprite**.
 
 ## Where a sprite is, and how big
 
@@ -22,28 +23,30 @@ texture is a plain one-meter square of its color: handy for blocking out a level
 
 The **Pivot** is the point of the picture that sits on the object's position, as a fraction of its size: (0.5, 0.5),
 the default, is its center; (0.5, 0) the middle of its bottom edge, so a character's feet stand on its position. The
-picture turns and scales around it.
+picture turns and scales around it. A sprite cut from a sheet has its own pivot, set in the Sprite Editor, so the
+renderer's Pivot only shows (and only counts) for a whole picture.
 
 Select a sprite and the Scene view outlines its rectangle and marks its pivot with a small cross. Click a sprite to
 select it, and press **F** to frame it.
 
 ## Crisp pixel art
 
-How a picture is smoothed is the texture's own setting. Select the image in the Assets panel and set its **Filter** to
-**Pixelated Sharp** for pixel art (crisp square pixels at any size), and **Wrap** to **Clamp**. Smooth (the default)
-suits painted or high-resolution art. Either way, a sprite never shows pixels from the other side of its picture at its
-edges.
+How a picture is smoothed is the texture's own setting. Select the image in the Assets panel and press **Sprite
+Preset: Pixel Art** in its Properties: that sets its **Filter** to **Pixelated Sharp** (crisp square pixels at any size)
+and its **Wrap** to **Clamp**. **Sprite Preset: Smooth** suits painted or high-resolution art. Either way, a sprite never
+shows pixels from the other side of its picture, or from its neighbours on a sprite sheet, at its edges.
 
 ## Settings
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `Texture` | `string` | `""` | The picture: an image file in the project, or a built-in shape such as `"builtin:Circle"` (see `BuiltinSpriteTextures`). `""` draws a plain one-meter square. |
+| `Sprite` | `string` | `""` | Which sprite of a sprite sheet to show, by name (see [Sprite sheets](../editor/sprite-editor.md)). `""` shows the whole picture, and so does a name the picture doesn't have. |
 | `Color` | `Vector4` | white | Multiplies the picture's colors (linear RGB) and opacity (alpha). White leaves it as it is; alpha 0 hides it. |
 | `FlipX` | `bool` | `false` | Mirrors the picture left to right (a character turning around) without touching the Transform. |
 | `FlipY` | `bool` | `false` | Mirrors the picture top to bottom. |
 | `PixelsPerUnit` | `float` | `100` | How many of the picture's pixels make one meter. Ignored by the built-in shapes. |
-| `Pivot` | `Vector2` | (0.5, 0.5) | The point of the picture on the object's position, as a fraction of its size. |
+| `Pivot` | `Vector2` | (0.5, 0.5) | The point of the picture on the object's position, as a fraction of its size. A sprite from a sheet uses its own pivot instead. |
 | `Blend` | `SpriteBlend` | `Alpha` | `Alpha` covers what is behind by its opacity. `Additive` adds its light to what is behind and never darkens: glows, flashes and magic. |
 | `Lighting` | `SpriteLighting` | `Unlit` | `Unlit` shows the picture's own colors. `Lit` lets the scene's lights, shadows and ambient light light it, from both sides like a thin card. |
 | `Intensity` | `float` | `1` | Unlit only: how bright the picture is. 1 shows its own colors, 2 is twice as bright. |
@@ -53,7 +56,8 @@ Read-only values:
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `Size` | `Vector2` | The sprite's size in meters before the Transform's scale: the picture's pixels over `PixelsPerUnit` (one meter square for a built-in shape, no texture, or an image that can't be read). |
+| `Size` | `Vector2` | The sprite's size in meters before the Transform's scale: the picture's (or its `Sprite`'s) pixels over `PixelsPerUnit` (one meter square for a built-in shape, no texture, or an image that can't be read). |
+| `SpriteNames` | `IReadOnlyList<string>` | The names of the sprites its picture is cut into, in order (empty for a whole picture): what `Sprite` can be. |
 | `LocalBounds` | `Bounds` | The sprite's rectangle in its object's own space, flat in Z, placed by its `Pivot`. |
 
 ## Colors, light and the dark
@@ -111,6 +115,39 @@ public class Walker : Component
         Transform.Position += new Vector3(move * Speed * Time.DeltaTime, 0f, 0f);
         if (MathF.Abs(move) > 0.1f && _sprite is not null)
             _sprite.FlipX = move < 0f;   // the picture faces right; flip it to face left
+    }
+}
+```
+
+A flip-book animation: the sprites of a sheet shown one after another, eight a second.
+
+```csharp
+using System.Collections.Generic;
+using Mantra.Engine;
+
+public class FlipBook : Component
+{
+    public float FramesPerSecond = 8f;
+
+    private SpriteRenderer? _sprite;
+    private IReadOnlyList<string> _frames = [];
+    private float _time;
+
+    protected override void Start()
+    {
+        _sprite = GameObject.GetComponent<SpriteRenderer>();
+        if (_sprite is not null)
+            _frames = _sprite.SpriteNames;   // "Walk 0", "Walk 1", ... as cut in the Sprite Editor
+    }
+
+    protected override void Update()
+    {
+        if (_sprite is null || _frames.Count == 0)
+            return;
+
+        _time += Time.DeltaTime;
+        int frame = (int)(_time * FramesPerSecond) % _frames.Count;
+        _sprite.Sprite = _frames[frame];
     }
 }
 ```
