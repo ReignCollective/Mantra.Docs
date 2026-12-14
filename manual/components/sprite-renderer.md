@@ -50,7 +50,8 @@ shows pixels from the other side of its picture, or from its neighbours on a spr
 | `Blend` | `SpriteBlend` | `Alpha` | `Alpha` covers what is behind by its opacity. `Additive` adds its light to what is behind and never darkens: glows, flashes and magic. |
 | `Lighting` | `SpriteLighting` | `Unlit` | `Unlit` shows the picture's own colors. `Lit` lets the scene's lights, shadows and ambient light light it, from both sides like a thin card. |
 | `Intensity` | `float` | `1` | Unlit only: how bright the picture is. 1 shows its own colors, 2 is twice as bright. |
-| `SortPriority` | `int` | `0` | -100 to 100: a sprite with a higher priority draws on top of one with a lower priority, whatever their distance. |
+| `SortingLayer` | `string` | `""` | The [sorting layer](#sorting-layers) it is drawn in, picked from the project's layers. `""` (and a name the project doesn't have) is **Default**. |
+| `SortPriority` | `int` | `0` | -100 to 100: inside a sorting layer, a sprite with a higher priority draws on top of one with a lower priority, whatever their distance. |
 
 Read-only values:
 
@@ -76,15 +77,35 @@ Fog covers sprites like other see-through things.
 Sprites are drawn after the solid scene, with the other see-through things (transparent materials, particles and
 water): a solid 3D object in front of a sprite hides it. Among themselves, see-through things draw in this order:
 
-1. lower `SortPriority` first (behind), higher last (on top);
-2. then far to near along the view;
-3. then, for sprites at the same depth with the same priority, grouped by picture (so they can be drawn together),
+1. by [sorting layer](#sorting-layers), back to front;
+2. then lower `SortPriority` first (behind), higher last (on top);
+3. then far to near along the view;
+4. then, for sprites at the same depth with the same priority, grouped by picture (so they can be drawn together),
    in an order that stays the same from frame to frame.
 
-In a 2D game every sprite usually sits at Z = 0, so `SortPriority` decides what is in front: for example -10 for the
-background, 0 for the ground, 5 for characters and 10 for effects. You can also move sprites along Z: nearer the camera
-draws on top within the same priority. When two overlapping sprites must keep a particular order, give them different
-priorities or depths.
+In a 2D game every sprite usually sits at Z = 0, so sorting layers and `SortPriority` decide what is in front. You can
+also move sprites along Z: nearer the camera draws on top within the same layer and priority. When two overlapping
+sprites must keep a particular order, give them different layers, priorities or depths.
+
+### Sorting layers
+
+Name the layers of your game once in **Settings > Sorting Layers**: for example Background, Ground, Crops, Characters
+and Effects. Layers higher in the list draw on top. **Add Layer** adds one at the top; the arrows move a layer up or
+down; **x** removes it. **Default** is always there (it can be moved, not renamed or removed): everything that picks no
+layer is in it, so a project that never names a layer draws exactly as before. The layers are saved in
+`ProjectSettings/SortingLayers.json` and changes show at once.
+
+Each Sprite Renderer, Particle System (under **Advanced**) and Mesh Renderer (when it draws see-through) picks its
+**Sorting Layer** in Properties. Whatever their `SortPriority` and distance, things in a layer further up draw on top
+of things in a layer below; `SortPriority` then orders things inside one layer. A sprite whose layer was renamed or
+removed is drawn in Default, and Properties lists its layer as missing.
+
+From a script, set `SortingLayer` to a layer's name; `SortingLayers.Names` lists the layers, back to front:
+
+<!-- fragment -->
+```csharp
+sprite.SortingLayer = "Crops";
+```
 
 Sprites that end up next to each other in that order and share a picture and settings are drawn together, in one
 draw, so thousands of sprites using a few pictures stay cheap.
