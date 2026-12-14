@@ -91,6 +91,8 @@ a camera property: it is one setting for the whole game, in **Settings > Graphic
 | `GetEffects()` | Just the effect settings, as a `CameraEffects` record. |
 | `ScreenPointToRay(Vector2 screenPoint)` | The ray from the camera through a point on the game's screen, in pixels from the top-left. Pass `Input.MousePosition` to find what the mouse is over. |
 | `WorldToScreenPoint(Vector3 worldPoint)` | Where a world point shows on the screen, in the same pixels, or `null` when it is behind the camera. For name tags and markers. |
+| `ScreenToWorldPoint(Vector2 screenPoint, float z = 0)` | The world point under a point on the screen (pixels from the top-left), on the flat plane at depth `z`. With an orthographic 2D camera, `ScreenToWorldPoint(Input.MousePosition)` is the mouse's position in the world. |
+| `SpriteAtScreenPoint(Vector2 screenPoint, Func<SpriteRenderer, bool>? accept = null)` | The [sprite](sprite-renderer.md#clicking-sprites) drawn on top under a point on the screen, or `null`. `accept` skips sprites (the ray goes on through them). |
 | `ViewportPointToRay(Vector2 viewportPoint)` | The ray through a point given as a fraction of the screen: `(0.5, 0.5)` is the middle. |
 | `ResetExposure()` | Auto exposure jumps straight to what it measures at the next frame instead of easing there: call it after a teleport or a cut. Switching the game to another camera does this by itself. |
 
