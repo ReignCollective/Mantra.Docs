@@ -10,6 +10,9 @@ Add one with **Add Component > Rendering > Sprite Renderer**, or make a new obje
 JPEG, TGA or BMP) or a built-in shape. When the picture is a sprite sheet cut into several sprites in the
 [Sprite Editor](../editor/sprite-editor.md), pick which one to show in **Sprite**.
 
+For a level built from a grid of tiles (ground, walls, water), use a [Tilemap](tilemap.md) instead of one sprite per
+tile: it is painted with brushes and draws thousands of tiles at the cost of a few sprites.
+
 ## Where a sprite is, and how big
 
 The rectangle lies in the object's X/Y plane and faces -Z, so a camera looking along +Z (the default for a new

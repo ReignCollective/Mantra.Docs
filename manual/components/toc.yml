@@ -8,6 +8,8 @@
   href: skinned-mesh-renderer.md
 - name: Sprite Renderer
   href: sprite-renderer.md
+- name: Tilemap
+  href: tilemap.md
 - name: Animator and animation clips
   href: animator.md
 - name: Animator graphs
