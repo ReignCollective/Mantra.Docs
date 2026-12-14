@@ -181,7 +181,7 @@ on disk for next time: see [Fonts](fonts.md).
 | `Align` | `TextAlign` | `Left` | `Left`, `Center` or `Right` in the rectangle. |
 | `VerticalAlign` | `TextVerticalAlign` | `Top` | `Top`, `Middle` or `Bottom`. |
 | `Wrap` | `bool` | `true` | Breaks lines at spaces to fit the width (a word too long for a line is split). |
-| `Overflow` | `TextOverflow` | `Overflow` | Lines below the rectangle: `Overflow` draws them anyway, `Truncate` leaves them out, `Ellipsis` also ends the last line with "…". |
+| `Overflow` | `TextOverflow` | `Overflow` | Lines below the rectangle: `Overflow` draws them anyway, `Truncate` leaves them out, `Ellipsis` also ends the last line with "…", and cuts short with "…" any line too wide for the rectangle (one line of text with `Wrap` off, such as a name in a list row). |
 | `AutoSize` | `bool` | `false` | Uses the largest size from `MinSize` to `MaxSize` that fits the rectangle. |
 | `LineSpacing` | `float` | `1` | Space between lines, as a multiple of the font's own. |
 | `CharacterSpacing` | `float` | `0` | Extra space after each character, in ems. |
