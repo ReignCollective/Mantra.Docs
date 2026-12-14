@@ -19,6 +19,8 @@ An Animator graph has three levels:
 - **State machines**: each layer's graph of states and transitions.
 - **Sub-state machines**: a state that holds a state machine of its own, to keep big graphs tidy (all of a
   character's attacks in one Combat state, for example).
+- **Blend trees**: a state that mixes several clips by parameters (idle, walk and run by Speed). See
+  [Blend trees](blend-trees.md).
 
 The Graph panel shows one tab per layer above the graph, and a **Layers** tab for the list of layers. The tab with
 a check mark is the one open. Double-click a sub-state machine to go into it; the path above the graph takes you back
@@ -26,7 +28,7 @@ out.
 
 ## States
 
-Each state plays one clip. Add one with Space (or right-click > **Add Node...**) and pick **State**, then select it
+Each state plays one clip (a **Blend Tree** state mixes several instead: see [Blend trees](blend-trees.md)). Add one with Space (or right-click > **Add Node...**) and pick **State**, then select it
 to set its fields in Properties:
 
 | Field | Default | Description |
