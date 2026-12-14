@@ -143,6 +143,7 @@ are all Images.
 | --- | --- | --- | --- |
 | `Color` | `Vector4` | white | The tint, linear RGB and alpha. With no texture, the color itself. |
 | `Texture` | `string` (a .png asset or a `.rtex` [render texture](render-textures.md#in-the-ui)) | none | The picture. A render texture shows live: a character preview, a minimap. A `RenderTexture` made in code can be assigned directly. |
+| `Sprite` | `string` | `""` | Which sprite of the picture to show, when the picture is cut into several in the [Sprite Editor](../editor/sprite-editor.md): many icons from one sheet. `""` (or a name the picture doesn't have) shows the whole picture. Works with every `Type`: `PreserveAspect` keeps the sprite's proportions and Sliced borders are in the sprite's pixels. `SpriteNames` lists the names. |
 | `Type` | `ImageType` | `Simple` | `Simple` stretches the texture over the rectangle. `Sliced` keeps the texture's border pixels at their size (nine-slice), so a small frame texture makes panels of any size. `Filled` draws only part of the rectangle: health bars, cooldown wheels. |
 | `PreserveAspect` | `bool` | `false` | Simple and Filled: keeps the texture's proportions, centered. |
 | `CornerRadius` | `float` | `0` | Rounds the corners, in UI units (limited to half the shorter side, which makes a pill or a circle). |

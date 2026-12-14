@@ -60,6 +60,11 @@ only shown for the whole picture. Its size is its own pixels over **Pixels Per U
 A sprite is drawn only from its own pixels: the sprites beside it on the sheet never blend in at its edges, even with
 smooth filtering.
 
+A UI [Image](../components/ui.md#image) can show a sprite of a sheet the same way: set its **Texture** to the sheet and
+pick the **Sprite**, so all of a game's icons can come from one picture. (UI images don't keep smooth filtering away
+from the neighbouring sprites, so with smooth filtering leave a pixel of space between icons; pixel art with
+**Pixelated Sharp** needs none.)
+
 ## Where it is kept
 
 The sprites live in the picture's `.meta` file, beside its ID and import settings:
