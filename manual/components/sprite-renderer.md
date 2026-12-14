@@ -222,7 +222,8 @@ public class Walker : Component
 }
 ```
 
-A flip-book animation: the sprites of a sheet shown one after another, eight a second.
+A flip-book animation by hand: the sprites of a sheet shown one after another, eight a second. (A
+[sprite animation](sprite-animation.md) played by an Animator does this without code, and works in Animator graphs.)
 
 ```csharp
 using System.Collections.Generic;

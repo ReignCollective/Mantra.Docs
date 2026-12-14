@@ -5,7 +5,8 @@ animations in your FBX files, and each one is a small `.anim` file in your proje
 reference like any other asset. The **Animator** component plays clips on a model, and blends from one to the next.
 
 This page covers clips and playing them. Playing one character's clips on another skeleton is
-[Avatars and retargeting](retargeting.md). To let a graph of states and transitions decide what plays, give the
+[Avatars and retargeting](retargeting.md). For 2D, a clip can flip a sprite through the frames of a sprite sheet
+instead: see [Sprite animation](sprite-animation.md). To let a graph of states and transitions decide what plays, give the
 Animator an [Animator graph](animator-graphs.md).
 
 ## Getting animations from an FBX
@@ -94,7 +95,7 @@ in the Properties preview instead.
 
 ### How it finds the objects
 
-A clip moves objects by their path under the model's root (`Armature/Hips/Spine`, for example). The Animator looks
+A clip moves objects (and flips [sprites](sprite-animation.md)) by their path under the model's root (`Armature/Hips/Spine`, for example). The Animator looks
 for each path under its own object; when an object was moved elsewhere, it looks for one with the same name anywhere
 under it. Objects the clip names but the model doesn't have are skipped. Clips play after every script's `Update`
 and before `LateUpdate`, so a `LateUpdate` can still adjust a bone the clip moved (to turn a head toward a target,
