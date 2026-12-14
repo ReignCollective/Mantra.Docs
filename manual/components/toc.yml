@@ -14,6 +14,8 @@
   href: animator.md
 - name: Animator graphs
   href: animator-graphs.md
+- name: Blend trees
+  href: blend-trees.md
 - name: Sprite animation
   href: sprite-animation.md
 - name: Avatars and retargeting
