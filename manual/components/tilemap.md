@@ -145,6 +145,70 @@ for the ground, one for walls and props on top.
 | `Raycast(ray)` | Where a ray meets the grid: the cell and how far along the ray. |
 | `TileChanged` | An event raised after a cell's tile changes, with the tilemap and the cell. |
 
+## Clicking cells
+
+A tilemap's cells get the same pointer events as [sprites](sprite-renderer.md#clicking-sprites) and UI elements: give
+the tilemap's object, or a parent of it, a component implementing `IPointerClickHandler`, `IPointerEnterHandler`,
+`IPointerExitHandler` or the other pointer handlers (see [UI controls](ui-controls.md)). `PointerEvent.Cell` is the
+cell the event is about.
+
+- Each filled cell acts like an object of its own. Moving the pointer to another cell sends an exit (whose `Cell` is the
+  cell left) and an enter (with the new cell) to the tilemap's object. A click needs the button to go down and up on
+  the same cell; `PressCell` is the cell the button went down on, for up, click and drag events.
+- Empty cells let the pointer through to whatever is behind them.
+- The UI comes first. Among tilemaps and sprites, the one drawn on top under the pointer gets the event: the later
+  sorting layer, then the higher `SortPriority`, then the nearest. A crop sprite drawn over the ground takes the click.
+- Per-cell enter and exit go to the tilemap's own object. A handler on a parent still gets one enter when the pointer
+  first moves onto the tilemap and one exit when it leaves.
+
+`UIInput.PointerCell` is the cell under the pointer at any time, when `UIInput.PointerOver` is a tilemap's object.
+
+A field that plants a sprout in the soil cell you click, and marks the cell under the pointer:
+
+```csharp
+using Mantra.Engine;
+
+public class Field : Component, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
+{
+    public SpriteRenderer? Marker;   // a frame sprite drawn over the field
+    public int Planted;
+
+    private Tilemap? _map;
+
+    protected override void Start()
+    {
+        _map = GameObject.GetComponent<Tilemap>();
+    }
+
+    public void OnPointerEnter(PointerEvent e)
+    {
+        if (_map is null || Marker is null || e.Cell is not { } cell)
+            return;
+        Marker.Enabled = true;
+        Marker.Transform.Position = _map.CellToWorld(cell.X, cell.Y);
+    }
+
+    public void OnPointerExit(PointerEvent e)
+    {
+        if (Marker is not null)
+            Marker.Enabled = false;   // the next enter (another cell) turns it on again
+    }
+
+    public void OnPointerClick(PointerEvent e)
+    {
+        if (_map is null || e.Cell is not { } cell || e.Button != MouseButton.Left)
+            return;
+        if (_map.GetTileDefinition(cell.X, cell.Y)?.Sprite == "Soil")
+        {
+            _map.SetTile(cell.X, cell.Y, "Sprites/Farm.png", "Sprout");
+            Planted++;
+        }
+    }
+}
+```
+
+To ask instead, without events, use `CellAtScreenPoint` (as below), which gives the cell even when it is empty.
+
 ## Examples
 
 A level built from code: a floor of grass on dirt, with water in a pond.

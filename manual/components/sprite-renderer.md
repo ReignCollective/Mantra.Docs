@@ -121,8 +121,9 @@ component implementing `IPointerClickHandler`, `IPointerEnterHandler`, `IPointer
 takes the events of every sprite under it, and `PointerEvent.Hovered` says which one the pointer is on.
 
 - The UI comes first: a click on a panel in front of a sprite goes to the panel.
-- Of the sprites under the pointer, the one drawn on top gets the event: the highest `SortPriority`, then the nearest.
-  Sprites with no pointer handler on them or above them let the pointer through to the ones behind.
+- Of the sprites (and [tilemap cells](tilemap.md#clicking-cells)) under the pointer, the one drawn on top gets the
+  event: the later [sorting layer](#sorting-layers), then the highest `SortPriority`, then the nearest. Sprites with no
+  pointer handler on them or above them let the pointer through to the ones behind.
 - The whole rectangle counts, transparent pixels too. 3D objects don't block it.
 - The game's camera decides what is under the pointer (the camera with the highest Priority).
 

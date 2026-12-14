@@ -198,6 +198,7 @@ set `e.Used = true` to stop it there.
 | `ClickCount` | 1 for a click, 2 for a double click, and so on. |
 | `ScrollDelta` | The wheel's movement, for scroll events. |
 | `Hovered` | The object the pointer hits. |
+| `Cell`, `PressCell` | On a [tilemap](tilemap.md#clicking-cells): the cell the event is about, and the cell the button went down on. Null otherwise. |
 | `Pressed`, `Dragged` | The object that took the press, and the one being dragged. |
 | `IsDragging` | True during a drag. |
 | `UseDragThreshold` | Set to false in `OnPointerDown` to start a drag on the first move. |
@@ -216,7 +217,8 @@ A static class for scripts, about the UI's input as a whole.
 | Member | Description |
 | --- | --- |
 | `IsPointerOverUI` | True while the pointer is over a part of the UI it can hit. Check it to ignore clicks meant for a menu. A [sprite that takes pointer events](sprite-renderer.md#clicking-sprites) is not UI. |
-| `PointerOver` | The object the pointer hits, or null: a UI element, or where there is no UI, a sprite that takes pointer events. |
+| `PointerOver` | The object the pointer hits, or null: a UI element, or where there is no UI, a sprite or tilemap cell that takes pointer events. |
+| `PointerCell` | When `PointerOver` is a [tilemap](tilemap.md#clicking-cells)'s object, the cell under the pointer; otherwise null. |
 | `Selected` | The selected object (the last control used), or null. |
 | `SetSelected(GameObject?)` | Selects an object (null selects nothing). |
 | `IsSelectionShown`, `Move`, `Submit`, `Cancel` | Keyboard and gamepad navigation (see [UI navigation](ui-navigation.md#in-scripts)). |
