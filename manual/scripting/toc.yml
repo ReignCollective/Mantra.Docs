@@ -54,6 +54,8 @@
   href: math.md
 - name: Noise
   href: noise.md
+- name: Big numbers and units
+  href: number-format.md
 - name: Collisions, triggers and raycasts
   href: physics.md
 - name: Not in Mantra yet
