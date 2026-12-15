@@ -6,8 +6,8 @@ below your project's Assets folder, in one folder per kind.
 
 | Folder | What is in it |
 | --- | --- |
-| Materials | Default Material (matte white, what a new scene's floor and cube use), Glass, Refractive Glass, Frosted Glass, Hologram, Stained Glass, Mirror, Chrome, Brushed Metal, Polished Floor, Plaster, Mannequin Material (what the Mannequin wears), and four that use the built-in shaders: Rusty Metal, Mossy Rock, Scanline Hologram, Dissolving Metal |
-| Shaders | Rust Shader, Rock Shader, Scanlines Shader, Dissolve Shader: sample [custom shaders](../components/custom-shaders.md) |
+| Materials | Default Material (matte white, what a new scene's floor and cube use), Glass, Refractive Glass, Frosted Glass, Hologram, Stained Glass, Mirror, Chrome, Brushed Metal, Polished Floor, Plaster, Mannequin Material (what the Mannequin wears), and five that use the built-in shaders: Rusty Metal, Mossy Rock, Scanline Hologram, Dissolving Metal, Green Jelly |
+| Shaders | Rust Shader, Rock Shader, Scanlines Shader, Dissolve Shader, Jelly Shader: sample [custom shaders](../components/custom-shaders.md) |
 | Terrain Surfaces | Lawn Grass, Meadow Grass, Rock, Dirt, Snow |
 | Skies | Default Sky |
 | Textures | Soft Dot, Smoke, Spark, Ring (particles), Water Ripples, Water Foam, Water Caustics |

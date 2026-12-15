@@ -1,18 +1,18 @@
 # Custom shaders
 
 A custom shader is a short piece of GLSL that says what a surface looks like at each pixel: rust that grows in
-patches, moss on the tops of rocks, lines that scroll up a hologram, metal that burns away. Mantra does the rest. It
-lights the surface with every light, shadow, baked light, reflection and fog the scene has, exactly as it lights a
-standard material.
+patches, moss on the tops of rocks, lines that scroll up a hologram, metal that burns away, jelly that wobbles. Mantra
+does the rest. It lights the surface with every light, shadow, baked light, reflection and fog the scene has, exactly
+as it lights a standard material.
 
 A shader is a `.shader` file in the project. A [material](materials.md) uses it by picking it in its **Shader**
 field. The material then shows the shader's own fields, so many materials can share one shader with different
 values.
 
-> Custom shaders are new and still growing. For now they draw opaque and Masked (cut-out) materials; a Transparent
-> material with a custom shader draws with its standard look. A Masked shader's shadow is the whole mesh, and
-> ray-traced reflections show a custom surface with its material's standard values. Game builds draw custom shaders
-> with their material's standard look until shaders are compiled into the build. All of these are coming next.
+> Custom shaders are new and still growing. They draw opaque, Masked (cut-out) and Transparent materials, with
+> shadows that follow the shader. Ray-traced reflections, and ray-traced see-through surfaces, still show a custom
+> surface with its material's standard values, and game builds draw custom shaders with their material's standard
+> look until shaders are compiled into the build. Both are coming next.
 
 ## Making a shader
 
@@ -56,6 +56,9 @@ A shader has two parts:
 - **`void Surface(SurfaceInput i, inout SurfaceOutput o)`**: runs for every pixel of the surface. `i` says where the
   pixel is; fill in `o` with what the surface is made of there. Fields you leave alone keep their defaults.
 
+A shader can also have a **`vec3 VertexOffset(VertexInput v)`** that moves the mesh's vertices: see
+[Moving vertices](#moving-vertices).
+
 You can add your own functions, constants and `#include` files next to the shader, like any GLSL.
 
 ### SurfaceInput
@@ -78,12 +81,68 @@ You can add your own functions, constants and `#include` files next to the shade
 | Field | Type | Default | What it is |
 | --- | --- | --- | --- |
 | `baseColor` | `vec3` | white | Linear color, 0 to 1. Multiplied by the object's Mesh Renderer `Tint`. |
-| `alpha` | `float` | `1` | With the material's **Alpha Mode** set to Masked, pixels below its **Alpha Cutoff** are cut out. |
+| `alpha` | `float` | `1` | With the material's **Alpha Mode** set to Masked, pixels below its **Alpha Cutoff** are cut out. With Transparent, how solid the surface is: 0 clear, 1 solid. The material's own Alpha is not applied on top. |
 | `metallic` | `float` | `0` | 0 for plastic, stone, wood and paint; 1 for bare metal. |
 | `roughness` | `float` | `0.6` | 0 is a mirror, 1 is matte. |
 | `normal` | `vec3` | `(0, 0, 1)` | Tangent space, like a normal map's: `(0, 0, 1)` is the mesh's own normal. Use `UnpackNormal` on a normal map's color. |
 | `occlusion` | `float` | `1` | Ambient occlusion: 1 none, 0 no ambient light reaches it. |
 | `emission` | `vec3` | `0` | Light the surface gives off: color times nits, like a material's emission. |
+
+## See-through and cut-out shaders
+
+The material's **Alpha Mode** decides what `o.alpha` does, as with a standard material:
+
+- **Opaque:** alpha is ignored.
+- **Masked:** pixels whose alpha is below the material's **Alpha Cutoff** are cut out, in the view and in the shadow
+  (the Dissolving Metal sample burns holes into its shadow too).
+- **Transparent:** the surface is see-through by its alpha, with the material's **Blend** (Normal, Additive or
+  Multiply), **Refraction**, **Two Sided** and sort settings, exactly like a standard see-through material. A Normal
+  one casts a dithered shadow as solid as its alpha; Additive and Multiply ones cast none.
+
+`Surface` runs the same way in every case, so one shader can make an opaque material and a see-through one.
+
+## Moving vertices
+
+Add a `VertexOffset` function to move each vertex of the mesh before it is drawn: flags that wave, grass that sways,
+jelly that wobbles. It returns how far to move the vertex, in meters, in world space:
+
+```glsl
+[Range(0, 0.3)] float Wobble = 0.06;
+
+vec3 VertexOffset(VertexInput v)
+{
+    float wave = sin(v.objectPosition.y * 5.0 + v.time * 2.0);
+    return normalize(v.worldNormal) * wave * Wobble;   // in and out along the surface
+}
+```
+
+The moved surface is used everywhere: in the view, in its shadow, in the depth the screen effects read, and in the
+motion vectors, so motion blur and TAA follow the movement.
+
+### VertexInput
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `worldPosition` | `vec3` | The vertex's position in the world before the offset, in meters. |
+| `worldNormal` | `vec3` | The mesh's normal in the world (not normalized when the object is scaled unevenly). |
+| `objectPosition` | `vec3` | The vertex in the mesh's own space: the same wherever the object is, so patterns stick to it. |
+| `uv` | `vec2` | The mesh's texture coordinates as they are. |
+| `vertexColor` | `vec3` | The mesh's vertex colors, linear (white if it has none): good for painting where a mesh may move. |
+| `time` | `float` | Seconds, the same clock as `SurfaceInput.time`. |
+
+Keep in mind:
+
+- The normals are not changed, so lighting is still the unmoved mesh's. Small movements look right; for large
+  ones, compute a normal in `Surface` and set `o.normal`.
+- Objects are culled and picked with their unmoved bounds. Keep offsets small (under about half a meter), or the
+  object can vanish at the edge of the view or of a shadow. The selection outline and clicking in the Scene view use
+  the unmoved mesh.
+- A mesh moves at its vertices only: a cube's eight corners cannot bend into a wave. Use a mesh with enough vertices.
+- `VertexOffset` can't read textures yet: `Sample` and `SampleLevel` read white there. Use properties, noise and the
+  mesh's vertex colors to vary the movement.
+- In a shader with a `VertexOffset`, the GPU also compiles `Surface` for the vertex stage. It still works there, but
+  screen-space derivatives (`dFdx`, `dFdy`, `fwidth`) read 0, and `discard` must be in `Surface` itself, not in a
+  function it calls.
 
 ## Properties
 
@@ -114,7 +173,8 @@ lost if the property comes back.
 
 In the material inspector, the shader's fields come right below **Shader**. The standard fields below them (Base
 Color, Metallic, Roughness and so on) are the material's **fallback**: what it looks like where the shader can't run.
-**Shading**, **Tiling**, **Offset** and **Alpha Mode** with **Alpha Cutoff** still apply to the shader.
+**Shading**, **Tiling**, **Offset**, **Alpha Mode** with **Alpha Cutoff**, and the see-through settings (**Blend**,
+**Refraction**, **Two Sided**) still apply to the shader.
 
 ## Helpers
 
@@ -136,7 +196,7 @@ Every shader can use these functions (they are in `Mantra/Surface.glsl`, in the 
 
 ## Built-in shaders
 
-Four sample shaders ship with the engine, in the Assets panel's **Built-in > Shaders** folder, each with a built-in
+Five sample shaders ship with the engine, in the Assets panel's **Built-in > Shaders** folder, each with a built-in
 material that uses it in **Built-in > Materials**:
 
 | Shader | Material | What it shows |
@@ -144,15 +204,30 @@ material that uses it in **Built-in > Materials**:
 | Rust Shader | Rusty Metal | Patches of rust grown from noise in world space, or from a mask texture. |
 | Rock Shader | Mossy Rock | Layered stone colored in world space (no uvs needed), with moss on the faces that point up and an optional rock texture projected from three sides. |
 | Scanlines Shader | Scanline Hologram | A solid glowing hologram: lines scrolling up with `i.time` and a glowing rim. |
-| Dissolve Shader | Dissolving Metal | Metal that burns away and back in a noise pattern with a glowing edge (a Masked material). |
+| Dissolve Shader | Dissolving Metal | Metal that burns away and back in a noise pattern with a glowing edge (a Masked material; its shadow has the same holes). |
+| Jelly Shader | Green Jelly | A see-through blob that wobbles: a `VertexOffset`, and a Transparent material whose edges look thicker. |
 
 To build on one, select it and click **Make an Editable Copy**: the copy goes to `Assets/Shaders`. The test scene
 `shaders` (Debug > New Shaders Test) shows them all side by side, next to plain plaster.
+
+## How costly is a shader?
+
+Select the shader: under its status, Properties shows its **cost per pixel**, and with a `VertexOffset` its **cost
+per vertex**: about how many operations its function does, counting the helpers it calls, and how many texture
+reads. It also lists the **passes** Mantra makes from it (lit, depth, see-through, shadows and so on). The count is
+taken before the GPU's own compiler tidies the code, so use it to compare shaders, or two versions of one shader,
+not as a time. A loop's body counts once, however many times it runs. For a real measure, use the Profiler panel
+(**Window > Profiler**).
+
+**Generated Code** opens the GLSL Mantra compiles for the lit pass, to read: your shader with Mantra's code around it.
+The engine files it includes are in the `Shaders` folder next to the editor.
 
 ## Tips
 
 - Keep work per pixel small: a shader runs for every pixel of every object that uses it. `FractalNoise` with many
   octaves on a large surface costs more than a texture read.
+- A see-through surface runs its shader for every layer the camera looks through, and draws over what is behind it,
+  so it costs more than an opaque one of the same size.
 - Noise in world space (`i.worldPosition`) never stretches, whatever the mesh's uvs, but it slides across a moving
   object. Use `i.uv` or `i.meshUv` for patterns that should stick to the object.
 - Each shader is drawn in its own batch, so a scene with many different shaders makes more draw calls than one that
