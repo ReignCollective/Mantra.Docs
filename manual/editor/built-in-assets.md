@@ -1,18 +1,19 @@
 # Built-in assets
 
 Mantra ships with assets you can use in any project without making files: materials, custom shaders, terrain surfaces, a sky,
-particle and water textures, sounds and acoustic presets. The Assets panel lists them in the **Built-in** folder,
+particle and water textures, sounds, acoustic presets and an animated character. The Assets panel lists them in the **Built-in** folder,
 below your project's Assets folder, in one folder per kind.
 
 | Folder | What is in it |
 | --- | --- |
-| Materials | Default Material (matte white, what a new scene's floor and cube use), Glass, Refractive Glass, Frosted Glass, Hologram, Stained Glass, Mirror, Chrome, Brushed Metal, Polished Floor, Plaster, and four that use the built-in shaders: Rusty Metal, Mossy Rock, Scanline Hologram, Dissolving Metal |
+| Materials | Default Material (matte white, what a new scene's floor and cube use), Glass, Refractive Glass, Frosted Glass, Hologram, Stained Glass, Mirror, Chrome, Brushed Metal, Polished Floor, Plaster, Mannequin Material (what the Mannequin wears), and four that use the built-in shaders: Rusty Metal, Mossy Rock, Scanline Hologram, Dissolving Metal |
 | Shaders | Rust Shader, Rock Shader, Scanlines Shader, Dissolve Shader: sample [custom shaders](../components/custom-shaders.md) |
 | Terrain Surfaces | Lawn Grass, Meadow Grass, Rock, Dirt, Snow |
 | Skies | Default Sky |
 | Textures | Soft Dot, Smoke, Spark, Ring (particles), Water Ripples, Water Foam, Water Caustics |
 | Audio Clips | Tone, Noise, Blip, Music, Birds |
 | Acoustic Materials | Generic, Brick, Concrete, Ceramic Tile, Gravel, Carpet, Glass, Plaster, Wood, Metal, Rock, Foliage, Fabric, Water |
+| Characters | [The Mannequin](../components/mannequin.md): its model, Mannequin Avatar, and the clips Mannequin Idle, Walk, Run, Jump, Wave, Sit and T-Pose |
 
 Use them like your own files: drag a material onto an object in the Scene view or the Hierarchy, drag any of them
 into a slot that takes them, or pick them from a slot's list, where they come right after None. The Assets panel's
