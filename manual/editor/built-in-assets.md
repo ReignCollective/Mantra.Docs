@@ -1,12 +1,13 @@
 # Built-in assets
 
-Mantra ships with assets you can use in any project without making files: materials, terrain surfaces, a sky,
+Mantra ships with assets you can use in any project without making files: materials, custom shaders, terrain surfaces, a sky,
 particle and water textures, sounds and acoustic presets. The Assets panel lists them in the **Built-in** folder,
 below your project's Assets folder, in one folder per kind.
 
 | Folder | What is in it |
 | --- | --- |
-| Materials | Default Material (matte white, what a new scene's floor and cube use), Glass, Refractive Glass, Frosted Glass, Hologram, Stained Glass, Mirror, Chrome, Brushed Metal, Polished Floor, Plaster |
+| Materials | Default Material (matte white, what a new scene's floor and cube use), Glass, Refractive Glass, Frosted Glass, Hologram, Stained Glass, Mirror, Chrome, Brushed Metal, Polished Floor, Plaster, and four that use the built-in shaders: Rusty Metal, Mossy Rock, Scanline Hologram, Dissolving Metal |
+| Shaders | Rust Shader, Rock Shader, Scanlines Shader, Dissolve Shader: sample [custom shaders](../components/custom-shaders.md) |
 | Terrain Surfaces | Lawn Grass, Meadow Grass, Rock, Dirt, Snow |
 | Skies | Default Sky |
 | Textures | Soft Dot, Smoke, Spark, Ring (particles), Water Ripples, Water Foam, Water Caustics |
@@ -23,7 +24,8 @@ Built-in assets can't be renamed, moved or deleted, and nothing can be added to 
 shows its values in Properties, read-only. Objects that use a built-in never lose it.
 
 To change one, make your own copy: click **Make an Editable Copy** in Properties, or right-click it and pick the
-same item. Materials and acoustic presets can be copied. The copy goes to `Assets/Materials`, named
+same item. Materials, shaders and acoustic presets can be copied. The copy goes to `Assets/Materials` (a shader's to
+`Assets/Shaders`), named
 "Default Material (1)" (then (2), and so on), with the built-in's values, and opens in Properties ready to edit.
 Point your objects at the copy to use it.
 
