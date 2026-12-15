@@ -7,6 +7,8 @@ and a clip plays on any character whose avatar shares roles with the clip's. You
 clicking them, and Mantra fills in what it can on its own.
 
 There is nothing to switch on. Give a character a clip made for another skeleton and the Animator retargets it.
+Every project also has a humanoid with clips to try this with: the built-in [Mannequin](mannequin.md), whose clips play
+on any humanoid character.
 
 ## Avatars
 
