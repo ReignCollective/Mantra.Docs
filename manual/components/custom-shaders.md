@@ -10,9 +10,9 @@ field. The material then shows the shader's own fields, so many materials can sh
 values.
 
 > Custom shaders are new and still growing. They draw opaque, Masked (cut-out) and Transparent materials, with
-> shadows that follow the shader. Ray-traced reflections, and ray-traced see-through surfaces, still show a custom
-> surface with its material's standard values, and game builds draw custom shaders with their material's standard
-> look until shaders are compiled into the build. Both are coming next.
+> shadows that follow the shader, and ray-traced reflections and light bakes show them too. Game builds still draw
+> custom shaders with their material's standard look until shaders are compiled into the build, which is coming
+> next.
 
 ## Making a shader
 
@@ -193,6 +193,33 @@ Every shader can use these functions (they are in `Mantra/Surface.glsl`, in the 
 | `ValueNoise(p)` | Smooth noise, 0 to 1, for a 2D or 3D point, with features about 1 unit apart. |
 | `FractalNoise(p, octaves)` | Several layers of noise, each twice as fine: clouds, rust, stone. |
 | `CellNoise(p)` | Cellular noise: the distance to the nearest of randomly placed points (cracks, scales, cells). |
+
+## Ray-traced reflections and light bakes
+
+With **Hybrid** or **Ray Traced** reflections on the camera, a mirror, glass or water shows a custom surface as its
+shader draws it: the rust, the moss and the glowing scanlines are all in the reflection. To do that, Mantra compiles
+the ray-traced passes again with every shader the scene has loaded, in the background. After you save a shader, the
+objects change at once and the reflections follow a moment later (a few seconds the first time). Until then they
+show the last version, or the material's fallback values.
+
+What a reflection ray sees is simpler than what the camera sees, as for every material:
+
+- textures are read at a coarse level, so fine detail blurs;
+- `o.normal` (normal maps) and `o.occlusion` are left out;
+- `i.screenUv` is the middle of the screen, `i.isFrontFace` is always true, and `dFdx`, `dFdy` and `fwidth` give 0;
+- where `discard` runs, or the shader's alpha is low, the reflection shows the probes and sky there instead, as it
+  does for every see-through hit;
+- a `VertexOffset` doesn't move what rays hit, and rays look through cut-outs where the material's own **Base Color**
+  alpha (not the shader's) is low; ray-traced shadows do the same.
+
+A shader whose code can't run at a ray hit (for example one that reads `gl_FragCoord`) is left out with a warning in
+the Console, and reflections show its materials' fallback values; the other shaders still work. To leave a shader out
+on purpose, for instance a costly one whose reflection nobody sees, put `[NoRayTracing]` on a line of its own in the
+file.
+
+A see-through custom surface itself (a Transparent material) reflects as it does without ray tracing, from probes
+and the screen. Light bakes (probe volumes and reflection probes) capture custom surfaces with `i.time` at 0, so an
+animated shader bakes the same every time.
 
 ## Built-in shaders
 
