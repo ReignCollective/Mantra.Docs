@@ -24,6 +24,8 @@
   href: materials.md
 - name: Transparent materials
   href: transparency.md
+- name: Custom shaders
+  href: custom-shaders.md
 - name: Render textures
   href: render-textures.md
 - name: Camera

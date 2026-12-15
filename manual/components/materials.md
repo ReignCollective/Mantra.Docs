@@ -4,6 +4,9 @@ A material says what a surface is made of. It is a `.mat` file in the project (A
 **Create > Material**), picked in a [Mesh Renderer](mesh-renderer.md)'s **Material** slot. A texture is an image
 file in the project that a material (or a UI Image, a particle system, a water surface) draws with.
 
+A material can also draw with a [custom shader](custom-shaders.md): GLSL code of your own for the surface, which
+Mantra lights like any other.
+
 Select a material or a texture in the Assets panel to edit it in the Properties panel. Every change is saved to the
 file at once and shows in every view on the next frame; Edit > Undo takes it back.
 
