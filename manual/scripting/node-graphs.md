@@ -167,11 +167,12 @@ public sealed class MoodNode : Node
 
 - `NodePreview.Swatch(color)` fills the area with a color (red, green, blue, alpha from 0 to 1).
 - `NodePreview.Curve(values, min, max)` draws a line through evenly spaced values.
-- `NodePreview.Image(texture)` shows a texture from the editor's UI textures, for kinds that render their own previews
-  (a shader graph's node preview, a pose).
+- `NodePreview.Image(texture, uv)` shows a texture from the editor's UI textures, for kinds that render their own
+  previews (a shader graph's node preview, a pose). `uv` (x, y, width, height, from 0 to 1) picks one part of it,
+  so many nodes can share one picture with a tile each.
 
 `Preview` is only called for nodes on screen, a few per frame, so it may do some work. A preview that throws shows
-nothing.
+nothing. `node.PreviewHidden` is true when someone hid the node's preview in the editor (Hide Preview).
 
 ## Port types and links
 

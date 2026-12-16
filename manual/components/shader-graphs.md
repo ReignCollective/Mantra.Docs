@@ -49,6 +49,7 @@ see [Moving vertices](#moving-vertices).
 | Math | Add, Subtract, Multiply, Divide, Power, Minimum, Maximum, Modulo, Step, Negate, One Minus, Reciprocal, Absolute, Square Root, Exponential, Logarithm, Saturate, Sign, Floor, Ceiling, Round, Truncate, Fraction, Clamp, Lerp, Inverse Lerp, Smoothstep, Remap, Posterize |
 | Trigonometry | Sine, Cosine, Tangent, Arcsine, Arccosine, Arctangent, Arctangent2, Degrees to Radians, Radians to Degrees |
 | Vector | Split, Combine, Swizzle, Dot, Cross, Length, Distance, Normalize, Reflect, Refract, Project |
+| Utility | Preview |
 
 Rest the pointer on a node's title to see what it does. A few worth knowing:
 
@@ -56,6 +57,8 @@ Rest the pointer on a node's title to see what it does. A few worth knowing:
 - **Time** gives seconds, and also their sine and cosine for things that swing. In the editor it keeps running.
 - **Split** gives a vector's parts (x, y, z, w); **Combine** makes a vector from parts; **Swizzle** picks and
   reorders parts by letters (`xyz`, `zx`, `www`).
+- **Preview** shows its input in a big preview and passes it on unchanged. Put one anywhere in a chain to look at
+  the value there; it costs nothing in the shader.
 
 ### Port types and links
 
@@ -113,6 +116,34 @@ problems, and the graph's Properties lists them with the node's name ("Screen UV
 so it can't feed Vertex Offset"). Objects keep their last working look until the graph works again; one that has never
 worked draws in magenta, as a [custom shader](custom-shaders.md#making-a-shader) does.
 
+## Previews
+
+The Graph panel shows what a graph does as you build it.
+
+**Node previews.** Every node with an output shows its value in a square under its ports, worked out per pixel on a
+flat square:
+
+- A Float shows as gray: 0 is black, 0.5 is mid gray, 1 is white. Values below 0 show as black and above 1 as
+  white.
+- A Vector2 shows as red and green, and a Vector3 or Vector4 as red, green and blue (a Vector4's w is left out).
+- A Color shows as the color itself.
+- On the square, **UV**, **Mesh UV** and **Screen UV** go from (0, 0) at the top-left to (1, 1) at the bottom-right.
+  **World Position** goes from (-0.5, -0.5) at the bottom-left to (0.5, 0.5) at the top-right, on the XY plane.
+  The normal and **View Direction** face you, so a pattern made from positions or UVs shows clearly.
+- Parameters show with the values in the graph's parameter list, not a material's.
+- **Object Position** only exists per vertex, so it has no preview, and nor do the nodes it feeds.
+
+Previews change a moment after each edit, once the preview shader has compiled in the background. A graph that uses
+**Time** keeps its previews moving, ten times a second. Only nodes on screen are drawn. To hide one node's preview
+and keep the node small, right-click it and pick **Hide Preview**. **Show Preview** brings it back.
+
+**The surface preview.** A box in the panel's bottom-left corner shows the whole surface as the Scene view draws it,
+lit the way material thumbnails are. Drag in it to turn the shape. Right-click it to pick the shape: **Sphere**,
+**Cube** or **Quad**. The shape is saved with the graph. **Preview** in the toolbar hides or shows the box.
+
+In the Assets panel, a shader graph's thumbnail, and a `.shader` file's, is a sphere drawn with it at its default
+values.
+
 ## Seeing the code
 
 **Generated Code** (in the Graph panel's toolbar, and in the graph's Properties) opens the GLSL Mantra compiles for
@@ -127,3 +158,4 @@ With nothing selected, Properties shows the graph's settings:
 | Setting | Default | Description |
 | --- | --- | --- |
 | Ray Tracing | On | Draws the shader in ray-traced reflections and light bakes. Turn it off for shaders that only make sense on screen; reflections then show the material's standard look. |
+| Preview Shape | Sphere | The shape of the surface preview in the Graph panel (also picked by right-clicking the preview). |
