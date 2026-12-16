@@ -7,7 +7,8 @@ reference like any other asset. The **Animator** component plays clips on a mode
 This page covers clips and playing them. Playing one character's clips on another skeleton is
 [Avatars and retargeting](retargeting.md). For 2D, a clip can flip a sprite through the frames of a sprite sheet
 instead: see [Sprite animation](sprite-animation.md). To let a graph of states and transitions decide what plays, give the
-Animator an [Animator graph](animator-graphs.md).
+Animator an [Animator graph](animator-graphs.md). To have clips walk the character across the ground or call your scripts at
+chosen moments, see [Root motion and animation events](root-motion-and-events.md).
 
 ## Getting animations from an FBX
 
@@ -54,6 +55,8 @@ Select a `.anim` file to see its settings and play it in the preview:
 | Loop | Whether it starts over at the end. A new clip loops when its take ends in the pose it starts in. |
 | Speed | Plays it faster (2), slower (0.5) or backwards (-1). |
 | Preview On | Plays it in the preview on another avatar's model, retargeted (see [retargeting](retargeting.md)). |
+| Root Motion | Horizontal, Height and Rotation: whether each part of the root's movement stays in the animation (Bake Into Pose) or moves the character (Extract). See [Root motion](root-motion-and-events.md#root-motion). |
+| Events | Methods the clip calls as it plays, shown as marks on a strip under the player's timeline. See [Animation events](root-motion-and-events.md#animation-events). |
 
 A clip file holds only these settings: its keys stay in the model (a [baked clip](retargeting.md#baked-clips) is the
 exception: it holds its own keys). Export the FBX again from your modeling program
@@ -74,6 +77,9 @@ A model with animations or a skeleton gets an **Animator** on its root object wh
 | `Speed` | `float` | `1` | Multiplies the speed of everything it plays: 1 as made, 0 holds the pose, 2 twice as fast. |
 | `Avatar` | `string` | the model's avatar | The character's `.avatar` file. Clips made for another avatar play [retargeted](retargeting.md). |
 | `UpdateMode` | `AnimatorUpdateMode` | `Normal` | `Normal` follows game time (it stops when the time scale is 0). `Unscaled` keeps going while the game is paused. |
+| `ApplyRootMotion` | `bool` | `false` | Moves the object by the clips' extracted [root motion](root-motion-and-events.md#root-motion): through its Character Controller, else its Rigidbody, else its Transform. |
+| `Culling` | `AnimatorCulling` | `AlwaysAnimate` | `CullWhenOffscreen` stops posing the bones while no camera sees the character; time, states, events and root motion go on. See [Culling](root-motion-and-events.md#culling-off-screen-characters). |
+| `BothStatesFireEvents` | `bool` | `false` | During a crossfade, both states fire their clips' [events](root-motion-and-events.md#animation-events) (otherwise only the one that counts more). |
 | `CurrentClip` | `AnimationClip?` | | The clip playing now. Read only. |
 | `IsPlaying` | `bool` | | Whether a clip is playing. A clip that does not loop still counts once it holds its last frame. Read only. |
 | `IsFinished` | `bool` | | True when the clip playing does not loop and has reached its end. Read only. |
@@ -88,7 +94,8 @@ A model with animations or a skeleton gets an **Animator** on its root object wh
 | `CrossFade(clip, duration, time = 0, layer = 0)` | Blends from what plays now to `clip` over `duration` seconds. Both play meanwhile, the new one weighing more and more. A crossfade that interrupts another starts from the pose on screen. |
 | `Stop()` | Stops. The objects keep the pose they are in. |
 
-The members for parameters, layers and states are on the [Animator graphs](animator-graphs.md#scripting) page.
+The members for parameters, layers and states are on the [Animator graphs](animator-graphs.md#scripting) page. Root motion and events (`DeltaPosition`, `DeltaRotation`, `IsCulled`, `EventFired`) are on the
+[Root motion and animation events](root-motion-and-events.md#scripting) page.
 
 The Animator only plays in Play mode and in builds. In the editor the scene stays in its saved pose, and clips play
 in the Properties preview instead.
