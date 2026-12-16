@@ -106,6 +106,9 @@ public class MaterialTricks : Component
   `AlphaMode`, `Tiling`, `Shading`, ...). `SetMaterial` also takes a material from `Materials.Load`.
 - **`Textures.Load(path)`** gives a texture (any of the formats below) with its `Width` and `Height`. Give it to any
   texture property of a material.
+- A material with a [custom shader](custom-shaders.md) sets the shader's own values with `SetFloat`, `SetInt`,
+  `SetBool`, `SetColor`, `SetVector` and `SetTexture`, by the property's name (see
+  [Setting values from scripts](custom-shaders.md#setting-values-from-scripts)).
 
 While the game plays, the object's **Material** field in the Properties panel shows the name of a material made by a
 script (or "Made by a script"). Materials made while playing are let go at Stop and are never saved with the scene; to

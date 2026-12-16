@@ -9,10 +9,9 @@ A shader is a `.shader` file in the project. A [material](materials.md) uses it 
 field. The material then shows the shader's own fields, so many materials can share one shader with different
 values.
 
-> Custom shaders are new and still growing. They draw opaque, Masked (cut-out) and Transparent materials, with
-> shadows that follow the shader, ray-traced reflections and light bakes show them too, and game builds ship them
-> compiled. Setting a material's shader values from scripts, shared include files and code completion in your code
-> editor are coming next.
+> Custom shaders draw opaque, Masked (cut-out) and Transparent materials on Mesh Renderers, with shadows that follow
+> the shader; ray-traced reflections and light bakes show them too, and game builds ship them compiled. Writing
+> shaders as a node graph is planned next.
 
 ## Making a shader
 
@@ -25,6 +24,14 @@ Every time you save the file, the shader compiles again in the background and ev
 a fraction of a second, in every view, also while playing. If the new code has an error, the objects keep their last
 working look, and the error goes to the Console with the file and line: double-click it to open the code editor
 there. The shader's Properties view lists the errors too, with **Go to Error**.
+
+A shader that has never compiled (it had an error from the start) has no last working look, so its objects draw in
+flat **magenta**, which is hard to miss. That happens in the editor and in Development builds; a Release build draws
+them with their material's standard look. A shader file that is missing altogether draws the standard look too, as a
+missing texture reads white.
+
+The editor keeps each shader's last compiled build in the project's `Library/ShaderCache`, so the next time you open
+the project, shaders draw at once instead of compiling again (and the ray-traced passes too).
 
 ## What a shader looks like
 
@@ -59,7 +66,7 @@ A shader has two parts:
 A shader can also have a **`vec3 VertexOffset(VertexInput v)`** that moves the mesh's vertices: see
 [Moving vertices](#moving-vertices).
 
-You can add your own functions, constants and `#include` files next to the shader, like any GLSL.
+You can add your own functions, constants and `#include` files, like any GLSL: see [Shared code](#shared-code).
 
 ### SurfaceInput
 
@@ -194,6 +201,85 @@ Every shader can use these functions (they are in `Mantra/Surface.glsl`, in the 
 | `FractalNoise(p, octaves)` | Several layers of noise, each twice as fine: clouds, rust, stone. |
 | `CellNoise(p)` | Cellular noise: the distance to the nearest of randomly placed points (cracks, scales, cells). |
 
+## Shared code
+
+Code that several shaders use goes in a plain `.glsl` file anywhere in Assets, and each shader includes it:
+
+```glsl
+// Assets/Shaders/Common/Patterns.glsl
+#pragma once
+
+// 1 on the light squares of a checkerboard with squares `size` apart, 0 on the dark ones.
+float Checker(vec2 p, float size)
+{
+    vec2 cell = floor(p / size);
+    return mod(cell.x + cell.y, 2.0);
+}
+```
+
+```glsl
+// Assets/Props/Floor/Tiles.shader
+#include "Shaders/Common/Patterns.glsl"
+
+[Color] vec3 Light = vec3(0.9, 0.9, 0.85);
+[Color] vec3 Dark = vec3(0.1, 0.1, 0.12);
+
+void Surface(SurfaceInput i, inout SurfaceOutput o)
+{
+    o.baseColor = mix(Dark, Light, Checker(i.worldPosition.xz, 0.5));
+    o.roughness = 0.35;
+}
+```
+
+An `#include` is looked for next to the shader first, then among Mantra's own files (`Mantra/Surface.glsl`), then by
+its path from the Assets folder, as above. `#pragma once` keeps a file from going in twice when two includes both
+pull it in. Saving an included file compiles every shader that includes it again. Includes go into the shaders when
+a game is built, so `.glsl` files aren't shipped.
+
+## Setting values from scripts
+
+A script sets a material's shader values by the property's name, as the material inspector does. Change an
+object's own copy of its material (`OwnMaterial`) to change only that object, or a shared material (`Materials.Load`)
+to change every object that uses it; see [Changing materials from scripts](materials.md#changing-materials-from-scripts).
+
+```csharp
+Material mine = GameObject.GetComponent<MeshRenderer>()!.OwnMaterial();
+mine.SetFloat("Rust", 0.8f);
+mine.SetColor("MetalColor", new Vector3(0.9f, 0.7f, 0.3f));
+mine.SetBool("Animate", true);
+mine.SetInt("Bands", 6);
+mine.SetTexture("RustMask", Textures.Load("Textures/RustMask.png"));
+```
+
+| Method | What it does |
+| --- | --- |
+| `SetFloat`, `SetInt`, `SetBool` | Sets a `float`, `int` or `bool` property. |
+| `SetColor` | Sets a `[Color]` property (linear color). |
+| `SetVector` | Sets a `vec2`, `vec3` or `vec4` property (the parts it doesn't have are ignored). |
+| `SetTexture` | Sets a `texture2D` property to a texture (`Textures.Load`), or `""` for none. |
+| `GetFloat`, `GetInt`, `GetBool`, `GetColor`, `GetVector`, `GetTexture` | The value the material sets, or a fallback (the shader's default applies) when it sets none. |
+| `ClearShaderValue` | Forgets the material's value, so the shader's default applies again. |
+| `Shader` | The shader's path (`"Shaders/Rust.shader"`), to give a material made in code a custom shader. |
+
+A changed value shows on the next frame. Names are the names in the shader file; a name the shader doesn't have is
+kept but does nothing. To animate something every frame, `i.time` in the shader is cheaper than setting a value from
+a script each frame.
+
+## Code completion in your code editor
+
+Mantra writes a copy of its shader header (`Mantra/Surface.glsl`, with `SurfaceInput`, `SurfaceOutput` and the
+[helpers](#helpers)) into the project's `Library/ShaderIncludes` folder when the project opens. Point your code
+editor's GLSL extension at that folder as an include path, and it completes `i.`, `o.` and the helpers in any shader
+that has this line, which new shaders start with:
+
+```glsl
+#include "Mantra/Surface.glsl"
+```
+
+Mantra includes it for every shader anyway, so the line changes nothing when the shader compiles. GLSL tools don't
+know the property attributes (`[Range(0, 1)]` and the like), so they may underline those lines: only Mantra's own
+errors (in the Console and the shader's Properties) count.
+
 ## Ray-traced reflections and light bakes
 
 With **Hybrid** or **Ray Traced** reflections on the camera, a mirror, glass or water shows a custom surface as its
@@ -271,3 +357,82 @@ The engine files it includes are in the `Shaders` folder next to the editor.
   object. Use `i.uv` or `i.meshUv` for patterns that should stick to the object.
 - Each shader is drawn in its own batch, so a scene with many different shaders makes more draw calls than one that
   shares a few shaders among many materials.
+
+## Examples
+
+### A force field that flashes where it is hit
+
+A see-through shell around an object (a Transparent material, Blend Additive) that glows at its rim, with a pulse
+that a script starts when something hits it.
+
+```glsl
+// Assets/Shaders/ForceField.shader
+[Color] vec3 Glow = vec3(0.2, 0.6, 1.0);
+[Range(0, 50)] float Brightness = 8.0;
+[ToolTip("Set by the script: 1 right after a hit, fading to 0")]
+[Range(0, 1)] float Hit = 0.0;
+
+void Surface(SurfaceInput i, inout SurfaceOutput o)
+{
+    float rim = pow(1.0 - abs(dot(normalize(i.worldNormal), i.viewDirection)), 3.0);
+    float ripples = 0.5 + 0.5 * sin(i.worldPosition.y * 20.0 - i.time * 6.0);
+    float glow = rim + Hit * ripples;
+
+    o.baseColor = vec3(0.0);
+    o.emission = Glow * Brightness * glow;
+    o.alpha = clamp(glow, 0.0, 1.0);
+}
+```
+
+```csharp
+using Mantra.Engine;
+
+// Call Flash() when something hits the shield.
+public class ForceField : Component
+{
+    private Material? _material;
+    private float _hit;
+
+    protected override void Start() => _material = GameObject.GetComponent<MeshRenderer>()?.OwnMaterial();
+
+    public void Flash() => _hit = 1f;
+
+    protected override void Update()
+    {
+        if (_material is null || _hit <= 0f)
+            return;
+        _hit = MathF.Max(0f, _hit - Time.DeltaTime * 2f);
+        _material.SetFloat("Hit", _hit);
+    }
+}
+```
+
+### Tiles that wear where people walk
+
+A floor of tiles from the shared `Checker` function above, scuffed by noise and more worn near a path the material
+sets.
+
+```glsl
+// Assets/Props/Floor/WornTiles.shader
+#include "Shaders/Common/Patterns.glsl"
+
+[Color] vec3 Light = vec3(0.85, 0.83, 0.78);
+[Color] vec3 Dark = vec3(0.12, 0.12, 0.14);
+[Range(0.1, 2)] float TileSize = 0.5;
+[Header("Wear")] [ToolTip("Where the path runs along X (world space)")]
+float PathZ = 0.0;
+[Range(0, 5)] float PathWidth = 1.5;
+
+void Surface(SurfaceInput i, inout SurfaceOutput o)
+{
+    vec2 p = i.worldPosition.xz;
+    vec3 tile = mix(Dark, Light, Checker(p, TileSize));
+
+    float onPath = 1.0 - smoothstep(0.0, PathWidth, abs(p.y - PathZ));
+    float wear = onPath * FractalNoise(p * 4.0, 4);
+
+    o.baseColor = tile * (1.0 - 0.35 * wear);
+    o.roughness = mix(0.2, 0.75, wear);   // polished tiles, dull where worn
+}
+```
+
