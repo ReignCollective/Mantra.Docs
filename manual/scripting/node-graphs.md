@@ -269,7 +269,10 @@ There are two ways to put a graph inside a graph:
   and **Subgraph Output** nodes list its ports (each row has a name and a type), and a **Subgraph** node using the
   file shows those rows as its ports. Rows are linked by their IDs, so renaming one keeps every link. A subgraph that
   uses itself, directly or through others, is an error. When a graph is prepared to run, the subgraph's nodes are
-  copied in (`InlinesSubgraphs`, the default), or kept as one node for kinds that call subgraphs themselves.
+  copied in (`InlinesSubgraphs`, the default), or kept as one node for kinds that call subgraphs themselves. A graph
+  with a Subgraph Input or Output node is a subgraph (`graph.IsSubgraph`). By default a subgraph also needs the kind's
+  `RequiredNodes`; a kind whose subgraphs do without them (a shader subgraph has no Surface Output) says
+  `SubgraphsHaveRequiredNodes => false`, and **Make Subgraph** then leaves them out.
 - **Nested graphs** belong to one node and are saved inside it, in the same file: a state machine inside a state.
   Make a node type that extends `NestedGraphNode` and names its child's kind:
 
