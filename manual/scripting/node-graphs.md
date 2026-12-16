@@ -190,6 +190,9 @@ A link always goes from an output to an input, and the engine checks each one:
 **Generic ports** take their type from what is linked: mark them `Dynamic = "T"` and list the types they may become
 with `[DynamicType("T", "float", "vector3")]` on the node. An Add node fed a float and a vector3 works in vector3
 (float converts to vector3), and is a float while nothing is linked.
+By default a generic node also takes a type from what its outputs feed; a kind with
+`GenericTypesFollowInputs => true` (shader graphs) looks only at the inputs while any is linked, so an Add of two
+floats stays a float and converts where it's used.
 
 ## Making, saving and loading graphs from a script
 
@@ -305,6 +308,8 @@ reference)` puts a Subgraph node using it where the nodes were. The Graph panel'
   with `UsesParameterNodes => true` get **Get Parameter** and **Set Parameter** nodes, which name a parameter by its
   ID (so renaming it keeps them working). Each running copy of a graph has its own values
   ([Running graphs](running-graphs.md)).
+  Kinds with `ParameterHints => true` also show a parameter's `Range`, `ToolTip` and `Header` in Properties (saved
+  with the graph, for the kind to use).
 - **Groups** and **comments**: frames and notes for the graph editor.
 - **Graph settings**: a kind can name a `GraphSettings` class (`SettingsType`) for values of the whole graph.
 - **Links with settings**: a kind can name its own `Link` class (`LinkType`) whose fields are saved with each link,
