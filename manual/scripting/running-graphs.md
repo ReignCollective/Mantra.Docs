@@ -185,6 +185,11 @@ its inputs as expressions (`code.Input(0)`) and gives each output an expression 
 becomes a variable; two nodes that write the same expression share one variable. The result's `NodeAtLine(line)`
 names the node that wrote a line, so a compiler error can be shown on the node. Compiling the code is the kind's job.
 
+A few writer settings help languages with rules of their own: `ReservedNames` (names no variable may take, such as
+the language's keywords), `InlineConversions` (write a type conversion inside the expression that uses it instead of
+as its own variable), and `Data` (any object the kind wants its nodes to reach, as `code.Data`). Shader graphs use all
+three.
+
 ## Hot reload
 
 Graph files loaded with `GraphAsset.Load` are read again when they change while the editor runs (a save in the Graph

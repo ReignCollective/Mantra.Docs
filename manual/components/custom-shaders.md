@@ -10,8 +10,8 @@ field. The material then shows the shader's own fields, so many materials can sh
 values.
 
 > Custom shaders draw opaque, Masked (cut-out) and Transparent materials on Mesh Renderers, with shadows that follow
-> the shader; ray-traced reflections and light bakes show them too, and game builds ship them compiled. Writing
-> shaders as a node graph is planned next.
+> the shader; ray-traced reflections and light bakes show them too, and game builds ship them compiled. To make a
+> shader from nodes instead of code, see [Shader graphs](shader-graphs.md).
 
 ## Making a shader
 

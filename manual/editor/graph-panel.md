@@ -90,6 +90,9 @@ gold or a character's speed, that each running copy of the graph can set (see [R
 Each has a name, a type, a starting value and **Exposed** (shown where the graph is used, to set per use). **Add
 Parameter** adds one; **Remove Parameter** removes it.
 
+In [shader graphs](../components/shader-graphs.md#parameters), a parameter also has a **Range** (two numbers, `0, 1`;
+leave it empty for none), a **Tooltip** and a **Header**, which the material's field uses.
+
 In graph kinds that use them, a **Get Parameter** node gives a parameter's value and a **Set Parameter** node sets it
 when control reaches it. A new one reads the first parameter; pick another in Properties.
 
