@@ -10,9 +10,9 @@ field. The material then shows the shader's own fields, so many materials can sh
 values.
 
 > Custom shaders are new and still growing. They draw opaque, Masked (cut-out) and Transparent materials, with
-> shadows that follow the shader, and ray-traced reflections and light bakes show them too. Game builds still draw
-> custom shaders with their material's standard look until shaders are compiled into the build, which is coming
-> next.
+> shadows that follow the shader, ray-traced reflections and light bakes show them too, and game builds ship them
+> compiled. Setting a material's shader values from scripts, shared include files and code completion in your code
+> editor are coming next.
 
 ## Making a shader
 
@@ -220,6 +220,18 @@ file.
 A see-through custom surface itself (a Transparent material) reflects as it does without ray tracing, from probes
 and the screen. Light bakes (probe volumes and reflection probes) capture custom surfaces with `i.time` at 0, so an
 animated shader bakes the same every time.
+
+## Shaders in a built game
+
+A [game build](../editor/building.md) compiles every shader the game uses, with the full optimizer, and ships the
+result instead of the `.shader` code: a built game has no shader compiler, and players never see your code. The
+ray-traced reflection passes are compiled with all of the game's shaders at the same time. A shader that doesn't
+compile stops the build with an error that names its file and line, so a game never ships a shader that can't draw.
+A shader that can't run at a ray hit is a warning, as in the editor, and reflections show its materials' fallback
+values.
+
+The game draws each shader as soon as its scene loads, with no wait for a compile. Builds keep what they compiled in
+the project's `Library`, so the next build only compiles the shaders that changed.
 
 ## Built-in shaders
 
