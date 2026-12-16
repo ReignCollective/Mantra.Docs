@@ -153,6 +153,7 @@ after it). See [Parameters](../editor/graph-panel.md#parameters) in the Graph pa
 Scripts set a parameter by its name with spaces and other signs turned into `_`: a parameter called **Rust Amount**
 is `Rust_Amount` (the material still shows it as "Rust Amount").
 
+<!-- fragment -->
 ```csharp
 Material mine = GameObject.GetComponent<MeshRenderer>()!.OwnMaterial();
 mine.SetFloat("Rust_Amount", 0.8f);
