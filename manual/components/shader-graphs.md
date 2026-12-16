@@ -144,6 +144,75 @@ With Masked, pixels whose Alpha is under the material's Alpha Cutoff are cut out
   node previews, Fade is 1.
 - **Dither** makes a screen-door fade that stays solid: link it into Alpha with Alpha Mode Masked.
 
+## Subgraphs
+
+A **subgraph** is a piece of a shader graph kept in its own file, for use in many graphs: a rust mask, a moss-on-top
+blend, a scrolling pattern. Make one with **Create > Shader Subgraph** in the Assets panel, or select nodes in a graph
+and pick **Make Subgraph** from the right-click menu.
+
+- A subgraph has a **Subgraph Input** node and a **Subgraph Output** node instead of a Surface Output. Their rows,
+  edited in Properties, are its ports: each has a name and a type (Float, Vector2, Vector3, Vector4, Color, Int, Bool
+  or Texture). A new subgraph starts with one Color row in and one out, linked.
+- To use one, add a **Subgraph** node to a graph and pick the file in its Properties. Its ports are the subgraph's
+  rows; renaming a row keeps every link. Double-click the node to open the subgraph.
+- A subgraph's nodes are copied into each graph that uses it, so it costs the same as having those nodes in the graph.
+  Saving a subgraph updates every material whose graph uses it.
+- A **Get Parameter** node in a subgraph reads the parameter of the same name in the graph that uses it: a "Rust
+  Amount" parameter in the subgraph reads each graph's own "Rust Amount". When the graph has no such parameter, its
+  Subgraph node says so.
+- A subgraph is not a shader by itself: a material can't use it (it isn't listed in a material's **Shader** field),
+  and a game build doesn't compile it, only the graphs that use it. In the Assets panel it shows the graph icon, and in
+  the Graph panel its nodes' previews read stand-in values for its inputs: a Vector2 row reads the square's UV, a
+  Vector3 its world position, a Float a ramp from 0 at the left to 1 at the right, and a Color the UV as red and green.
+
+## Custom Function
+
+The **Custom Function** node (Utility group) runs GLSL of your own as one node, for what the other nodes can't make.
+In its Properties:
+
+- **Name** is shown on the node.
+- **Inputs** and **Outputs** list its ports, each with a name and a type. Add and remove rows there; the node's ports
+  follow.
+- **Source** is **Inline** (the code is written in the node) or **File** (a function in a `.glsl` file).
+
+With **Inline**, **Code** is the body of a function whose arguments are the rows, named as they are (a space becomes
+`_`). Read the inputs and set every output:
+
+```glsl
+float y = fract(UV.y * Count);
+Lines = smoothstep(0.0, 0.15, y) * smoothstep(0.5, 0.35, y);
+```
+
+With **File**, pick a `.glsl` file from the Assets folder and name the **Function** to call. It takes the inputs,
+then the outputs as `out` arguments, in row order:
+
+```glsl
+// Assets/Shaders/Stripes.glsl
+void Stripes(in vec2 uv, in float count, out float lines)
+{
+    float y = fract(uv.y * count);
+    lines = smoothstep(0.0, 0.15, y) * smoothstep(0.5, 0.35, y);
+}
+```
+
+The file is included once however many nodes use it, it can hold several functions and `#include` other files, and
+saving it updates every material whose graph uses it. Its functions can call the [helpers custom shaders
+have](custom-shaders.md) (`Sample`, `ValueNoise` and so on). A Texture row is the texture's handle: read it with
+`Sample(texture, uv)`. The time, UV and positions aren't arguments unless you add rows for them and link the nodes
+that give them.
+
+A compiler error in the code shows on the node, with the file and line when it is in a `.glsl` file ("Brushed
+Stripes: Stripes.glsl line 3: 'nope' : undeclared identifier"). A game build compiles the code into the shader and
+leaves the `.glsl` file out.
+
+## Convert to Shader
+
+**Convert to Shader** (in the Graph panel's toolbar, and in the graph's Properties) writes the graph's GLSL as a
+`.shader` file beside it, to go on in code: "Rust.shadergraph" makes "Rust.shader". The shader has the same
+properties, under the same names, so a material moved to it (pick the new file in its **Shader** field) keeps every
+value it set. It is one-way: the graph stays as it was, and later changes to it don't reach the `.shader` file. A
+Custom Function's `.glsl` file is included by its path from the Assets folder.
+
 ## Errors
 
 A graph with a problem shows it where it is: the node or link is marked in red, the Graph panel's toolbar counts the
@@ -384,3 +453,12 @@ on an input to see its type and, for some, what it reads while nothing is linked
 | Node | Inputs | Outputs | What it does |
 | --- | --- | --- | --- |
 | Preview | In | Out | Shows its input in a big preview and passes it on unchanged (it costs nothing in the shader). |
+| Custom Function | Its Inputs rows | Its Outputs rows | Your own GLSL, written in the node or a function in a `.glsl` file. See [Custom Function](#custom-function). |
+
+### Subgraph
+
+| Node | Inputs | Outputs | What it does |
+| --- | --- | --- | --- |
+| Subgraph | The subgraph's input rows | The subgraph's output rows | Uses a shader subgraph file as one node. See [Subgraphs](#subgraphs). |
+| Subgraph Input |  | One per row | In a subgraph: the values the Subgraph node using it takes in. |
+| Subgraph Output | One per row |  | In a subgraph: the values the Subgraph node using it gives out. |

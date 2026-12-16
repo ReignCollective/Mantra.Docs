@@ -190,8 +190,9 @@ kind's job.
 
 A few writer settings help languages with rules of their own: `ReservedNames` (names no variable may take, such as
 the language's keywords), `InlineConversions` (write a type conversion inside the expression that uses it instead of
-as its own variable), and `Data` (any object the kind wants its nodes to reach, as `code.Data`). Shader graphs use all
-three.
+as its own variable), `Data` (any object the kind wants its nodes to reach, as `code.Data`), and `OtherNode` (writes
+nodes that aren't `ICodeNode`s, such as a subgraph's Subgraph Input when the subgraph is written alone). Shader graphs
+use all four.
 
 ## Hot reload
 
