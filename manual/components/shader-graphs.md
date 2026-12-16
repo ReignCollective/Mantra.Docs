@@ -54,7 +54,7 @@ see [Moving vertices](#moving-vertices).
 | UV | Tiling and Offset, Rotate, Polar Coordinates, Twirl, Spherize, Flipbook, Parallax, Triplanar Weights |
 | Color | Blend, Hue Shift, Saturation, Contrast, Brightness, Invert, Luminance, RGB to HSV, HSV to RGB, sRGB to Linear, Linear to sRGB, Gradient |
 | Logic | Compare, Branch, And, Or, Not, All, Any, Is NaN |
-| Surface | Fresnel, Rim, Normal from Height, Normal Blend, Normal Strength, Dither |
+| Surface | Fresnel, Rim, Normal from Height, Normal Blend, Normal Strength, Dither, Depth Fade |
 | Utility | Preview |
 
 Rest the pointer on a node's title to see what it does; [Node reference](#node-reference) below says what each one
@@ -124,12 +124,25 @@ make waves. The nodes that feed Vertex Offset run once per vertex, the rest once
 A few inputs only exist in one of the two:
 
 - **Screen UV**, **World Tangent**, **View Direction** and **Front Face** are only known per pixel, so they can't feed
-  Vertex Offset. Nor can **Fresnel**, **Rim**, **Normal from Height**, **Parallax**, **Dither**, or a **Transform**
+  Vertex Offset. Nor can **Fresnel**, **Rim**, **Normal from Height**, **Parallax**, **Dither**, **Depth Fade**, or a **Transform**
   to or from Tangent space, which use them.
-- In Vertex Offset every texture reads white for now.
+- In Vertex Offset every texture reads white for now. A texture node that feeds it gets a warning that says so.
 - **Object Position** is only known per vertex, so it can only feed Vertex Offset.
 
 Linking one the wrong way marks the node with an error that says which.
+
+## See-through graphs
+
+A graph draws see-through when its material's **Alpha Mode** is Transparent: **Alpha** says how solid each pixel is,
+with the material's Blend, Refraction and Two Sided settings, as for a [custom shader](custom-shaders.md#see-through-and-cut-out-shaders).
+With Masked, pixels whose Alpha is under the material's Alpha Cutoff are cut out.
+
+- **Depth Fade** softens the line where a see-through surface cuts into something solid: water meeting the shore,
+  fog or a force field meeting the ground. Link its **Fade** into Alpha (multiply it with your own alpha). Its
+  **Distance** is how many meters the fade takes; **Behind** is how far the solid surface is behind each pixel, for
+  water that gets darker as it gets deeper. On materials that aren't see-through, in shadows, reflections, bakes and
+  node previews, Fade is 1.
+- **Dither** makes a screen-door fade that stays solid: link it into Alpha with Alpha Mode Masked.
 
 ## Errors
 
@@ -352,6 +365,7 @@ on an input to see its type and, for some, what it reads while nothing is linked
 
 | Node | Inputs | Outputs | What it does |
 | --- | --- | --- | --- |
+| Depth Fade | Distance | Fade, Behind | For see-through materials: 0 where the surface meets what is behind it, rising to 1 over Distance (meters), for soft edges where water, fog or a force field cuts into the ground (into Alpha). Behind: how far that is, in meters (deep water darker). On materials that aren't see-through, and in previews, the fade is 1. |
 | Dither | In | Out | A screen-door fade: 1 on a share of the pixels as large as In (0 to 1), 0 on the rest, in a fine even pattern. Into Alpha with the material's Alpha Mode Masked, for fades that stay solid. |
 | Fresnel | Normal, View, Power | Out | 0 where the surface faces the camera, rising to 1 where it turns away (its outline): glass, soap bubbles, force fields. Power: how thin the edge is. |
 | Normal Blend | A, B | Normal | Two normals' bumps together (a detail normal map over a base one), keeping both. |
