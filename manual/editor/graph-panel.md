@@ -34,13 +34,14 @@ Zoomed out below 50%, nodes show only their titles, so big graphs stay readable.
 
 | To | Do |
 | --- | --- |
-| Add a node | Space, or right-click on empty space > **Add Node...**, then search or browse the list |
+| Add a node | Space, or right-click on empty space > **Add Node...**, then search or browse the list. Search also finds nodes by the types they give: type `vector3` to list every node that gives a Vector3, after the nodes named that way |
 | Link two ports | Drag from one port to the other. The wire turns green where the link is allowed, and red with the reason where it isn't (another type, a loop, a node linked to itself) |
 | Add a linked node | Drag a wire from a port and let go on empty space: the list shows only nodes that can link to that port |
 | Cut a wire | Alt+click it, or select it and press Delete |
 | Cut all of a port's wires | Alt+click the port, or right-click it > **Cut Links** |
 | Add a reroute point | Double-click a wire, or right-click it > **Add Reroute** |
 | Put a node into a wire | Drag a node with no links of its own onto a wire |
+| Put a new node into a wire | Point at a wire and press Space, or right-click it > **Insert Node...**. The list shows only nodes that can take the wire's value and give what its end needs; the new node goes between the wire's ends, in one undo step |
 | Select | Click; Shift or Ctrl+click adds and removes; drag on empty space for a box; Ctrl+A for all |
 | Move | Drag a node, or any of the selected ones. **Snap** on the toolbar snaps to the grid |
 | Collapse a node | Right-click > **Collapse or Expand** |
@@ -70,12 +71,17 @@ system clipboard as graph text, so you can paste it into another graph of the sa
 or into a text file and back. Pasted nodes get new IDs. Pasting into a graph of another kind keeps only the nodes
 that kind allows, and the status bar says what was left out.
 
+Copied **Get Parameter** and **Set Parameter** nodes bring their parameters with them. Pasted into another graph,
+they use its parameter of the same name and type, or the graph gets a copy of the parameter (with its value, range
+and tooltip; named "Speed 2" when a parameter of another type already has the name). The status bar names the
+parameters that were added, and one undo takes the nodes and those parameters away.
+
 ## Editing a node's values
 
 Select a node, and the **Properties** panel shows its fields, then a row for each input that has no link: the value
 the input uses when nothing is linked to it. Select several nodes of one type to set a value on all of them at once.
-A selected link shows the link's own fields (in graph kinds whose links have settings), and with nothing selected
-Properties shows the graph's settings.
+A selected link is named by the nodes and ports it joins ("Link Smoothstep to Lerp (T)") and shows the link's own
+fields (in graph kinds whose links have settings). With nothing selected, Properties shows the graph's settings.
 
 ## Lists of rows
 
@@ -94,7 +100,10 @@ In [shader graphs](../components/shader-graphs.md#parameters), a parameter also 
 leave it empty for none), a **Tooltip** and a **Header**, which the material's field uses.
 
 In graph kinds that use them, a **Get Parameter** node gives a parameter's value and a **Set Parameter** node sets it
-when control reaches it. A new one reads the first parameter; pick another in Properties.
+when control reaches it. A new one reads the first parameter; pick another in Properties. The **Add Node** list has
+a **Parameters** folder with a **Get** entry for each parameter (and a **Set** entry, in kinds that have Set
+Parameter nodes), so searching `get speed` adds a Get Parameter that already reads Speed. While you drag a wire
+from an input, it lists only the parameters of a type that fits.
 
 ## Subgraphs
 
