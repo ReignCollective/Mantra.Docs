@@ -285,13 +285,17 @@ flat square:
 - Parameters show with the values in the graph's parameter list, not a material's.
 - **Object Position** only exists per vertex, so it has no preview, and nor do the nodes it feeds.
 
-Previews change a moment after each edit, once the preview shader has compiled in the background. A graph that uses
+Previews change a moment after each edit, once the preview shader has compiled in the background. They get more
+pixels when they are shown bigger (zoomed in, on a high-DPI screen, or in a Preview node), so they stay sharp; in
+very big graphs that sharpening is held back to keep previews quick. A graph that uses
 **Time** keeps its previews moving, ten times a second. Only nodes on screen are drawn. To hide one node's preview
 and keep the node small, right-click it and pick **Hide Preview**. **Show Preview** brings it back.
 
 **The surface preview.** A box in the panel's bottom-left corner shows the whole surface as the Scene view draws it,
 lit the way material thumbnails are. Drag in it to turn the shape. Right-click it to pick the shape: **Sphere**,
-**Cube** or **Quad**. The shape is saved with the graph. **Preview** in the toolbar hides or shows the box.
+**Cube** or **Quad**. The shape is saved with the graph. **Preview** in the toolbar hides or shows the box. Until the graph's shader has
+compiled for the first time (a moment after opening a graph that changed), the shape shows the standard look with
+**Compiling...** under it.
 
 In the Assets panel, a shader graph's thumbnail, and a `.shader` file's, is a sphere drawn with it at its default
 values.
