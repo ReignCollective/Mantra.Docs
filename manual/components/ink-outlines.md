@@ -96,7 +96,8 @@ public class InkForCutscenes : Component
 
 ## Trying it
 
-The built-in test scene **toon** has Ink Outlines on. Its `ink` setting turns them off, to compare:
+The built-in test scene **toon** has Ink Outlines on. In the editor, **Debug > New Toon Test** opens it; turn the Main
+Camera's Ink Outlines off and on to compare. With `mrender`, its `ink` setting turns them off:
 
 <!-- fragment -->
 ```
