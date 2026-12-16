@@ -1,0 +1,110 @@
+# Toon shading
+
+A scene can be lit in one of two **shading styles**: **Realistic** (the default), where light falls off smoothly over a
+surface as it does in the real world, or **Toon**, where light steps into a few flat bands with clean shadow edges, a
+tinted shade, flat highlights and an optional rim. Toon is the base of a toon or comic book look.
+
+The style is set in the **Scene Lighting** panel, under **Shading** > **Style**. It reaches every lit surface in the
+scene at once: meshes, [custom shaders](custom-shaders.md) and [shader graphs](shader-graphs.md),
+[terrain](terrain.md), [grass and trees](foliage.md), [water](water.md), [see-through materials](transparency.md),
+particles and what [ray-traced reflections](reflections.md) see. No material or shader needs changing.
+
+Toon follows the same rule as the rest of Mantra's lighting: **it adds no light of its own**. Every band, the shade
+included, is a share of a real light, so a scene with no lights is still exactly black.
+
+## How a light is shaded
+
+For each light, Mantra works out how much of it reaches a point (how directly the surface faces it, times its
+shadow), then steps that into bands:
+
+- Where the surface faces the light fully, it gets all of the light: the **lit** band.
+- With **Bands** above 1, there are steps between lit and shade (with 2, a half-lit band).
+- Where the surface turns away from a **directional light** (the sun or moon), or lies in its shadow, it gets the
+  **shade**: the light times **Shade Amount**, tinted by **Shade Tint**. That keeps the shaded side colored rather than
+  black, as in comic art.
+- **Point and spot lights** band from nothing, without a shade, so a lamp never lights the far side of a wall.
+
+Cast shadows from every shadow method (sun cascades, soft shadows, ray-traced shadows, contact shadows) are cut at
+**Shadow Threshold**, so a soft penumbra becomes a clean edge.
+
+Ambient light and baked light from [probe volumes](probes.md) are flattened by **Flat Ambient**: at 1, a surface gets
+the same ambient light whichever way it faces, so the light's bands alone give it shape.
+
+Light bakes always capture the scene **realistically**, and Toon is applied when the baked light is used. Changing the
+style or any Toon setting never needs a rebake.
+
+## Settings
+
+All in the Scene Lighting panel, shown when **Style** is **Toon**. Saved with the scene.
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| **Style** | Realistic | **Realistic** or **Toon**. |
+| **Bands** | 2 | How many lit bands a light steps into, 1 to 4. 1 is lit or shade (two-tone). |
+| **Band Softness** | 0.02 | How soft the edges between bands are. 0 is razor sharp. |
+| **Shade Amount** | 0.1 | How much of the sun or moon reaches its shade, 0 (black) to 1. |
+| **Shade Tint** | blue-grey | The color of the shade. Cool blues and purples read as shadow. |
+| **Shadow Threshold** | 0.5 | Where a soft shadow's edge is cut. Lower makes shadows smaller. |
+| **Shadow Softness** | 0.05 | How soft that cut edge is. |
+| **Highlights** | 0.5 | How bright the flat highlights on smooth surfaces are. 0: none. Rough surfaces (bark, cloth, grass) never get one; metals get theirs in their own color. |
+| **Highlight Size** | 1 | How big the highlights are. They also grow with a material's Roughness. |
+| **Rim** | Off | A band of light along the outlines. **Lit Side**: where the sun or moon lights the surface, in its color. **Everywhere**: all around, in the color of the ambient and baked light. |
+| **Rim Width** | 0.2 | How far in from the outline the rim reaches. |
+| **Rim Strength** | 0.5 | How bright the rim is. |
+| **Flat Ambient** | 0.7 | How flat ambient and baked light is: 0 shades by the way a surface faces (as Realistic does), 1 is one even value. |
+| **Falloff Rings** | 0 | Point and spot lights fade with distance in this many flat rings. 0 is smooth. |
+
+Toon lighting is brighter on the lit side than Realistic (a lit band is the full light, not a share that falls off
+toward the edge), so a scene switched to Toon may want a little less exposure on its [Camera](camera.md).
+
+## One material in another style
+
+A material's **Lighting Style** (in its Shading section, for Lit materials) overrides the scene:
+
+- **Scene** (the default): the scene's style.
+- **Realistic**: always realistic, even in a Toon scene. For example, a weapon model kept realistic in a toon world.
+- **Toon**: always Toon, with the scene's Toon settings, even in a realistic scene.
+
+## Scripting
+
+The style and every Toon setting are properties of the scene's lighting, and a material's style is a property of the
+material. Changes show on the next frame.
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Switches the scene between Realistic and Toon shading with the T key, and keeps this object's own material
+// realistic whatever the scene uses.
+public class ToonToggle : Component
+{
+    protected override void Start()
+    {
+        if (GameObject.GetComponent<MeshRenderer>() is { } renderer)
+            renderer.OwnMaterial().LightingStyle = LightingStyle.Realistic;
+    }
+
+    protected override void Update()
+    {
+        if (!Input.WasKeyPressed(KeyCode.T))
+            return;
+
+        EnvironmentLighting lighting = Scene.Settings.Lighting;
+        lighting.ShadingStyle = lighting.ShadingStyle == ShadingStyle.Toon ? ShadingStyle.Realistic : ShadingStyle.Toon;
+        lighting.ToonBands = 2;
+        lighting.ToonShadeTint = new Vector3(0.55f, 0.6f, 0.9f);
+        lighting.ToonRim = ToonRim.LitSide;
+    }
+}
+```
+
+## Trying it
+
+The built-in test scene **toon** shows the [Mannequin](mannequin.md) standing in a clearing of painted grass, ringed by
+forest, with mossy rocks and a campfire. Its settings: `style` (toon or realistic), `night` (a dim moon, the campfire
+and a lantern), `trees.spacing` and `grass.density`. For example:
+
+<!-- fragment -->
+```
+mrender toon --set style=toon --set night=true --out night.png
+```

@@ -21,6 +21,7 @@ step (see [Presets](#presets)).
 | Field | Default | What it does |
 | --- | --- | --- |
 | **Shading** | Lit | **Lit**: shaded by the scene's lights, with shadows and reflections: every real surface. **Unlit**: the color as it is, with no light, shadows or reflections (fog still covers it): screens, signs, holograms, markers, flat stylized looks. |
+| **Lighting Style** | Scene | Lit only: **Scene** follows the scene's Shading Style; **Realistic** or **Toon** is always that style (see [Toon shading](toon-shading.md)). |
 | **Unlit Brightness** | 1 | Unlit only, in nits like emission: how bright white is. Exposure brightens and darkens it like a lit surface, so it sits naturally among lit objects. 1 shows close to white at the default exposure (EV100 0); a scene lit with real-world sunlight (EV100 around 15) needs thousands. |
 | **Ignore Exposure** | off | Unlit only: show the color as it is on screen whatever the camera's exposure. White stays white in a dark cave and in daylight: for markers, icons and flat looks. |
 

@@ -40,6 +40,8 @@
   href: reflections.md
 - name: Light
   href: light.md
+- name: Toon shading
+  href: toon-shading.md
 - name: Terrain and Terrain Collider
   href: terrain.md
 - name: Foliage

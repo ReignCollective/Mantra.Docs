@@ -260,6 +260,7 @@ A script sets a material's shader values by the property's name, as the material
 object's own copy of its material (`OwnMaterial`) to change only that object, or a shared material (`Materials.Load`)
 to change every object that uses it; see [Changing materials from scripts](materials.md#changing-materials-from-scripts).
 
+<!-- fragment -->
 ```csharp
 Material mine = GameObject.GetComponent<MeshRenderer>()!.OwnMaterial();
 mine.SetFloat("Rust", 0.8f);
