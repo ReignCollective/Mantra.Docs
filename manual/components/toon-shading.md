@@ -2,7 +2,7 @@
 
 A scene can be lit in one of two **shading styles**: **Realistic** (the default), where light falls off smoothly over a
 surface as it does in the real world, or **Toon**, where light steps into a few flat bands with clean shadow edges, a
-tinted shade, flat highlights and an optional rim. Toon is the base of a toon or comic book look.
+tinted shade, flat highlights and an optional rim. Toon is the base of a toon or comic book look; [Ink outlines](ink-outlines.md) add its lines.
 
 The style is set in the **Scene Lighting** panel, under **Shading** > **Style**. It reaches every lit surface in the
 scene at once: meshes, [custom shaders](custom-shaders.md) and [shader graphs](shader-graphs.md),
@@ -102,7 +102,8 @@ public class ToonToggle : Component
 
 The built-in test scene **toon** shows the [Mannequin](mannequin.md) standing in a clearing of painted grass, ringed by
 forest, with mossy rocks and a campfire. Its settings: `style` (toon or realistic), `night` (a dim moon, the campfire
-and a lantern), `trees.spacing` and `grass.density`. For example:
+and a lantern), `ink` (the camera's [Ink outlines](ink-outlines.md), on by default), `trees.spacing` and
+`grass.density`. For example:
 
 <!-- fragment -->
 ```

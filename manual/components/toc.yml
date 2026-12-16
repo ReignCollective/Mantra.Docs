@@ -42,6 +42,8 @@
   href: light.md
 - name: Toon shading
   href: toon-shading.md
+- name: Ink outlines
+  href: ink-outlines.md
 - name: Terrain and Terrain Collider
   href: terrain.md
 - name: Foliage
