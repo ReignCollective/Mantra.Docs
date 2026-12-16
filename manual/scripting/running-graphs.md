@@ -169,7 +169,8 @@ public class QuestGiver : Component
    parameter and unlinked input gets a slot in a `ValueStore`.
 
 The `PreparedGraph` it gives never changes. Kinds with a runnable form of their own turn it into that in
-`GraphKind.Compile`.
+`GraphKind.Compile`. `GraphCompiler.PrepareEveryNode(graph)` is the same but keeps the nodes no root uses: for
+editors that show every node's value (a shader graph's previews), not for running.
 
 ## Every-frame graphs: GraphPlan
 
@@ -183,7 +184,9 @@ every instance; each has its own `ValueStore`. When a kind's nodes only read inp
 `new GraphCodeWriter(prepared, typeName, literal).Write()` asks each `ICodeNode`, in order, for its code. A node reads
 its inputs as expressions (`code.Input(0)`) and gives each output an expression (`code.Output(0, "a + b")`), which
 becomes a variable; two nodes that write the same expression share one variable. The result's `NodeAtLine(line)`
-names the node that wrote a line, so a compiler error can be shown on the node. Compiling the code is the kind's job.
+names the node that wrote a line, so a compiler error can be shown on the node, and `ExpressionOf(slot)` names the
+variable (or expression) a node's output was written as, for code added after the nodes'. Compiling the code is the
+kind's job.
 
 A few writer settings help languages with rules of their own: `ReservedNames` (names no variable may take, such as
 the language's keywords), `InlineConversions` (write a type conversion inside the expression that uses it instead of

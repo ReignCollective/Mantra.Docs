@@ -149,6 +149,9 @@ Some node types show a small preview under their ports: a color, a curve or an i
 [Node previews](../scripting/node-graphs.md#node-previews)). Previews are only updated for nodes on screen, a few
 each frame, so a big graph stays fast.
 
+To keep a node small, right-click it and pick **Hide Preview**; **Show Preview** brings the preview back. Hidden
+previews are saved with the graph. [Shader graphs](../components/shader-graphs.md#previews) preview every node's value.
+
 ## Big graphs
 
 A graph of 1,000 nodes stays smooth. When you zoom out far (below half size), nodes draw as plain boxes without text,
