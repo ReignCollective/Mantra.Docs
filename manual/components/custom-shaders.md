@@ -216,6 +216,7 @@ Every shader can use these functions (they are in `Mantra/Surface.glsl`, in the 
 | `GradientNoise(p)` | Smooth gradient noise, 0 to 1, for a 2D or 3D point: softer and less blocky than `ValueNoise`. |
 | `CellNoise(p)` | Cellular noise for a 2D or 3D point: the distance to the nearest of randomly placed points (cracks, scales, cells). |
 | `DitherThreshold(screenUv)` | A threshold, 0 to 1, that changes from pixel to pixel in a fine, even pattern. Set `o.alpha` to `fade > DitherThreshold(i.screenUv) ? 1.0 : 0.0` with Alpha Mode Masked for a screen-door fade. |
+| `DepthBehind(i.worldPosition)` | For see-through materials: how far behind the pixel the solid surface seen through it is, in meters (0 where they meet). Divide by a distance and clamp for a soft edge in `o.alpha`. Elsewhere (solid materials, shadows, reflections, bakes) it is 1000000. |
 | `WorldToView(p, w)`, `ViewToWorld(p, w)` | A point (`w` 1) or direction (`w` 0) between the world and the camera's own space: X right, Y up, +Z ahead of the camera. |
 
 ## Shared code
