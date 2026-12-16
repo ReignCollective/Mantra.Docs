@@ -82,6 +82,12 @@ You can add your own functions, constants and `#include` files, like any GLSL: s
 | `vertexColor` | `vec3` | The mesh's vertex colors, linear (white if it has none). |
 | `time` | `float` | Seconds: the game's time while playing. In the editor it keeps running, so moving shaders move. |
 | `isFrontFace` | `bool` | True when the camera sees the side the mesh's normals point to. |
+| `cameraPosition` | `vec3` | Where the camera is, in the world. |
+| `objectOrigin` | `vec3` | Where the object is: its Transform's position in the world. The same for every pixel of it. |
+| `objectToWorld` | `mat3` | The object's rotation and scale: its X, Y and Z axes in the world. `objectToWorld * d` turns a direction in the object's own space into the world's; the length of a column is the object's scale along that axis. |
+
+Reading `objectOrigin` or `objectToWorld` gives the shader its own vertex shader, which hands them to the pixels (a
+little more work per vertex).
 
 ### SurfaceOutput
 
@@ -136,6 +142,9 @@ motion vectors, so motion blur and TAA follow the movement.
 | `uv` | `vec2` | The mesh's texture coordinates as they are. |
 | `vertexColor` | `vec3` | The mesh's vertex colors, linear (white if it has none): good for painting where a mesh may move. |
 | `time` | `float` | Seconds, the same clock as `SurfaceInput.time`. |
+| `cameraPosition` | `vec3` | Where the camera is, in the world. |
+| `objectOrigin` | `vec3` | Where the object is: its Transform's position. |
+| `objectToWorld` | `mat3` | The object's rotation and scale, as `SurfaceInput.objectToWorld`. |
 
 Keep in mind:
 
@@ -164,6 +173,9 @@ Declare a property at the top level of the file, with an optional default after 
 | `vec3` or `vec4` with `[Color]` | A color picker (vec4 adds alpha) | `Color.rgb` |
 | `texture2D` | A texture slot | `Sample(RustMask, i.uv)` |
 
+A texture property's default is a texture's path in quotes, from the project's Assets folder:
+`texture2D Grain = "Textures/Grain.png";`. Materials that set no texture for it use that one.
+
 Attributes go before a property, any number of them:
 
 | Attribute | What it does |
@@ -173,8 +185,10 @@ Attributes go before a property, any number of them:
 | `[Label("Rust Mask")]` | The field's name in the inspector (otherwise `RustMask` shows as "Rust Mask"). |
 | `[ToolTip("...")]` | Shown when the pointer rests on the field. |
 | `[Header("Edge")]` | A small heading above the field, to group the ones after it. |
+| `[FormerName("Rust_Amount")]` | A name the property had before. Materials that saved a value under it still use it, so renaming a property keeps what materials set. Use it more than once for several old names. |
+| `[Hidden]` | No field in the material: the property always has its default. For a texture the shader needs (a noise, a pattern) without letting materials change it. |
 
-A texture property with no texture set reads white; `HasTexture(Name)` tells whether one is set. A material keeps
+A texture property with no texture set (and no default) reads white; `HasTexture(Name)` tells whether one is set. A material keeps
 values for properties the shader no longer has (renamed or removed): they show dimmed with **Remove**, so nothing is
 lost if the property comes back.
 
@@ -199,7 +213,10 @@ Every shader can use these functions (they are in `Mantra/Surface.glsl`, in the 
 | `Hash(p)` | A random value, 0 to 1, for a 2D or 3D point (the same point always gives the same value). |
 | `ValueNoise(p)` | Smooth noise, 0 to 1, for a 2D or 3D point, with features about 1 unit apart. |
 | `FractalNoise(p, octaves)` | Several layers of noise, each twice as fine: clouds, rust, stone. |
-| `CellNoise(p)` | Cellular noise: the distance to the nearest of randomly placed points (cracks, scales, cells). |
+| `GradientNoise(p)` | Smooth gradient noise, 0 to 1, for a 2D or 3D point: softer and less blocky than `ValueNoise`. |
+| `CellNoise(p)` | Cellular noise for a 2D or 3D point: the distance to the nearest of randomly placed points (cracks, scales, cells). |
+| `DitherThreshold(screenUv)` | A threshold, 0 to 1, that changes from pixel to pixel in a fine, even pattern. Set `o.alpha` to `fade > DitherThreshold(i.screenUv) ? 1.0 : 0.0` with Alpha Mode Masked for a screen-door fade. |
+| `WorldToView(p, w)`, `ViewToWorld(p, w)` | A point (`w` 1) or direction (`w` 0) between the world and the camera's own space: X right, Y up, +Z ahead of the camera. |
 
 ## Shared code
 
@@ -258,6 +275,7 @@ mine.SetTexture("RustMask", Textures.Load("Textures/RustMask.png"));
 | `SetVector` | Sets a `vec2`, `vec3` or `vec4` property (the parts it doesn't have are ignored). |
 | `SetTexture` | Sets a `texture2D` property to a texture (`Textures.Load`), or `""` for none. |
 | `GetFloat`, `GetInt`, `GetBool`, `GetColor`, `GetVector`, `GetTexture` | The value the material sets, or a fallback (the shader's default applies) when it sets none. |
+| `GetVector(property)`, `GetTexture(property)` | The same for a `ShaderProperty` (from `Shader.Load(path).Properties`), also finding a value saved under one of its `[FormerName]`s. |
 | `ClearShaderValue` | Forgets the material's value, so the shader's default applies again. |
 | `Shader` | The shader's path (`"Shaders/Rust.shader"`), to give a material made in code a custom shader. |
 

@@ -74,7 +74,10 @@ A node type is a class that extends `Node` (here through `QuestNode`), marked `[
 - **Ports** are fields or properties marked `[Input]` or `[Output]`. The member's type picks the port's type:
   `Flow` for "go on from here", `bool`, `int`, `float`, `Vector2`/`Vector3`/`Vector4`, `string` (text). Give a port
   an ID (`[Input("count")]`) so renaming the member later doesn't break links; old port IDs go in `FormerIds` too.
-- A data input's member holds the value it uses **while nothing is linked to it**, saved with the graph.
+- A data input's member holds the value it uses **while nothing is linked to it**, saved with the graph. An input
+  that reads something else while unlinked (a shader graph's UV input reads the mesh's UVs) says so with
+  `WhenUnlinked = "the material's UV"`: it has no value on the node, and its tooltip in the graph editor says what it
+  reads. The node's code decides what that is.
 - **Settings** are the node's other fields and properties, saved by the same rules as a component's (see
   [Inspector fields](inspector-fields.md)), with the same attributes: `[Range]`, `[ToolTip]`, `[TextArea]`, `[Asset]`...
   `[Inline]` also shows a setting on the node itself in the graph editor.
@@ -178,7 +181,8 @@ nothing. `node.PreviewHidden` is true when someone hid the node's preview in the
 
 `PortTypes` holds the shared types: `Flow`, `Bool`, `Int`, `Float`, `Vector2`, `Vector3`, `Vector4`, `Color`,
 `Text`, `Object` and `Any`. A kind lists the ones it uses, can add its own (`new PortType("pose", "Pose", typeof(Pose))`),
-and says which may feed which with `AddConversion`.
+and says which may feed which with `AddConversion`. A type whose values only come through links (a shader graph's
+Texture, picked on a parameter) sets `InlineOnNodes = false`, so its unlinked inputs have no value on the node.
 
 A link always goes from an output to an input, and the engine checks each one:
 
@@ -310,7 +314,9 @@ reference)` puts a Subgraph node using it where the nodes were. The Graph panel'
   ID (so renaming it keeps them working). Each running copy of a graph has its own values
   ([Running graphs](running-graphs.md)).
   Kinds with `ParameterHints => true` also show a parameter's `Range`, `ToolTip` and `Header` in Properties (saved
-  with the graph, for the kind to use).
+  with the graph, for the kind to use). `parameter.Rename(name)` renames one and remembers the old name in
+  `FormerNames` (saved with the graph), for kinds whose values are kept elsewhere under the name: renaming an exposed
+  shader graph parameter in the graph editor does this, so materials keep their values.
 - **Groups** and **comments**: frames and notes for the graph editor.
 - **Graph settings**: a kind can name a `GraphSettings` class (`SettingsType`) for values of the whole graph.
 - **Links with settings**: a kind can name its own `Link` class (`LinkType`) whose fields are saved with each link,
