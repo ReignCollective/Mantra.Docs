@@ -114,14 +114,20 @@ Test scenes and assets nothing uses stay out.
   spend when a scene with that sky loads. Builds keep the results in the project's `Library` and only work them out
   again when the sky image changes. The editor keeps the same in `Library/ImportCache`, so playing in the editor
   doesn't work them out every time either.
+- [Custom shaders](../components/custom-shaders.md) go in already compiled, in a `.shader.spirv` file beside each
+  one (about 300 KB each), with the ray-traced reflection passes in `Data/Library/ShaderCache`; the `.shader` code
+  isn't shipped. The engine's own sample shaders go in the same way, in `Data/Library/BuiltinCache/Shaders`, but only
+  the ones the game uses. Compiling takes a few seconds per shader; builds keep the results in the project's `Library`
+  and only compile a shader again when its file, a file it includes, or the engine changes. A shader with an error is
+  an **error** that names its file and line (double-click it to open the code there), and nothing is built.
 - Terrains' [built-in surfaces](../components/terrain.md#built-in-surfaces) go in already made, in
   `Data/Library/BuiltinCache` (about 1 MB each), but only the ones the shipped terrains use.
 - The project settings go in `Data/Settings`, so the game has the same graphics, audio, input, physics and UI settings
   as in the editor.
 
 A reference to a file that isn't in the project any more is a **warning**: the build is made, and the warning names the
-file that has the reference. A scene in the list that doesn't exist, no scenes at all, or a script that doesn't compile
-is an **error**, and nothing is built.
+file that has the reference. A scene in the list that doesn't exist, no scenes at all, or a script or shader that
+doesn't compile is an **error**, and nothing is built.
 
 A build that fails part way never leaves a folder that looks like a finished game: each platform's folder is put
 together under a `.partial` name and gets its real name only when it is complete, and the next build clears anything
@@ -138,8 +144,8 @@ left over. When a build can't write its files, the error says why and what to do
 Each platform's build writes a report beside its folder, as text (`.report.txt`) and as JSON (`.report.json`) for
 other tools. It shows:
 
-- how long the build took,
-- the size of the build by kind of content (runtime, models, audio, textures...),
+- how long the build took, and how many assets were prepared and shaders compiled again,
+- the size of the build by kind of content (runtime, models, audio, textures, shaders...),
 - the scenes and which ones were added because another scene points to them,
 - the largest assets,
 - every warning and error.
