@@ -16,6 +16,8 @@
   href: animator-graphs.md
 - name: Blend trees
   href: blend-trees.md
+- name: Root motion and animation events
+  href: root-motion-and-events.md
 - name: Sprite animation
   href: sprite-animation.md
 - name: Avatars and retargeting
