@@ -82,6 +82,7 @@ a camera property: it is one setting for the whole game, in **Settings > Graphic
 | `Bloom` | `bool` | `true` | Bright light glows. It spreads light, never adds any. |
 | `BloomIntensity` | `float` | `0.04` | How much of the image's light goes into the glow (0 to 1). |
 | `Dithering` | `bool` | `true` | Hides banding in dark gradients. Never touches black pixels. |
+| `InkOutlines` | `bool` | `false` | Ink lines along outlines and creases, for a comic book or toon look. Its settings (`InkWidth`, `InkColor`, `InkBoldWidth`, `InkCreases`, `InkCreaseAngle`, `InkDepthSensitivity`, `InkFadeStart`, `InkFadeEnd`) show while it is on. See [Ink outlines](ink-outlines.md). |
 
 ## Methods
 
