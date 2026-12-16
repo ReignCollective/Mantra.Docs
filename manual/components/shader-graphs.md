@@ -22,6 +22,54 @@ Every change to the graph compiles again in the background, and every object usi
 second, in every view. The Graph panel's toolbar shows how costly the shader is ("about 120 operations a pixel"); see
 [How costly is a shader?](custom-shaders.md#how-costly-is-a-shader).
 
+## Built-in sample graphs
+
+Five sample graphs and three subgraphs ship with the engine, in the Assets panel's **Built-in > Shader Graphs**
+folder. Pick a graph in a material's **Shader** field like any shader, or select it and click **Make an Editable
+Copy** to see how it is made: the copy goes to `Assets/Shaders` and opens in the Graph panel. The test scene
+`shaders` (Debug > New Shaders Test) shows the graphs in a row in front of the built-in shaders.
+
+| Graph | What it shows |
+| --- | --- |
+| Rust Graph | The built-in Rust Shader made as a graph, node for node: patches of rust from the **Rust Mask** subgraph, with finer noise for the rust's shade and roughness. It draws the same as the shader and costs about the same. |
+| Dissolve Graph | The Dissolve Shader as a graph: metal burning away in a noise pattern, with a glowing edge (use it on a Masked material). |
+| Hologram Graph | A glowing hologram: the **Scrolling Lines** subgraph and a Fresnel rim. |
+| Waving Flag Graph | A flag that waves in the wind: a **Vertex Offset** that grows from the pole, and stripes from a Custom Function node written in GLSL. Use it on a mesh with many vertices; a cube has too few to bend. |
+| Force Field Graph | A see-through bubble (use it on a Transparent material) that glows at its rim and where it meets other surfaces (Depth Fade), with a pulse running over it. |
+
+| Subgraph | Inputs | Output |
+| --- | --- | --- |
+| Rust Mask | Position, Amount, Scale, Mask Texture, UV | Rust: 1 where the surface has rusted, 0 where it is bare. With a Mask Texture, its red channel says where (white rusts first); without one, fractal noise in the position. |
+| Moss on Top | Color, Moss Color, Amount, Normal | Result: the base color with moss on the faces that point up; Moss Mask: how much moss. |
+| Scrolling Lines | Position, Lines per Meter, Speed | Lines: thin bright lines across the world that move up over time. |
+
+A Subgraph node's file field lists the built-in subgraphs too, so any graph can use them. A copy of a
+built-in graph keeps using the built-in subgraphs it names; copy a subgraph too to change it.
+
+## Walkthrough: rusty metal
+
+This builds a small version of the Rust Graph, to show how the parts fit together.
+
+1. Right-click a folder in the Assets panel and pick **Create > Shader Graph**. Name it "My Rust".
+2. With nothing selected in the graph, Properties shows its parameters. Rename the starter **Color** to
+   "Metal Color" and make it light grey. Add three more, all exposed: a Color "Rust Color" (dark orange brown), a
+   Float "Rust Amount" (0.45, with a Range of 0 to 1) and a Float "Scale" (3).
+3. Press Space and add a **World Position** node, a **Subgraph** node and a **Get Parameter** node for each
+   parameter. Select the Subgraph node and pick **Rust Mask** in its file field: its ports become
+   Position, Amount, Scale, Mask Texture and UV.
+4. Link World Position into the Rust Mask's **Position**, Rust Amount into **Amount** and Scale into **Scale**. Leave
+   Mask Texture empty: the mask then comes from noise. The node's preview shows white rust patches on black metal.
+5. Add a **Lerp** node. Link Metal Color into **A**, Rust Color into **B** and the Rust Mask's **Rust** into **T**,
+   then link the Lerp into the Surface Output's **Base Color**.
+6. Add a **One Minus** node, link Rust into it and it into **Metallic**: bare metal is metallic, rust is not. Add a
+   second Lerp from the starter Roughness parameter (set it to 0.3) to a Float 0.9 with the same T, into
+   **Roughness**.
+7. Select the graph in the Assets panel, click **Create Material**, and drag the material onto a sphere. Change Rust
+   Amount on the material and watch the rust grow.
+
+To go further, open a copy of the built-in Rust Graph: it adds a finer Fractal Noise for the rust's grain, darker
+pits through **Occlusion**, and an optional Rust Mask texture parameter.
+
 ## The Surface Output node
 
 Every shader graph has one Surface Output node. Its inputs are what the surface looks like:
