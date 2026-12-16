@@ -352,7 +352,9 @@ material that uses it in **Built-in > Materials**:
 | Jelly Shader | Green Jelly | A see-through blob that wobbles: a `VertexOffset`, and a Transparent material whose edges look thicker. |
 
 To build on one, select it and click **Make an Editable Copy**: the copy goes to `Assets/Shaders`. The test scene
-`shaders` (Debug > New Shaders Test) shows them all side by side, next to plain plaster.
+`shaders` (Debug > New Shaders Test) shows them all side by side, next to plain plaster. The Assets panel's
+**Built-in > Shader Graphs** folder has [sample shader graphs](shader-graphs.md#built-in-sample-graphs) too, among them
+the Rust Shader made as a graph.
 
 ## How costly is a shader?
 

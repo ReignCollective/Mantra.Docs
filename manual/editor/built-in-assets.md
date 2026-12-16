@@ -8,6 +8,7 @@ below your project's Assets folder, in one folder per kind.
 | --- | --- |
 | Materials | Default Material (matte white, what a new scene's floor and cube use), Glass, Refractive Glass, Frosted Glass, Hologram, Stained Glass, Mirror, Chrome, Brushed Metal, Polished Floor, Plaster, Mannequin Shell, Mannequin Frame and Mannequin Light (what the Mannequin wears), and five that use the built-in shaders: Rusty Metal, Mossy Rock, Scanline Hologram, Dissolving Metal, Green Jelly |
 | Shaders | Rust Shader, Rock Shader, Scanlines Shader, Dissolve Shader, Jelly Shader: sample [custom shaders](../components/custom-shaders.md) |
+| Shader Graphs | Rust Graph, Dissolve Graph, Hologram Graph, Waving Flag Graph, Force Field Graph, and the subgraphs Rust Mask, Moss on Top and Scrolling Lines: sample [shader graphs](../components/shader-graphs.md#built-in-sample-graphs) |
 | Terrain Surfaces | Lawn Grass, Meadow Grass, Rock, Dirt, Snow |
 | Skies | Default Sky |
 | Textures | Soft Dot, Smoke, Spark, Ring (particles), Water Ripples, Water Foam, Water Caustics |
@@ -25,8 +26,8 @@ Built-in assets can't be renamed, moved or deleted, and nothing can be added to 
 shows its values in Properties, read-only. Objects that use a built-in never lose it.
 
 To change one, make your own copy: click **Make an Editable Copy** in Properties, or right-click it and pick the
-same item. Materials, shaders and acoustic presets can be copied. The copy goes to `Assets/Materials` (a shader's to
-`Assets/Shaders`), named
+same item. Materials, shaders, shader graphs and acoustic presets can be copied. The copy goes to `Assets/Materials`
+(a shader's or shader graph's to `Assets/Shaders`; a shader graph's copy also opens in the Graph panel), named
 "Default Material (1)" (then (2), and so on), with the built-in's values, and opens in Properties ready to edit.
 Point your objects at the copy to use it.
 
