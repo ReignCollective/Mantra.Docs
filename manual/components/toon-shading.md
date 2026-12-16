@@ -103,7 +103,8 @@ public class ToonToggle : Component
 The built-in test scene **toon** shows the [Mannequin](mannequin.md) standing in a clearing of painted grass, ringed by
 forest, with mossy rocks and a campfire. Its settings: `style` (toon or realistic), `night` (a dim moon, the campfire
 and a lantern), `ink` (the camera's [Ink outlines](ink-outlines.md), on by default), `trees.spacing` and
-`grass.density`. For example:
+`grass.density`. In the editor, **Debug > New Toon Test** opens it by day; press Play to see the Mannequin stand in
+its idle pose. With `mrender`:
 
 <!-- fragment -->
 ```
