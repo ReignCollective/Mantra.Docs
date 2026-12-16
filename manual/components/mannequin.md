@@ -1,8 +1,9 @@
 # The Mannequin
 
-Every project comes with the **Mannequin**: a neutral human figure with a full skeleton, ready to animate. Use it as a
-stand-in player or crowd while your own characters are being made, to try out clips and Animator graphs, or as the
-character itself.
+Every project comes with the **Mannequin**: a jointed figure with a person's proportions and a full skeleton, ready
+to animate. It is made to look built, not human: light shells over a dark frame, ball joints at the shoulders, elbows,
+hips and knees, and a visor with two lights for eyes. Use it as a stand-in player or crowd while your own characters
+are being made, to try out clips and Animator graphs, or as the character itself.
 
 To add one, open **Create 3D Object > Mannequin** in the Hierarchy's Create menu (or its right-click menu). It comes
 with an [Animator](animator.md) playing its Idle clip. You can also drag **Mannequin** from the Assets panel's
@@ -14,12 +15,21 @@ with an [Animator](animator.md) playing its Idle clip. You can also drag **Manne
 | --- | --- |
 | Height | 1.75 m, standing on its origin |
 | Facing | -Z, toward the **Front** view, like any character exported from Blender with the default settings |
-| Mesh | One skinned mesh of about 12,000 triangles, up to four bones per vertex |
-| Material | **Mannequin Material** (built in): a warm light grey with a soft sheen. Give the renderer any other material to change it. |
+| Mesh | About 17,600 triangles in three skinned meshes, one for each material |
+| Materials | **Mannequin Shell** (the light shells), **Mannequin Frame** (the dark frame, joints and visor) and **Mannequin Light** (the glow of its eyes and chest), all built in |
 | Rest pose | T-pose, arms straight out |
 | Avatar | **Mannequin Avatar**: every Humanoid role mapped |
 
 It is a built-in asset: it ships with the engine, can't be changed or deleted, and a game build always has it.
+
+In the Hierarchy, a Mannequin holds its skeleton and three objects with a
+[Skinned Mesh Renderer](skinned-mesh-renderer.md) each: its shells, its frame and its lights. To give one a different
+look, give those renderers materials of your own, for example another shell color for each team, or another color
+for the lights.
+
+Its body is made of rigid parts, and each part follows one bone, so nothing stretches or pinches when a joint turns:
+the body bends in the gaps between the shells, where the frame and the ball joints show. Only the waist is soft: its
+bands bend along the spine.
 
 A script that turns its object to face where it walks (like the third-person example in
 [Character Controller](character-controller.md)) points the object's **Forward**, +Z, the way it goes. Put the Mannequin
@@ -38,12 +48,13 @@ swapping the Mannequin for one of them changes nothing else.
 | Each hand | `Thumb.1` to `Thumb.3`, `Index.1` to `Index.3`, `Middle.1` to `Middle.3`, `Ring.1` to `Ring.3`, `Little.1` to `Little.3` |
 | Each leg | `Thigh`, `ThighTwist`, `Shin`, `Foot`, `Toes` |
 
-The **twist bones** sit along the second half of the upper arm, forearm and thigh, and carry part of the skin there.
-Turning one about its length twists that part of the limb without pinching it, the way a forearm turns the wrist.
-Clips that don't move them leave them following their parent bone.
+The **twist bones** sit along the second half of the upper arm, forearm and thigh. Each carries the cuff at that end
+of the limb (above the elbow, at the wrist and above the knee), so turning one about its length turns its cuff, the
+way a forearm turns the wrist. Clips that don't move them leave them following their parent bone.
 
-The eyes and jaw carry no skin of their own (the Mannequin has no separate eyes or mouth); they are there so face
-animations made for a humanoid have bones to play on, and so you can attach things to them.
+Each eye bone carries its eye light, so turning the eye bones moves the lights across the visor. The jaw carries
+nothing (the Mannequin has no mouth); it is there so face animations made for a humanoid have a bone to play on, and
+so you can attach things to it.
 
 ## Its clips
 
