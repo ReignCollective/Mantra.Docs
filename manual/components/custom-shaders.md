@@ -3,7 +3,8 @@
 A custom shader is a short piece of GLSL that says what a surface looks like at each pixel: rust that grows in
 patches, moss on the tops of rocks, lines that scroll up a hologram, metal that burns away, jelly that wobbles. Mantra
 does the rest. It lights the surface with every light, shadow, baked light, reflection and fog the scene has, exactly
-as it lights a standard material.
+as it lights a standard material, or the shader [lights it itself](custom-lighting.md) for toon bands, painted ramps
+or hatching.
 
 A shader is a `.shader` file in the project. A [material](materials.md) uses it by picking it in its **Shader**
 field. The material then shows the shader's own fields, so many materials can share one shader with different
@@ -64,7 +65,9 @@ A shader has two parts:
   pixel is; fill in `o` with what the surface is made of there. Fields you leave alone keep their defaults.
 
 A shader can also have a **`vec3 VertexOffset(VertexInput v)`** that moves the mesh's vertices: see
-[Moving vertices](#moving-vertices).
+[Moving vertices](#moving-vertices). And it can light its surface itself, with a **`vec3 Light(LightInput light,
+LightSurface s)`** that Mantra runs for each light, and an optional **`vec3 Indirect(IndirectInput ind,
+LightSurface s)`** for ambient light and reflections: see [Custom lighting](custom-lighting.md).
 
 You can add your own functions, constants and `#include` files, like any GLSL: see [Shared code](#shared-code).
 
@@ -100,6 +103,7 @@ little more work per vertex).
 | `normal` | `vec3` | `(0, 0, 1)` | Tangent space, like a normal map's: `(0, 0, 1)` is the mesh's own normal. Use `UnpackNormal` on a normal map's color. |
 | `occlusion` | `float` | `1` | Ambient occlusion: 1 none, 0 no ambient light reaches it. |
 | `emission` | `vec3` | `0` | Light the surface gives off: color times nits, like a material's emission. |
+| `custom` | `vec4` | `0` | Anything for the shader's own [Light and Indirect functions](custom-lighting.md#handing-data-to-light). Mantra doesn't read it. |
 
 ## See-through and cut-out shaders
 
@@ -296,7 +300,9 @@ that has this line, which new shaders start with:
 #include "Mantra/Surface.glsl"
 ```
 
-Mantra includes it for every shader anyway, so the line changes nothing when the shader compiles. GLSL tools don't
+Mantra includes it for every shader anyway, so the line changes nothing when the shader compiles. The
+[custom lighting](custom-lighting.md) header, `Mantra/Lighting.glsl`, is in the same folder: add
+`#include "Mantra/Lighting.glsl"` too in a shader with a `Light` function. GLSL tools don't
 know the property attributes (`[Range(0, 1)]` and the like), so they may underline those lines: only Mantra's own
 errors (in the Console and the shader's Properties) count.
 
@@ -341,7 +347,7 @@ the project's `Library`, so the next build only compiles the shaders that change
 
 ## Built-in shaders
 
-Five sample shaders ship with the engine, in the Assets panel's **Built-in > Shaders** folder, each with a built-in
+Seven sample shaders ship with the engine, in the Assets panel's **Built-in > Shaders** folder, each with a built-in
 material that uses it in **Built-in > Materials**:
 
 | Shader | Material | What it shows |
@@ -351,6 +357,8 @@ material that uses it in **Built-in > Materials**:
 | Scanlines Shader | Scanline Hologram | A solid glowing hologram: lines scrolling up with `i.time` and a glowing rim. |
 | Dissolve Shader | Dissolving Metal | Metal that burns away and back in a noise pattern with a glowing edge (a Masked material; its shadow has the same holes). |
 | Jelly Shader | Green Jelly | A see-through blob that wobbles: a `VertexOffset`, and a Transparent material whose edges look thicker. |
+| Toon Shader | Toon Paint | Lit by its own `Light`: flat bands with a tinted shade, a sharp highlight and a rim, or a painted ramp. See [Custom lighting](custom-lighting.md#built-in-samples). |
+| Comic Shader | Comic Print | Lit by its own `Light` and `Indirect`: flat light and shade with pen hatching (or halftone dots) in the shade. |
 
 To build on one, select it and click **Make an Editable Copy**: the copy goes to `Assets/Shaders`. The test scene
 `shaders` (Debug > New Shaders Test) shows them all side by side, next to plain plaster. The Assets panel's
@@ -359,9 +367,9 @@ the Rust Shader made as a graph.
 
 ## How costly is a shader?
 
-Select the shader: under its status, Properties shows its **cost per pixel**, and with a `VertexOffset` its **cost
-per vertex**: about how many operations its function does, counting the helpers it calls, and how many texture
-reads. It also lists the **passes** Mantra makes from it (lit, depth, see-through, shadows and so on). The count is
+Select the shader: under its status, Properties shows its **cost per pixel**, with a `VertexOffset` its **cost
+per vertex**, and with [custom lighting](custom-lighting.md#how-costly-is-it) the cost of `Light` and `Indirect`:
+about how many operations each function does, counting the helpers it calls, and how many texture reads. It also lists the **passes** Mantra makes from it (lit, depth, see-through, shadows and so on). The count is
 taken before the GPU's own compiler tidies the code, so use it to compare shaders, or two versions of one shader,
 not as a time. A loop's body counts once, however many times it runs. For a real measure, use the Profiler panel
 (**Window > Profiler**).

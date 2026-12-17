@@ -6,8 +6,8 @@ below your project's Assets folder, in one folder per kind.
 
 | Folder | What is in it |
 | --- | --- |
-| Materials | Default Material (matte white, what a new scene's floor and cube use), Glass, Refractive Glass, Frosted Glass, Hologram, Stained Glass, Mirror, Chrome, Brushed Metal, Polished Floor, Plaster, Mannequin Shell, Mannequin Frame and Mannequin Light (what the Mannequin wears), and five that use the built-in shaders: Rusty Metal, Mossy Rock, Scanline Hologram, Dissolving Metal, Green Jelly |
-| Shaders | Rust Shader, Rock Shader, Scanlines Shader, Dissolve Shader, Jelly Shader: sample [custom shaders](../components/custom-shaders.md) |
+| Materials | Default Material (matte white, what a new scene's floor and cube use), Glass, Refractive Glass, Frosted Glass, Hologram, Stained Glass, Mirror, Chrome, Brushed Metal, Polished Floor, Plaster, Mannequin Shell, Mannequin Frame and Mannequin Light (what the Mannequin wears), and seven that use the built-in shaders: Rusty Metal, Mossy Rock, Scanline Hologram, Dissolving Metal, Green Jelly, Toon Paint, Comic Print |
+| Shaders | Rust Shader, Rock Shader, Scanlines Shader, Dissolve Shader, Jelly Shader, and Toon Shader and Comic Shader, which [light themselves](../components/custom-lighting.md): sample [custom shaders](../components/custom-shaders.md) |
 | Shader Graphs | Rust Graph, Dissolve Graph, Hologram Graph, Waving Flag Graph, Force Field Graph, and the subgraphs Rust Mask, Moss on Top and Scrolling Lines: sample [shader graphs](../components/shader-graphs.md#built-in-sample-graphs) |
 | Terrain Surfaces | Lawn Grass, Meadow Grass, Rock, Dirt, Snow |
 | Skies | Default Sky |
