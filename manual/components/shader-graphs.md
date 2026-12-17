@@ -7,7 +7,8 @@ shadow, baked light, reflection and fog in the scene, exactly as a shader writte
 A shader graph is a `.shadergraph` file. Mantra turns it into the same GLSL a `.shader` file holds, so everything a
 custom shader does, a graph does too: a [material](materials.md) picks it in its **Shader** field and shows its
 fields, it draws opaque, Masked and Transparent materials, it changes while the game runs as you edit it, it shows in
-ray-traced reflections and light bakes, and game builds ship it compiled.
+ray-traced reflections and light bakes, and game builds ship it compiled. A graph can even light its surface its own
+way, for toon and comic book looks: see [Lighting the surface yourself](#lighting-the-surface-yourself).
 
 ## Making one
 
@@ -24,10 +25,11 @@ second, in every view. The Graph panel's toolbar shows how costly the shader is 
 
 ## Built-in sample graphs
 
-Five sample graphs and three subgraphs ship with the engine, in the Assets panel's **Built-in > Shader Graphs**
+Seven sample graphs and five subgraphs ship with the engine, in the Assets panel's **Built-in > Shader Graphs**
 folder. Pick a graph in a material's **Shader** field like any shader, or select it and click **Make an Editable
 Copy** to see how it is made: the copy goes to `Assets/Shaders` and opens in the Graph panel. The test scene
-`shaders` (Debug > New Shaders Test) shows the graphs in a row in front of the built-in shaders.
+`shaders` (Debug > New Shaders Test) shows the graphs in a row in front of the built-in shaders, the Toon Graph and
+Comic Graph on the first plinth.
 
 | Graph | What it shows |
 | --- | --- |
@@ -36,12 +38,16 @@ Copy** to see how it is made: the copy goes to `Assets/Shaders` and opens in the
 | Hologram Graph | A glowing hologram: the **Scrolling Lines** subgraph and a Fresnel rim. |
 | Waving Flag Graph | A flag that waves in the wind: a **Vertex Offset** that grows from the pole, and stripes from a Custom Function node written in GLSL. Use it on a mesh with many vertices; a cube has too few to bend. |
 | Force Field Graph | A see-through bubble (use it on a Transparent material) that glows at its rim and where it meets other surfaces (Depth Fade), with a pulse running over it. |
+| Toon Graph | The built-in Toon Shader made as a graph: it lights itself with a **Light Output** fed by the **Toon Lighting** subgraph (flat bands with a tinted shade, a sharp highlight, a rim, or a painted ramp) and an **Indirect Output** (mostly flat ambient light). It draws the same as the shader. |
+| Comic Graph | The built-in Comic Shader made as a graph: Toon Lighting in one band with no rim, and the **Comic Ink** subgraph's pen hatching (or halftone dots) over the main sun's shade and over the ambient light. It draws the same as the shader. |
 
 | Subgraph | Inputs | Output |
 | --- | --- | --- |
 | Rust Mask | Position, Amount, Scale, Mask Texture, UV | Rust: 1 where the surface has rusted, 0 where it is bare. With a Mask Texture, its red channel says where (white rusts first); without one, fractal noise in the position. |
 | Moss on Top | Color, Moss Color, Amount, Normal | Result: the base color with moss on the faces that point up; Moss Mask: how much moss. |
 | Scrolling Lines | Position, Lines per Meter, Speed | Lines: thin bright lines across the world that move up over time. |
+| Toon Lighting | Bands, Softness, Shade Color, Shade Amount, Ramp, Highlight, Highlight Size, Rim Width, Rim Strength | Light: what one light adds in toon bands, for a Light Output. The sun and moon leave Shade Amount of their light, tinted by Shade Color, in their shade; a lamp lights nothing on its far side. With a Ramp texture, its colors replace the bands. Set the inputs on the node, or link parameters into them. |
+| Comic Ink | N dot L, Shadow, Softness, Ink Color, Strength, Density, Spacing, Dots | Ink: hatching lines (or dots) over a light's shade, as a color to multiply with: white where there is no ink. Feed it N dot L and Shadow in a Light Output's chain, or the Main Sun node's in an Indirect Output's. |
 
 A Subgraph node's file field lists the built-in subgraphs too, so any graph can use them. A copy of a
 built-in graph keeps using the built-in subgraphs it names; copy a subgraph too to change it.
@@ -83,6 +89,7 @@ Every shader graph has one Surface Output node. Its inputs are what the surface 
 | Normal | (0, 0, 1) | The surface's normal in tangent space, for bumps (a normal map's value). |
 | Occlusion | 1 | Darkens light that can't reach into cracks (0 to 1). |
 | Emission | black | Light the surface gives off, added on top. |
+| Custom | (0, 0, 0, 0) | Anything to hand to a Light Output or Indirect Output (a UV, a mask), up to four numbers; read it there with **Surface Value**. See [Lighting the surface yourself](#lighting-the-surface-yourself). |
 | Vertex Offset | (0, 0, 0) | Moves each vertex, in meters in the world: waves, wobble, wind. |
 
 An input with nothing linked uses the value typed on the node. **Vertex Offset** runs per vertex, the rest per pixel;
@@ -103,6 +110,8 @@ see [Moving vertices](#moving-vertices).
 | Color | Blend, Hue Shift, Saturation, Contrast, Brightness, Invert, Luminance, RGB to HSV, HSV to RGB, sRGB to Linear, Linear to sRGB, Gradient |
 | Logic | Compare, Branch, And, Or, Not, All, Any, Is NaN |
 | Surface | Fresnel, Rim, Normal from Height, Normal Blend, Normal Strength, Dither, Depth Fade |
+| Lighting | Light Output, Indirect Output, Surface Value, Light Direction, Light Color, Light Falloff, Shadow, N dot L, Light Type, Standard Light, Ambient, Baked Light, Reflection, Ambient Occlusion, Main Sun, Standard Indirect |
+| Toon | Bands, Ramp, Half Lambert, Toon Specular, Hatching, Halftone |
 | Utility | Preview |
 
 Rest the pointer on a node's title to see what it does; [Node reference](#node-reference) below says what each one
@@ -192,6 +201,74 @@ With Masked, pixels whose Alpha is under the material's Alpha Cutoff are cut out
   water that gets darker as it gets deeper. On materials that aren't see-through, in shadows, reflections, bakes and
   node previews, Fade is 1.
 - **Dither** makes a screen-door fade that stays solid: link it into Alpha with Alpha Mode Masked.
+
+## Lighting the surface yourself
+
+Mantra lights a graph's surface the way it lights every material, unless the graph has a **Light Output** node. Then
+the graph decides how each light falls on it: toon bands, a tinted shade, a sharp highlight, pen hatching, halftone
+dots. It is the shader graph form of a `.shader` file's `Light` and `Indirect` functions, so
+[Custom lighting](custom-lighting.md) says more about what each value means.
+
+- **Light Output** (Lighting group) takes what **one light** adds to the surface. Its nodes run once for each light
+  that reaches the pixel: the sun or moon, and every lamp in range, with each light's falloff and shadow already
+  worked out. Mantra adds up what they give.
+- **Indirect Output** takes what the light that isn't from a light adds: the scene's ambient light, baked light and
+  reflections. Its nodes run once per pixel. A graph without one gets Mantra's own (what **Standard Indirect** gives).
+
+A graph has at most one of each. Without a Light Output the scene's [Shading Style](toon-shading.md) and the material's
+Lighting Style light the surface as usual; with one, the graph's own lighting replaces them. Light bakes and
+reflection probe captures always use Mantra's own lighting, so editing a graph's lighting never needs a rebake.
+
+### A two-band toon light
+
+1. Make a shader graph and add a **Light Output** and an **Indirect Output** (Space, then type their names).
+2. Add **N dot L** and **Shadow**, and **Multiply** them: how much of the light reaches each point, 0 in shade or in
+   shadow, 1 facing it.
+3. Link that into a **Bands** node (Bands 2, Softness 0.02): the light in two flat steps.
+4. Add **Surface Value** and **Light Color**. Multiply Surface Value's **Base Color** by Light Color, then by the
+   Bands, and link the result into the Light Output.
+5. For the ambient light, multiply **Ambient**'s **Flat** by Surface Value's Base Color and by **Ambient Occlusion**,
+   add **Reflection**, and link it into the Indirect Output.
+
+The surface is now lit in two flat bands by the sun and by every lamp, with flat ambient light in its shade. The
+**Toon Lighting** subgraph is a fuller version of the same (a tinted shade, a highlight, a rim, a painted ramp) to drop
+in front of a Light Output; the Toon Graph and Comic Graph samples show it in use.
+
+### What each output can read
+
+The nodes that feed an output run there, so they can only read what is known there. A node that feeds several
+outputs runs in each, with what each knows.
+
+| Nodes | Surface Output | Vertex Offset | Light Output | Indirect Output |
+| --- | :---: | :---: | :---: | :---: |
+| Light Direction, Light Color, Light Falloff, Shadow, N dot L, Light Type, Standard Light, Toon Specular |  |  | yes |  |
+| Ambient, Baked Light, Reflection, Ambient Occlusion, Main Sun, Standard Indirect |  |  |  | yes |
+| Surface Value |  |  | yes | yes |
+| World Position, World Normal, Camera Position, Time, and nodes with no inputs of their own (math, constants, Bands, Ramp...) | yes | yes | yes | yes |
+| Screen UV, View Direction, Fresnel, Rim, Hatching, Halftone | yes |  | yes | yes |
+| UV, Mesh UV, Vertex Color, Object Origin, Object Scale, Sample Normal Map, Sample Triplanar, a Transform to or from Object space | yes | yes |  |  |
+
+While the surface is lit, **World Normal** is the normal it is lit with (Surface Output's Normal applied), and
+**Fresnel** and **Rim** read it too, so a rim follows the bumps of a normal map.
+
+The material's UV isn't known while the surface is lit, so a texture read there needs a UV linked into it, and reads
+the texture's sharpest level. To use a UV (or anything else only the surface knows), link it into Surface Output's
+**Custom** and read it back from **Surface Value**'s Custom: a UV comes back in its x and y (Swizzle `xy`). Custom
+takes up to four numbers; a smaller value fills the first ones.
+
+Linking a node into an output that can't run it marks it with an error that says where it can go ("Shadow is only
+known per light, so it can only feed Light Output").
+
+A parameter can't share its name with a lighting function the graph uses (`Light` when it has a Light Output,
+`Bands`, `Ramp`, `Hatching`, `Halftone`...): the parameter is marked, and its name must change ("Band Count" is fine).
+
+### Node previews while lit
+
+A node that only makes sense while the surface is lit shows a ball on its preview, lit by a white test light from the
+upper left and a dim sky, and made of what Surface Output gets (its Base Color, Roughness and so on, as the nodes
+before it work them out). Around the ball the square is dark gray. The ball shows what the node does to a round
+surface: where N dot L falls off, where Bands steps, where Hatching thickens. **Hatching** and **Halftone** draw their
+lines and dots at the size they have on a 1080-pixel-high screen.
 
 ## Subgraphs
 
@@ -285,6 +362,8 @@ flat square:
   The normal and **View Direction** face you, so a pattern made from positions or UVs shows clearly.
 - Parameters show with the values in the graph's parameter list, not a material's.
 - **Object Position** only exists per vertex, so it has no preview, and nor do the nodes it feeds.
+- Nodes only known while the surface is lit (Light Direction, Shadow, Surface Value, and what they feed) show a lit
+  ball instead: see [Node previews while lit](#node-previews-while-lit).
 
 Previews change a moment after each edit, once the preview shader has compiled in the background. They get more
 pixels when they are shown bigger (zoomed in, on a high-DPI screen, or in a Preview node), so they stay sharp; in
@@ -489,17 +568,51 @@ on an input to see its type and, for some, what it reads while nothing is linked
 | --- | --- | --- | --- |
 | Depth Fade | Distance | Fade, Behind | For see-through materials: 0 where the surface meets what is behind it, rising to 1 over Distance (meters), for soft edges where water, fog or a force field cuts into the ground (into Alpha). Behind: how far that is, in meters (deep water darker). On materials that aren't see-through, and in previews, the fade is 1. |
 | Dither | In | Out | A screen-door fade: 1 on a share of the pixels as large as In (0 to 1), 0 on the rest, in a fine even pattern. Into Alpha with the material's Alpha Mode Masked, for fades that stay solid. |
-| Fresnel | Normal, View, Power | Out | 0 where the surface faces the camera, rising to 1 where it turns away (its outline): glass, soap bubbles, force fields. Power: how thin the edge is. |
+| Fresnel | Normal, View, Power | Out | 0 where the surface faces the camera, rising to 1 where it turns away (its outline): glass, soap bubbles, force fields. Power: how thin the edge is. While lit, it reads the normal the surface is lit with. |
 | Normal Blend | A, B | Normal | Two normals' bumps together (a detail normal map over a base one), keeping both. |
 | Normal from Height | Height, Strength | Normal | Bumps from a height (a noise, a pattern, a texture's channel): a normal for Surface Output's Normal. Strength: how high the height's 1 stands, in meters. |
 | Normal Strength | In, Strength | Normal | A normal's bumps made stronger (above 1) or flatter (below 1; 0 flat). |
-| Rim | Normal, View, Width, Softness | Out | A band along the outline as seen from the camera, Width wide (0 to 1) with Softness blurring its inner edge: rim lights, outlines, shields. |
+| Rim | Normal, View, Width, Softness | Out | A band along the outline as seen from the camera, Width wide (0 to 1, 0: none) with Softness blurring its inner edge: rim lights, outlines, shields. Into Light Output: a toon rim, from the normal the surface is lit with. |
+
+### Lighting
+
+These feed a Light Output or an Indirect Output: see [Lighting the surface yourself](#lighting-the-surface-yourself).
+
+| Node | Inputs | Outputs | What it does |
+| --- | --- | --- | --- |
+| Ambient |  | Ambient, Flat | The scene's ambient light (sky, gradient or color) arriving at the surface's normal; 0 with none. Flat: the same averaged over every direction, with no shading from it at all. Only into Indirect Output. |
+| Ambient Occlusion |  | Out | Ambient occlusion: Surface Output's Occlusion times the screen's. 1 none ... 0 no ambient light reaches. Only into Indirect Output. |
+| Baked Light |  | Baked, Flat | Light baked into probe volumes (bounced light) arriving at the surface's normal; 0 with none. Flat: the same averaged over every direction. Only into Indirect Output. |
+| Indirect Output | Color |  | What the ambient light, baked light and reflections add to the surface: with one, the graph lights that part itself (without one, Mantra adds its own). Unlinked: the color set here. |
+| Light Color |  | Out | The light arriving: its color times its brightness, after its distance and cone falloff, scaled so that Base Color times it times N dot L is a plain matte surface. Shadows aren't in it (see Shadow). Only into Light Output. |
+| Light Direction |  | Out | The direction from the surface toward the light, normalized. Only into Light Output. |
+| Light Falloff |  | Out | The light's distance and cone falloff on its own, 0 to 1 (1 for the sun and moon): for falloff in steps. Light Color has it already. Only into Light Output. |
+| Light Output | Color |  | What one light adds to the surface, sent toward the camera: with one, the graph lights its surface itself. It runs once for each light that reaches the pixel. Unlinked: the color set here. |
+| Light Type |  | Sun, Point, Spot, Main Sun | Which kind of light it is: the sun or moon (a Directional Light), a Point or a Spot light. Main Sun: the scene's main sun or moon (the first Directional Light with shadows). Only into Light Output. |
+| Main Sun |  | N dot L, Shadow | The scene's main sun's (or moon's) N dot L and Shadow here, to shade or ink the ambient light to match it. With no sun or moon: N dot L -1, Shadow 0. Only into Indirect Output. |
+| N dot L |  | Out | How much the surface faces the light (the normal dot the light's direction): 1 facing it, 0 edge on, below 0 turned away (not clamped). Only into Light Output. |
+| Reflection |  | Out | What the surface reflects (reflection probes, the sky, screen-space and ray-traced reflections), already weighted by its metallic, roughness and the angle it is seen at: add it as it is. Only into Indirect Output. |
+| Shadow |  | Out | 1 lit ... 0 in shadow: every shadow method combined. 0 on the side turned away from the light. Only into Light Output. |
+| Standard Indirect |  | Out | What Mantra's own lighting adds for the ambient light, baked light and reflections (what it adds when a graph has no Indirect Output). Only into Indirect Output. |
+| Standard Light |  | Out | What Mantra's own (realistic) lighting gives for this light: a smooth falloff across the surface and a highlight from its roughness and metallic, in its shadow. Blend toward it to keep some realism. Only into Light Output. |
+| Surface Value |  | Base Color, Metallic, Roughness, Occlusion, Normal, Custom | What Surface Output got, ready for lighting (Base Color with the renderer's Tint, Normal in the world with Surface Output's Normal applied). Custom: Surface Output's Custom, to hand anything else over (a UV, a mask). Only into Light Output or Indirect Output. |
+
+### Toon
+
+| Node | Inputs | Outputs | What it does |
+| --- | --- | --- | --- |
+| Bands | In, Bands, Softness | Out | In (0: no light, 1: all of it) in flat bands: 0 where In is 0 or less, then Bands equal steps up to 1 (1: lit or not; 2: lit, half lit or not). Softness (0 to 0.5) blurs each band's edge; small values look inked. |
+| Half Lambert | N dot L | Out | Light wrapped around the far side, from N dot L: 1 facing the light, 0.25 edge on, 0 straight away from it. Softer than N dot L, so the shade starts further round. |
+| Halftone | Darkness, Size, Screen UV | Out | Halftone dots, as a printed comic's, drawn on screen: how much ink covers the pixel, 0 to 1. Darkness 0 to 1 grows the dots until they merge. Size: pixels between dots, as if the screen were 1080 pixels high. In reflections: the share of ink the dots cover. |
+| Hatching | Darkness, Spacing, Screen UV | Out | Pen hatching drawn on screen: how much ink covers the pixel, 0 to 1. Darkness 0 to 1: none at 0, then diagonal lines that thicken, then a second set across them past 0.5. Spacing: pixels between lines, as if the screen were 1080 pixels high. In reflections: the share of ink the lines cover. |
+| Ramp | Texture, In, No Texture | Out | A gradient texture (left: no light, right: full light) read at In, 0 to 1: its color there, for bands and colors painted by hand. No Texture: what it gives where the material set no texture (bands from the Bands node, say). |
+| Toon Specular | Size, Softness | Out | A flat, sharp-edged highlight from the light, 0 to 1: a spot where the surface mirrors the light toward the camera. Size: how big (1: about a satin surface's; bigger on rougher surfaces, none above Roughness 0.85). Softness as Bands. Only into Light Output. |
 
 ### Surface Output
 
 | Node | Inputs | Outputs | What it does |
 | --- | --- | --- | --- |
-| Surface Output | Base Color, Alpha, Metallic, Roughness, Normal, Occlusion, Emission, Vertex Offset |  | What the surface is made of at each pixel, and how far each vertex moves. Every shader graph has one. |
+| Surface Output | Base Color, Alpha, Metallic, Roughness, Normal, Occlusion, Emission, Custom, Vertex Offset |  | What the surface is made of at each pixel, and how far each vertex moves. Every shader graph has one. Custom: anything to hand to Light Output and Indirect Output (read with Surface Value). |
 
 ### Utility
 

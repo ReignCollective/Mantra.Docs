@@ -66,8 +66,9 @@ A material's **Lighting Style** (in its Shading section, for Lit materials) over
 - **Toon**: always Toon, with the scene's Toon settings, even in a realistic scene.
 
 For a material with its own number of bands, its own shade color, a painted ramp or hatching, give it a custom shader
-that [lights itself](custom-lighting.md): the built-in **Toon Paint** and **Comic Print** materials do, whatever the
-scene's style.
+that [lights itself](custom-lighting.md), or a shader graph with a [Light Output](shader-graphs.md#lighting-the-surface-yourself):
+the built-in **Toon Paint** and **Comic Print** materials do, whatever the scene's style, and the **Toon Graph** and
+**Comic Graph** samples make the same looks from nodes.
 
 ## Scripting
 
@@ -108,7 +109,8 @@ The built-in test scene **toon** shows the [Mannequin](mannequin.md) standing in
 forest, with mossy rocks and a campfire. Its settings: `style` (toon or realistic), `night` (a dim moon, the campfire
 and a lantern), `ink` (the camera's [Ink outlines](ink-outlines.md), on by default), `shader` (standard, or toon or
 comic to dress the Mannequin, the crate and the log in the [custom lighting](custom-lighting.md#built-in-samples)
-samples), `trees.spacing` and `grass.density`. In the editor, **Debug > New Toon Test** opens it by day; press Play
+samples, or toongraph or comicgraph for the same looks made as [shader graphs](shader-graphs.md#lighting-the-surface-yourself)),
+`trees.spacing` and `grass.density`. In the editor, **Debug > New Toon Test** opens it by day; press Play
 to see the Mannequin stand in its idle pose. With `mrender`:
 
 <!-- fragment -->
