@@ -56,6 +56,20 @@ Each eye bone carries its eye light, so turning the eye bones moves the lights a
 nothing (the Mannequin has no mouth); it is there so face animations made for a humanoid have a bone to play on, and
 so you can attach things to it.
 
+## Its eye shapes
+
+The Mannequin's eye lights have three [blend shapes](blend-shapes.md):
+
+| Shape | What it does |
+| --- | --- |
+| `Blink` | Closes the lights to a thin line. |
+| `Wide` | Makes them bigger and rounder: surprise. |
+| `Happy` | Lifts them into upward arcs. |
+
+Set them with the sliders under **Blend Shapes** in Properties (select its **Mannequin (Mannequin Light)** object), in
+a clip (with the path `Mannequin`), or from a script with `SetBlendShape`. Its own clips leave them alone, so a face layer can blink
+over any of them.
+
 ## Its clips
 
 Seven clips are built in, in **Built-in > Characters**. They play in place: the character doesn't travel, so move it

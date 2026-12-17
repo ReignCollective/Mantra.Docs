@@ -98,6 +98,9 @@ to play clips without retargeting.
 
 In a clip's Properties, **Preview On** plays it on another avatar's model in the preview, retargeted.
 
+Blend shapes go by name, through the avatars' shared shape names: see
+[Clips from other characters](blend-shapes.md#clips-from-other-characters).
+
 ### Baked clips
 
 **Bake Retargeted Clip** (in a clip's Properties with Preview On set, or in the Retarget view) writes the clip as it
