@@ -2,7 +2,7 @@
 
 A scene can be lit in one of two **shading styles**: **Realistic** (the default), where light falls off smoothly over a
 surface as it does in the real world, or **Toon**, where light steps into a few flat bands with clean shadow edges, a
-tinted shade, flat highlights and an optional rim. Toon is the base of a toon or comic book look; [Ink outlines](ink-outlines.md) add its lines.
+tinted shade, flat highlights and an optional rim. Toon is the base of a toon or comic book look; [Ink outlines](ink-outlines.md) add its lines, and [hull outlines](hull-outlines.md) set characters apart with a line of their own.
 
 The style is set in the **Scene Lighting** panel, under **Shading** > **Style**. It reaches every lit surface in the
 scene at once: meshes, [custom shaders](custom-shaders.md) and [shader graphs](shader-graphs.md),
@@ -110,7 +110,8 @@ forest, with mossy rocks and a campfire. Its settings: `style` (toon or realisti
 and a lantern), `ink` (the camera's [Ink outlines](ink-outlines.md), on by default), `shader` (standard, or toon or
 comic to dress the Mannequin, the crate and the log in the [custom lighting](custom-lighting.md#built-in-samples)
 samples, or toongraph or comicgraph for the same looks made as [shader graphs](shader-graphs.md#lighting-the-surface-yourself)),
-`trees.spacing` and `grass.density`. In the editor, **Debug > New Toon Test** opens it by day; press Play
+`outline` (the width of [hull outlines](hull-outlines.md) around the Mannequin, the crate, the log and the rocks; 0,
+the default, draws none), `trees.spacing` and `grass.density`. In the editor, **Debug > New Toon Test** opens it by day; press Play
 to see the Mannequin stand in its idle pose. With `mrender`:
 
 <!-- fragment -->

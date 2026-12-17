@@ -21,6 +21,9 @@ fades lines with distance as it fades the surfaces. Lines are not drawn in water
 Ink only ever darkens: **Ink Color** multiplies the surface under a line. Black draws black lines, and a dark grey or
 brown darkens the surface's own color instead, for softer, painted lines. A scene with no light stays black.
 
+For an even line of its own around a character or an object to pick up, whatever is behind it, give its material a
+[hull outline](hull-outlines.md). The two work together.
+
 ## Camera settings
 
 In the camera's **Effects** foldout, shown while **Ink Outlines** is on. Saved with the scene.
