@@ -102,7 +102,7 @@ in the Properties preview instead.
 
 ### How it finds the objects
 
-A clip moves objects (and flips [sprites](sprite-animation.md)) by their path under the model's root (`Armature/Hips/Spine`, for example). The Animator looks
+A clip moves objects (and flips [sprites](sprite-animation.md) and blends [blend shapes](blend-shapes.md)) by their path under the model's root (`Armature/Hips/Spine`, for example). The Animator looks
 for each path under its own object; when an object was moved elsewhere, it looks for one with the same name anywhere
 under it. Objects the clip names but the model doesn't have are skipped. Clips play after every script's `Update`
 and before `LateUpdate`, so a `LateUpdate` can still adjust a bone the clip moved (to turn a head toward a target,

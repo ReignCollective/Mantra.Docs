@@ -30,6 +30,9 @@ with a small diamond at each joint. The selected bone is drawn in orange. Bones 
 | `BoneCount` | `int` | | How many bones the skin has. Read only. |
 | `MissingBones` | `int` | | How many of them were not found under `Skeleton`. Read only. |
 
+A mesh with [blend shapes](blend-shapes.md) also shows a **Blend Shapes** slider for each one. A mesh that has blend
+shapes but no bones gets a Skinned Mesh Renderer too, with no bones ("Bones: none").
+
 When a bone is missing (renamed or deleted), the vertices that follow it stay where they were bound and the rest of
 the mesh still bends. The Properties panel shows the count, for example "Bones: 18 (2 not found under the
 Skeleton: they keep their bind pose)". Put the bones back, or point **Skeleton** at the object that holds them.
