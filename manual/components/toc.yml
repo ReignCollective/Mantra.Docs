@@ -30,6 +30,8 @@
   href: transparency.md
 - name: Custom shaders
   href: custom-shaders.md
+- name: Custom lighting
+  href: custom-lighting.md
 - name: Shader graphs
   href: shader-graphs.md
 - name: Render textures

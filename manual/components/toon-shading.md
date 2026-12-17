@@ -65,6 +65,10 @@ A material's **Lighting Style** (in its Shading section, for Lit materials) over
 - **Realistic**: always realistic, even in a Toon scene. For example, a weapon model kept realistic in a toon world.
 - **Toon**: always Toon, with the scene's Toon settings, even in a realistic scene.
 
+For a material with its own number of bands, its own shade color, a painted ramp or hatching, give it a custom shader
+that [lights itself](custom-lighting.md): the built-in **Toon Paint** and **Comic Print** materials do, whatever the
+scene's style.
+
 ## Scripting
 
 The style and every Toon setting are properties of the scene's lighting, and a material's style is a property of the
@@ -102,9 +106,10 @@ public class ToonToggle : Component
 
 The built-in test scene **toon** shows the [Mannequin](mannequin.md) standing in a clearing of painted grass, ringed by
 forest, with mossy rocks and a campfire. Its settings: `style` (toon or realistic), `night` (a dim moon, the campfire
-and a lantern), `ink` (the camera's [Ink outlines](ink-outlines.md), on by default), `trees.spacing` and
-`grass.density`. In the editor, **Debug > New Toon Test** opens it by day; press Play to see the Mannequin stand in
-its idle pose. With `mrender`:
+and a lantern), `ink` (the camera's [Ink outlines](ink-outlines.md), on by default), `shader` (standard, or toon or
+comic to dress the Mannequin, the crate and the log in the [custom lighting](custom-lighting.md#built-in-samples)
+samples), `trees.spacing` and `grass.density`. In the editor, **Debug > New Toon Test** opens it by day; press Play
+to see the Mannequin stand in its idle pose. With `mrender`:
 
 <!-- fragment -->
 ```
