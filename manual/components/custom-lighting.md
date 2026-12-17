@@ -6,8 +6,8 @@ and adds up what it returns. That is how one material gets its own toon bands, i
 ramp, pen hatching or halftone dots, while the rest of the scene keeps its look.
 
 > For one toon look across a whole scene with no code, use the scene's [Toon shading](toon-shading.md) style instead.
-> Custom lighting is for looks that style can't make, or for materials that should differ from it. Shader graphs get
-> the same in a later version.
+> Custom lighting is for looks that style can't make, or for materials that should differ from it. A
+> [shader graph](shader-graphs.md#lighting-the-surface-yourself) can light itself too, with a Light Output node.
 
 ## A first Light function
 
@@ -190,8 +190,12 @@ outlines](ink-outlines.md).
 | **Dots** | Halftone dots in place of hatching lines. |
 | **Flat Ambient** | As the Toon Shader's. |
 
+The sample shader graphs **Toon Graph** and **Comic Graph** make the same two looks from nodes, with the same fields
+(the Toon Graph's Band Count and Ramp Texture are the Toon Shader's Bands and Ramp); see
+[Shader graphs](shader-graphs.md#lighting-the-surface-yourself).
+
 The test scene **toon** dresses the [Mannequin](mannequin.md), the crate and the log in either sample, tinted to
-their own colors, with its `shader` setting (standard, toon or comic):
+their own colors, with its `shader` setting (standard, toon or comic, or toongraph or comicgraph for the graphs):
 
 <!-- fragment -->
 ```
