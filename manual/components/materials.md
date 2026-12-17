@@ -23,6 +23,9 @@ step (see [Presets](#presets)).
 | **Shading** | Lit | **Lit**: shaded by the scene's lights, with shadows and reflections: every real surface. **Unlit**: the color as it is, with no light, shadows or reflections (fog still covers it): screens, signs, holograms, markers, flat stylized looks. |
 | **Lighting Style** | Scene | Lit only: **Scene** follows the scene's Shading Style; **Realistic** or **Toon** is always that style (see [Toon shading](toon-shading.md)). |
 | **Ink** | Outline and Creases | Opaque and cut-out only: which ink lines the material draws when the camera has Ink Outlines on: **Off**, **Outline**, **Outline and Creases** or **Bold** (see [Ink outlines](ink-outlines.md)). |
+| **Outline** | Off | Opaque only: **Hull** draws a line of its own around every mesh with the material, with any camera and any shader (see [Hull outlines](hull-outlines.md)). |
+| **Outline Width** | 3 | Hull only: the line's width in pixels on a view 1080 pixels tall, the same near and far. |
+| **Outline Color** | black | Hull only: the line's color, shown as it is whatever the light and the exposure. |
 | **Unlit Brightness** | 1 | Unlit only, in nits like emission: how bright white is. Exposure brightens and darkens it like a lit surface, so it sits naturally among lit objects. 1 shows close to white at the default exposure (EV100 0); a scene lit with real-world sunlight (EV100 around 15) needs thousands. |
 | **Ignore Exposure** | off | Unlit only: show the color as it is on screen whatever the camera's exposure. White stays white in a dark cave and in daylight: for markers, icons and flat looks. |
 
