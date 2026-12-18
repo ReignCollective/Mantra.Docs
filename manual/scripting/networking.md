@@ -7,8 +7,9 @@ charge of it. Players' games are **clients** that join the server. Networking is
 It is being built in steps. Today a game can start a server, let players join it, choose who gets in, learn why a
 connection ended, keep [networked objects](#networked-objects) and their values in step on every client, make
 [calls between scripts](#calls-between-scripts), [move objects](#moving-objects) smoothly on every machine, and run as
-a [dedicated server](#dedicated-servers) with no window. Pressing **Play** in the editor can
-[start a whole session](#trying-it-in-the-editor): a server and up to four players. For big worlds and many players,
+a [dedicated server](#dedicated-servers) with no window. One player's game can also be the server while that player
+plays, and players can find games on their local network: see [Hosting and finding games](networking-hosting.md).
+Pressing **Play** in the editor can [start a whole session](#trying-it-in-the-editor): a server and up to four players. For big worlds and many players,
 each player gets only what's near it: see [Large worlds and many players](networking-large-worlds.md). To move every
 player to a new level, and show animation the same on every machine, see [Scenes and animation](networking-scenes-animation.md).
 
@@ -28,8 +29,8 @@ With Networking on, the Game view has three more controls, after **Maximize on P
 
 | Control | Choices | What **Play** does |
 | --- | --- | --- |
-| **Play As** | **Play as Client** (the default), **Play as Server**, **Networking Off** | **Client:** starts your game's server in the background, with no window, and the editor joins it. **Server:** the editor is the server. **Off:** nothing; start a session from the [Networking menu](#starting-a-session-by-hand) or a script. |
-| **Players** | 1 to 4 | **Client:** the editor is player 1, and each other player gets a window. **Server:** each player gets a window. |
+| **Play As** | **Play as Client** (the default), **Play as Server**, **Play as Host**, **Networking Off** | **Client:** starts your game's server in the background, with no window, and the editor joins it. **Server:** the editor is the server. **Host:** the editor is the server and a player too, as in a game a player [hosts](networking-hosting.md). **Off:** nothing; start a session from the [Networking menu](#starting-a-session-by-hand) or a script. |
+| **Players** | 1 to 4 | **Client** and **Host:** the editor is player 1, and each other player gets a window. **Server:** each player gets a window. |
 | **Lag** | Off, Wi-Fi, Mobile, Bad, Custom | Pretend network trouble on every player's connection. See [Trying a bad connection](#trying-a-bad-connection). |
 
 To try two players:
@@ -76,7 +77,7 @@ it):
 
 | Line | What it shows |
 | --- | --- |
-| **Session** | `Server, 2 clients`, `Client 1`, or `Connecting`. While clients load a [scene change](networking-scenes-animation.md#changing-scenes): `Server, 2 clients (1 loading)` or `Client 1, loading a scene`. |
+| **Session** | `Server, 2 clients`, `Host (client 1), 2 clients`, `Client 1`, or `Connecting`. While clients load a [scene change](networking-scenes-animation.md#changing-scenes): `Server, 2 clients (1 loading)` or `Client 1, loading a scene`. |
 | **Round trip** | Milliseconds a message takes to get there and back. On a server it's the slowest client's. |
 | **Received**, **Sent** | Kilobytes a second, packet headers included. On a server it's all clients added up. |
 | **Packet loss** | The share of packets lost on the way. |
@@ -100,6 +101,9 @@ With **Networking Off**, press **Play**, then use the **Networking** menu:
    `Networking: joined 127.0.0.1 as client 1.`
 4. **Networking > Stop** ends the session. Stopping Play ends it too.
 
+**Networking > Start Host** starts a [host](networking-hosting.md) instead of a server, and **Networking > Join LAN
+Game** joins the first game of the project [found on the local network](networking-hosting.md#finding-games-on-the-local-network).
+
 Two programs are the same game when they have the same **Game Name** (Settings > Project) and the same version. If the
 Game Name is empty, it is the project folder's name, so a copy of a project in another folder counts as another game
 until you set one.
@@ -107,7 +111,8 @@ until you set one.
 ## Starting from a script
 
 `Network.StartServer()` and `Network.StartClient(address)` start a session in the world of the script that calls them,
-using the project's Networking settings. Each playing world can have one session at a time. The address can be an IP
+using the project's Networking settings. `Network.StartHost()` starts a [host](networking-hosting.md): a server that is
+also a player. Each playing world can have one session at a time. The address can be an IP
 address or a host name, with `:port` at the end to use another port than the project's.
 
 ```csharp
@@ -162,7 +167,7 @@ is playing.
 
 | Member | What it is |
 | --- | --- |
-| `IsServer`, `IsClient` | Which one it is. |
+| `IsServer`, `IsClient`, `IsHost` | Which one it is. A [host](networking-hosting.md#scripts-on-a-host) is both a server and a client. |
 | `State` | `Connecting` (a client that hasn't been let in yet), `Running` or `Stopped`. |
 | `Clients` | On a server: the clients that have joined, in the order they joined. Each has an `Id` (1, 2, 3...), its `Address`, its `ConnectionData`, its `RoundTripTime`, its `PlayerObject` and `Kick(reason)`. |
 | `LocalClientId` | On a client: its id on the server. |
@@ -204,6 +209,8 @@ is playing.
 | **Bandwidth Budget (KB/s)** | 64 | The most the server sends each player a second. 0: no limit. See [The bandwidth budget](networking-large-worlds.md#the-bandwidth-budget). |
 | **Half Rate Beyond (m)**, **Quarter Rate Beyond (m)** | 100, 200 | Moving objects farther than these from a player go to it every 2nd or every 4th network tick. See [Far objects update less often](networking-large-worlds.md#far-objects-update-less-often). |
 | **Transform History (s)** | 1 | How much of the past the server keeps for each Network Transform, for lag compensation. See [Where things were](networking-large-worlds.md#where-things-were). |
+| **LAN Discovery** | On | Servers and hosts answer players searching the local network. See [Finding games on the local network](networking-hosting.md#finding-games-on-the-local-network). |
+| **LAN Port** | 7776 | The UDP port those searches use. It must differ from **Port**. |
 
 To change them for one session, start from `NetworkOptions.FromSettings()` and pass the options to `StartServer` or
 `StartClient`. The options also hold what isn't a setting:
@@ -212,6 +219,7 @@ To change them for one session, start from `NetworkOptions.FromSettings()` and p
 | --- | --- |
 | `Password` | On a server: the password clients need to join (empty: anyone can join). On a client: the password it sends. It isn't encrypted, so it keeps strangers out of a private game but shouldn't protect anything valuable. It's never a project setting, because project settings ship inside every copy of the game. |
 | `ConnectionData` | On a client: up to 512 bytes the server reads before it lets the client in, such as a player name. |
+| `ServerName` | On a server or host: its name in [searches of the local network](networking-hosting.md#naming-a-game) (empty: the computer's name). |
 | `Conditions` | Pretend network trouble. See [Trying a bad connection](#trying-a-bad-connection). |
 | `Transport` | How messages travel. By default this is UDP. |
 
@@ -309,7 +317,7 @@ The steps:
 | **Player Prefab** | Optional. The server spawns one for each client that joins, owned by that client, where the prefab is placed. See [Players](#players). |
 | **Address** | The address `StartClient()` joins. |
 
-Its `StartServer()`, `StartClient()`, `StartClient(address)` and `Stop()` start and end its world's session, like the
+Its `StartServer()`, `StartHost()`, `StartClient()`, `StartClient(address)` and `Stop()` start and end its world's session, like the
 `Network` methods, so a menu can call them.
 
 ### The Network Object
@@ -880,6 +888,7 @@ The command line sets up one run of the server, so one build can run many server
 | Option | What it does |
 | --- | --- |
 | `--server` | Start a server when the game starts. A Server Build always has it. |
+| `--host` | Start a [host](networking-hosting.md) when the game starts: a server that is also a player. |
 | `--connect <address>` | Join the server at the address when the game starts. With `--headless`, this makes a test player with no window (a bot). |
 | `--port <n>` | The port a server listens on, or a client connects to when its address names none. |
 | `--max-players <n>` | How many players the server lets in at once. |
@@ -887,12 +896,13 @@ The command line sets up one run of the server, so one build can run many server
 | `--password <text>` | The password the server asks for, or a client sends. |
 | `--relevance-range <m>`, `--no-relevance` | Change the **Relevance Range**, or turn relevance off. See [Who gets what](networking-large-worlds.md#who-gets-what). |
 | `--bandwidth-budget <KB/s>` | The most the server sends each player a second (0: no limit). |
+| `--server-name <text>`, `--no-lan`, `--lan-port <n>` | The name players searching the local network see, don't answer them, or search on another port. See [Finding games on the local network](networking-hosting.md#finding-games-on-the-local-network). |
 | `--server-config <file>` | Read this file instead of the `server.json` beside the program. |
 | `--headless` | Run with no window, graphics or sound. A Server Build always has it. |
 | `--net-lag <ms>`, `--net-jitter <ms>`, `--net-loss <percent>` | Pretend network trouble, as in [Trying a bad connection](#trying-a-bad-connection). Development builds only; a release build ignores them. |
 | `--net-bots <count>`, `--net-bot-range <m>` | With `--connect` and `--headless`: join with this many test players instead of one. See [Bots](networking-large-worlds.md#bots). |
 
-`--server` and `--connect` start the session as the start scene begins playing, before any `Awake`, so your scripts
+`--server`, `--host` and `--connect` start the session as the start scene begins playing, before any `Awake`, so your scripts
 see `Network.IsServer` from the start. The other options also apply when a script starts a session itself, with no
 options or with `NetworkOptions.FromSettings()`.
 
@@ -917,6 +927,9 @@ A `server.json` beside the program holds the same values, so you can keep a serv
   "HalfRateDistance": 100,     // meters
   "QuarterRateDistance": 200,  // meters
   "TransformHistory": 1,       // seconds
+  "ServerName": "Harbor test server",
+  "LanDiscovery": true,
+  "LanPort": 7776,
 }
 ```
 
@@ -1025,4 +1038,5 @@ A release build ignores `Conditions`.
 
 ## What's coming
 
-- **Player-hosted games**, where one player's game is also the server.
+- **Prediction and lag compensation**, so a player's own movement and shots feel instant on a slow connection.
+- **Relays**, so friends can join a host over the internet without setting up their router.

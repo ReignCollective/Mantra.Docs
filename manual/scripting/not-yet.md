@@ -10,7 +10,8 @@ feature around them. The second column says what to do today.
 | Header attributes for the inspector | None yet (`[Group]`, `[ToolTip]` and `[Range]` exist: see [Inspector fields](inspector-fields.md)). |
 | Gamepad rumble, several gamepads | None yet. (Locking and hiding the cursor: see [The mouse cursor](cursor.md).) |
 | Sound around corners, echoes and reverb | Not yet. [Acoustics](../components/acoustics.md) muffles sound through walls; paths around corners and room sound come next. |
-| Player-hosted multiplayer games | Coming next: one player's game is also the server. Today a game runs a server (a [dedicated server](networking.md#dedicated-servers), or a server started from a script) that players join. Large worlds, scene changes and animation are in: see [Networking](networking.md). |
+| Multiplayer prediction and lag compensation | Not yet. A player can move its own character with no delay (**Owner** authority: see [Players that move themselves](networking.md#players-that-move-themselves)), and the server keeps where things were, for your own checks (see [Where things were](networking-large-worlds.md#where-things-were)). |
+| Joining a player's game over the internet without router setup | Not yet. Games on the local network are found by themselves (see [Hosting and finding games](networking-hosting.md)). Over the internet, the host forwards its **Port** on its router, or the game runs a [dedicated server](networking.md#dedicated-servers). |
 
 ## Things that may surprise you
 
