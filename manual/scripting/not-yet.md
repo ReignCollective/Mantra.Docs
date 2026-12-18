@@ -11,7 +11,6 @@ feature around them. The second column says what to do today.
 | Gamepad rumble, several gamepads | None yet. (Locking and hiding the cursor: see [The mouse cursor](cursor.md).) |
 | Sound around corners, echoes and reverb | Not yet. [Acoustics](../components/acoustics.md) muffles sound through walls; paths around corners and room sound come next. |
 | Predicting physics objects in multiplayer (vehicles moved by a Rigidbody) | Not yet. Players' characters are predicted (see [Prediction and lag compensation](networking-prediction.md)). A vehicle can be run by the server with its driver's inputs, and its driver sees it a round trip late (see [Vehicles](networking-prediction.md#vehicles-and-other-objects-the-server-runs)). |
-| Drawing far terrain from its coarse copies | Not yet. [Big terrains](../components/terrain-streaming.md) stream their samples and collision, but drawing still sends every tile to the graphics card once (about 1.8 GB for 12 x 12 km at 1 m). Use 2 m between samples, or a smaller map, for players with less graphics memory. |
 | Joining a player's game over the internet without router setup | Not yet. Games on the local network are found by themselves (see [Hosting and finding games](networking-hosting.md)). Over the internet, the host forwards its **Port** on its router, or the game runs a [dedicated server](networking.md#dedicated-servers). |
 
 ## Things that may surprise you
