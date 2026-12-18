@@ -6,8 +6,9 @@ charge of it. Players' games are **clients** that join the server. Networking is
 
 It is being built in steps. Today a game can start a server, let players join it, choose who gets in, learn why a
 connection ended, keep [networked objects](#networked-objects) and their values in step on every client, make
-[calls between scripts](#calls-between-scripts), and run as a [dedicated server](#dedicated-servers) with no window.
-Smooth movement comes next (see [What's coming](#whats-coming)).
+[calls between scripts](#calls-between-scripts), [move objects](#moving-objects) smoothly on every machine, and run as
+a [dedicated server](#dedicated-servers) with no window. Testing several players from one editor comes next (see
+[What's coming](#whats-coming)).
 
 ## Turning it on
 
@@ -97,6 +98,8 @@ is playing.
 | `LocalClientId` | On a client: its id on the server. |
 | `Port` | The port it listens on or connects to. |
 | `TickRate` | How many times a second the server sends the game's state. A client learns it from the server when it joins. |
+| `Time` | The session's clock: the server's tick and time, also on clients. See [Smooth on every machine](#smooth-on-every-machine). |
+| `PositionPrecision` | The step positions travel in, in meters. A client learns it from the server when it joins. |
 | `Statistics` | Round trip time in milliseconds, bytes and packets sent and received, and packet loss. |
 | `SpawnedObjects`, `FindObject(networkId)` | Its [networked objects](#networked-objects). |
 | `LocalPlayer` | On a client: its own [player](#players), once it has arrived. |
@@ -123,6 +126,8 @@ is playing.
 | **Timeout (s)** | 10 | Seconds without hearing from the other side before a connection counts as lost. |
 | **Message Limit** | 64 | The largest message, in kilobytes, a server takes from a client. A client that sends a larger one is disconnected. |
 | **Call Limit** | 300 | How many calls a second a server takes from each client. A client that makes more is disconnected. See [The call limit](#the-call-limit). |
+| **Position Precision (mm)** | 1 | The step [moving objects](#how-movement-travels) travel in. Larger steps send a little less, but objects can't show finer movement. The server's value counts. |
+| **Interpolation (ticks)** | 2 | How many network ticks behind the newest state clients show objects that others move (0 to 10). More rides out worse networks, but shows things later. See [Smooth on every machine](#smooth-on-every-machine). |
 
 To change them for one session, start from `NetworkOptions.FromSettings()` and pass the options to `StartServer` or
 `StartClient`. The options also hold what isn't a setting:
@@ -482,8 +487,8 @@ spawning it with that owner, or with `ChangeOwner(clientId)`, and takes it back 
 `OnOwnerChanged` on the server and every client.
 
 Owning an object lets a client run its `[ServerRpc]` methods (see [Who can call the server](#who-can-call-the-server)).
-It doesn't let the client change the object's synced values: the server still decides them. Owners will send their
-own movement in a next step (see [What's coming](#whats-coming)).
+It doesn't let the client change the object's synced values: the server still decides them. With a
+[Network Transform](#moving-objects) set to **Owner** authority, the owner moves the object itself.
 
 ### Players
 
@@ -639,6 +644,120 @@ method can't be a call when it:
 
 An override of a marked method is the same call, and the override is what runs.
 
+## Moving objects
+
+Add **Networking > Network Transform** to a networked object, and its movement reaches every client. The server moves
+the object as usual (from a script, an animation or physics), and clients show it moving smoothly. Nothing else is
+needed. It works on the object with the Network Object, or on a child under it.
+
+| Property | Default | What it does |
+| --- | --- | --- |
+| **Authority** | Server | Who moves it. **Server**: the server moves it and clients show it. **Owner**: the client that [owns](#owners) it moves it, and the server passes the movement on. While the server owns it, the server moves it. |
+| **Sync Position** | On | Send its position. |
+| **Sync Rotation** | On | Send its rotation. |
+| **Sync Scale** | Off | Send its own scale. |
+| **Interpolate** | On | Blend between the states that arrive. Off: jump to each one. |
+| **Max Speed (m/s)** | 0 | With **Owner** authority: the fastest the owner may move it. 0 means no limit. See [Players that move themselves](#players-that-move-themselves). |
+
+`HasAuthority` is `true` on the machine that moves it. While a Network Transform is disabled, it neither sends nor shows
+movement.
+
+### Players that move themselves
+
+With **Owner** authority, a player's own client moves its player, so the controls answer at once, without waiting for
+the server. The owner's script moves it, and the other machines leave it alone:
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+using Mantra.Networking;
+
+// On a player prefab with a Network Object and a Network Transform (Authority: Owner, Max Speed: 8).
+public class Walker : NetworkBehaviour
+{
+    public float Speed { get; set; } = 5f;
+
+    protected override void Update()
+    {
+        if (!IsOwner)
+            return;   // the Network Transform shows other players' movement
+        Vector2 move = Input.Action("Move").ReadVec2();
+        Transform.Position += new Vector3(move.X, 0, move.Y) * Speed * Time.DeltaTime;
+    }
+}
+```
+
+A client could cheat by sending any position it likes, so give such objects a **Max Speed**. The server refuses
+movement faster than that (after a short reserve of half a second at full speed), puts the object back where it was,
+and logs a warning once: *Networking: Client 3 (...) moved Player faster than its Max Speed (8 m/s), so the server put it back.*
+Every machine then sees the object where the server has it. Give the limit some room above the game's real top speed.
+
+### Teleporting
+
+Moving an object far in one step looks like it slides there on other machines. For a respawn, a portal or a reset,
+call `Teleport(position)` or `Teleport(position, rotation)` instead, and every machine jumps:
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+using Mantra.Networking;
+
+public class Respawner : NetworkBehaviour
+{
+    // On the server, when the player falls out of the world.
+    public void Respawn()
+    {
+        if (IsServer)
+            GameObject.GetComponent<NetworkTransform>()!.Teleport(new Vector3(0, 1, 0), Quaternion.Identity);
+    }
+}
+```
+
+- The server can teleport any object, including one that its owner moves. The owner's copy goes there too, and
+  movement the owner sent before it heard about the teleport is ignored.
+- An owner can teleport what it moves. That goes through the speed limit.
+- Other clients can't teleport it, and get an exception that says who can.
+
+### How movement travels
+
+- Once each network tick, the machine that moves an object sends where it is, if it has moved. Only the parts that
+  changed go.
+- A position travels in steps of **Position Precision** (1 mm by default), so a movement smaller than that isn't sent.
+  Near the middle of the world a position takes about 6 bytes, a rotation 4, and a moving object about 14 bytes a tick
+  in all. Any world size works: far positions just take a few bytes more.
+- While an object moves, its movement goes unreliably, and each part is sent again for the next 3 ticks. So a lost
+  packet loses nothing.
+- Where it stops, teleports to or first appears always arrives. So clients end exactly where the server has it, even
+  on a bad connection.
+- An object that is still sends nothing at all.
+
+For example, 32 objects moving all the time cost each client about 13 KB a second at a tick rate of 30.
+
+### Smooth on every machine
+
+A client shows other machines' objects a little in the past, so it always has two states to blend between: the
+**Interpolation (ticks)** setting (2 ticks by default, about 67 ms at 30 ticks a second), plus a little more when the
+network's timing is uneven, up to a quarter of a second. When the next state is late, an object keeps going at its last
+speed for up to 3 ticks, then waits for it. An owner shows its own objects with no delay.
+
+`Network.Session.Time` is the session's clock:
+
+| Member | What it is |
+| --- | --- |
+| `Tick` | The server's network tick: counted on the server, estimated on a client. |
+| `Time` | The server's time in seconds since it started, estimated on a client. |
+| `InterpolationTime` | On a client: the server time other machines' objects are shown at. |
+| `InterpolationDelay` | On a client: how far behind the newest state they are shown, in seconds. |
+| `RoundTripTime` | On a client: seconds a message takes to reach the server and come back. |
+| `TickRate`, `TickInterval` | Ticks a second, and seconds between them. |
+
+### Physics objects
+
+Add **Networking > Network Rigidbody** beside a **Rigidbody** and a **Network Transform**. Only the machine that moves
+the object simulates it. Everywhere else its body is made **Kinematic**, so it follows the network and still pushes
+other bodies out of its way. It switches when the object changes owner, and its own type comes back when it despawns.
+`IsSimulated` says whether this machine simulates it.
+
 ## Dedicated servers
 
 A **dedicated server** is a copy of your game that runs on a host machine with no window, graphics or sound, and only
@@ -786,5 +905,5 @@ A release build ignores `Conditions`.
 
 ## What's coming
 
-- **Smooth movement**, **testing several players from one editor**, **large worlds** with many players, and
-  **player-hosted games**.
+- **Testing several players from one editor**, **large worlds** with many players (sending each player only what is
+  near it), and **player-hosted games**.
