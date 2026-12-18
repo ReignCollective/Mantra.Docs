@@ -25,6 +25,7 @@ Rigidbody's. The capsule stays upright whatever the Transform's rotation, so tur
 | `SlopeLimit` | `float` | `45` | The steepest slope it walks up, in degrees. Steeper ground is a wall it slides down. |
 | `StepHeight` | `float` | `0.3` | The tallest step it walks up without jumping, in meters. |
 | `UseGravity` | `bool` | `true` | Gravity (the scene's) pulls it down while it is in the air. |
+| `AutoSimulate` | `bool` | `true` | The physics step moves it. Turn it off when a script moves it only with `Simulate`: then a step in which the script doesn't call it leaves the character still. Not saved: set it from a script. |
 | `SkinWidth` | `float` | `0.02` | A thin gap kept between the capsule and what it touches, so it does not snag. *Advanced.* |
 | `Mass` | `float` | `70` | Its mass in kilograms, for pushing things and being pushed. *Advanced.* |
 | `PushStrength` | `float` | `100` | The most force it pushes loose objects with, in newtons. 0 never pushes. *Advanced.* |
@@ -48,8 +49,27 @@ trigger that moves with a character, put a trigger collider on a child object.
 | --- | --- |
 | `Move(Vector3 velocity)` | How it walks from the next step on: a horizontal velocity in m/s, world space (Y is ignored). It **keeps walking** that way until told otherwise, so set it every frame, and `Move(Vector3.Zero)` stops it. On a moving platform, this is relative to the platform. |
 | `Jump(float speed)` | Sets its upward speed (m/s) at the next step. Check `IsGrounded` first for a normal jump. |
+| `Simulate(float deltaTime)` | Moves it one step now, by the same rules as a physics step, with what `Move` and `Jump` asked for. The next physics step then leaves it where it is, so calling it from `FixedUpdate` with `Time.FixedDeltaTime` still moves it once a step. It sees the world as the last physics step left it. |
+| `SaveState()` | The character as it is now, as a `CharacterState`: its position, velocity, whether it's on the ground, and how it was told to walk and jump. |
+| `LoadState(in CharacterState state)` | Puts it back as it was when the state was saved, standing on whatever is under it there, with its Transform moved there at once. Steps from there go the same way they did from the saved moment, as long as the world around it is the same. |
 
 Setting the Transform's position teleports the character.
+
+### Going back and replaying
+
+`SaveState`, `LoadState` and `Simulate` let a script go back to an earlier moment and run the steps since again, such
+as to rewind a move or to try one out. Calling `Simulate` several times in a row runs several steps at once.
+Networking uses them to [predict](../scripting/networking-prediction.md) a player's own character: the player's game
+runs its steps at once, and when the server disagrees, it loads the server's state and replays the steps since.
+
+```csharp
+CharacterState before = character.SaveState();
+character.Move(new Vector3(0f, 0f, 5f));
+for (int i = 0; i < 30; i++)
+    character.Simulate(Time.FixedDeltaTime);   // half a second ahead: where would it end up?
+Vector3 there = character.Position;
+character.LoadState(before);                   // and back again
+```
 
 ## Notes
 

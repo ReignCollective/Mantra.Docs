@@ -153,6 +153,9 @@ When a player fires at someone, the player aims at where they saw the target, a 
 call reaches the server, the target has moved on. To be fair to the shooter, the server can check the shot against
 where the target was on the shooter's screen. This is called **lag compensation**.
 
+For shots, the **Network Hitbox** component and `LagCompensation.Raycast` do this for you, against hitboxes on bones
+too: see [Lag compensation](networking-prediction.md#lag-compensation). The history below is for your own checks.
+
 To help with this, the server keeps where each **Network Transform** was at each network tick, for **Transform
 History (s)** seconds (1 by default; 0 keeps none). `TryGetPastPose(time, out position, out rotation)` gives where it
 was at a server time, blended between ticks. A client sends the time it's showing, `Session.Time.InterpolationTime`,
@@ -205,8 +208,7 @@ public class FairBlaster : NetworkBehaviour
   object was before it.
 - **Cost:** a second of history takes about 1.2 KB for each Network Transform. That's 2.5 MB for 2,000 moving objects.
 
-`server.json` takes `TransformHistory`. Networking doesn't yet move colliders back in time for raycasts, or predict a
-player's own movement: this history is the part those build on.
+`server.json` takes `TransformHistory`.
 
 ## Testing with many players
 
@@ -217,8 +219,18 @@ player's own movement: this history is the part those build on.
 - A floor a kilometer square, with a landmark in the middle.
 - When its server starts, 400 people who walk about (**Range** 150 m) and 1,600 crates that change color now and then
   (**Range** 100 m), spread over the square.
-- A player prefab that walks from place to place by itself, or with WASD or the arrow keys. Each player's camera follows
-  it.
+- A player prefab that walks from place to place by itself, or with WASD or the arrow keys. It's a
+  [predicted](networking-prediction.md) character with a [hitbox](networking-prediction.md#network-hitbox). Each
+  player's camera follows it.
+
+**Debug > New Network Load Test (12 km)** makes a bigger one, with the same prefabs:
+
+- 12 x 12 km of hills instead of the floor. Every machine generates the same hills from the test's **Seed** when it
+  starts, with collision, so nothing big is saved to disk. The scene shows no hills in the editor until you press
+  **Play**.
+- 1,000 people and 4,000 crates on the ground, spread over the whole square. Players walk on the hills.
+- **Terrain Spacing (m)** (2 by default) and **Terrain Height (m)** (120) on the Network Load Test component set how
+  fine and how tall the hills are.
 
 Like the [Network Test](networking.md#the-network-test), its scene is saved in `Assets/Scenes` and its prefabs in
 `Assets/Network Load Test`. The **Network Load Test** component on its Network Manager sets the size of the square and
@@ -234,10 +246,11 @@ Bots are light test players. Many of them run in one program, so one computer ca
 
 - **What they do:** each bot joins the server like a player and keeps track of what the server tells it. It doesn't
   run your game's scripts or draw anything. So bots test the server and the network, not the client's own scripts.
-- **How they move:** if the [Player Prefab](networking.md#players) has a Network Transform with **Owner** authority,
-  each bot walks its player from place to place. A bot goes up to 250 m from where it starts (`--net-bot-range <m>`
-  changes this), at 5 m/s, or slower when the player's **Max Speed** is lower. Otherwise bots stand where the server
-  puts them.
+- **How they move:** each bot walks its player from place to place, if the [Player Prefab](networking.md#players) has
+  a Network Transform with **Owner** authority, or a [predicted script](networking-prediction.md#bots) that says what
+  a bot's input looks like. A bot goes up to 250 m from where it starts (`--net-bot-range <m>` changes this), at 5 m/s,
+  or slower when the player's **Max Speed** is lower. When it can't get somewhere (a wall, a cliff), it picks another
+  place. Otherwise bots stand where the server puts them.
 - **What they report:** every 10 seconds, and when they stop, the log says how they're doing:
 
   ```text
@@ -272,6 +285,7 @@ The profiler has a **Networking** category. A server records it like any other p
 | `Network.Send` | Writing and sending each network tick. |
 | `Network.Interpolate` | On a client: placing other machines' objects between the states that arrived. |
 | `Network.Bots` | Running [bots](#bots). |
+| `Network.LagCompensation` | On a server: keeping [hitboxes](networking-prediction.md#network-hitbox)' past, and checking shots against them. |
 
 | Counter | What it counts |
 | --- | --- |
@@ -310,5 +324,21 @@ Starting points for other games:
 | Medium | 16 to 32 | The defaults. |
 | Large world, about a square kilometer | 64 | The defaults. Give each kind of object its own **Range**: people from far away, small things only up close. |
 | Very large | 128 or more | **Tick Rate** 20, smaller ranges, and a **Bandwidth Budget** of 32. Check the host's upload speed: the server sends about 13 KB/s for each player. |
+
+### A 12 km world with 48 players
+
+The 12 km Network Load Test, with 48 bots driving [predicted](networking-prediction.md) characters over the hills,
+5,000 objects, and the same machine and settings:
+
+| | Result |
+| --- | --- |
+| Networking time per tick | 1.8 to 2.2 ms |
+| Moving the 48 characters | about 0.6 ms a physics step |
+| Each player receives | about 3 KB/s (spread out, each has about 2 objects in sight) |
+| Each player sends | 1.2 to 1.5 KB/s |
+| Server memory | 600 MB, of which the hills take 450 MB |
+
+The hills are 38 million height samples, 2 m apart. Their heights and paint take 342 MB, and their collision 106 MB.
+A server needs collision under every player, wherever they are, so it holds the whole terrain's.
 
 Every game is different, so measure your own with [bots](#bots) before choosing a host.

@@ -12,6 +12,8 @@ plays, and players can find games on their local network: see [Hosting and findi
 Pressing **Play** in the editor can [start a whole session](#trying-it-in-the-editor): a server and up to four players. For big worlds and many players,
 each player gets only what's near it: see [Large worlds and many players](networking-large-worlds.md). To move every
 player to a new level, and show animation the same on every machine, see [Scenes and animation](networking-scenes-animation.md).
+For a player's own movement that answers at once on a slow connection, and shots checked where the shooter saw their
+target, see [Prediction and lag compensation](networking-prediction.md).
 
 ## Turning it on
 
@@ -61,9 +63,12 @@ program, which takes a minute or two; the Console says so.
 - A floor, a camera above it, and a **Network Manager** with two prefabs.
 - **Network Test Player** is the Player Prefab. You move it with WASD or the arrow keys and shoot with Space or the
   left mouse button. It's tinted in its owner's color and flashes white when it's hit. Left alone for 3 seconds
-  (**Idle (s)**), it walks a circle and shoots by itself, so a window you don't touch still plays.
-- **Network Test Shot** is a Spawnable Prefab. The server moves it, and when it reaches another client's player it
-  counts a hit: `Server: Network Test: client 1 hit client 2 (1 hit).`
+  (**Idle (s)**), it walks a circle and shoots by itself, so a window you don't touch still plays. It's
+  [predicted](networking-prediction.md), so it answers at once even with a **Lag** preset.
+- Its shots are checked on the server with [lag compensation](networking-prediction.md#lag-compensation), against the
+  other players' hitboxes where the shooter saw them, and a hit is logged:
+  `Server: Network Test: client 1 hit client 2 (1 hit).`
+- **Network Test Shot** is a Spawnable Prefab: a tracer that flies along the shot and stops at what it hit.
 
 The server and the windows load saved files, so the scene is saved in `Assets/Scenes` as "Network Test" (or
 "Network Test 2" and so on, when the name is taken). Its prefabs are saved in `Assets/Network Test`, where they are
@@ -82,6 +87,9 @@ it):
 | **Received**, **Sent** | Kilobytes a second, packet headers included. On a server it's all clients added up. |
 | **Packet loss** | The share of packets lost on the way. |
 | **Network objects** | How many networked objects this machine has. On a client, only those [relevant](networking-large-worlds.md#who-gets-what) to it. |
+
+With [predicted](networking-prediction.md) objects, more lines show how far ahead a player runs and how often the
+server corrects it. See [Stats](networking-prediction.md#stats).
 
 ### Owners in the Scene view
 
@@ -208,7 +216,9 @@ is playing.
 | **Grid Cell (m)** | 64 | The size of the squares the server sorts objects into, to find what's near each player quickly. |
 | **Bandwidth Budget (KB/s)** | 64 | The most the server sends each player a second. 0: no limit. See [The bandwidth budget](networking-large-worlds.md#the-bandwidth-budget). |
 | **Half Rate Beyond (m)**, **Quarter Rate Beyond (m)** | 100, 200 | Moving objects farther than these from a player go to it every 2nd or every 4th network tick. See [Far objects update less often](networking-large-worlds.md#far-objects-update-less-often). |
-| **Transform History (s)** | 1 | How much of the past the server keeps for each Network Transform, for lag compensation. See [Where things were](networking-large-worlds.md#where-things-were). |
+| **Transform History (s)** | 1 | How much of the past the server keeps for each Network Transform, for your own checks. See [Where things were](networking-large-worlds.md#where-things-were). |
+| **Input Redundancy**, **Input Buffer (steps)**, **Correction Smoothing (s)** | 4, 2, 0.1 | How [predicted](networking-prediction.md) objects' inputs travel, and how corrections are smoothed. See [Settings](networking-prediction.md#settings). |
+| **Max Rewind (s)** | 0.2 | How far back the server checks a shot, for [lag compensation](networking-prediction.md#max-rewind). |
 | **LAN Discovery** | On | Servers and hosts answer players searching the local network. See [Finding games on the local network](networking-hosting.md#finding-games-on-the-local-network). |
 | **LAN Port** | 7776 | The UDP port those searches use. It must differ from **Port**. |
 
@@ -690,7 +700,9 @@ public class Door : NetworkBehaviour
 ```
 
 `RpcInfo.Sender` is the id of the client that called (0 when the server did), and `RpcInfo.Client` is that client on
-the server. Only a `[ServerRpc]` takes an `RpcInfo`: calls to clients always come from the server.
+the server. `RpcInfo.ViewTime` is the server time the caller's screen showed, for checking a shot where the shooter
+saw its target (see [Lag compensation](networking-prediction.md#checking-a-shot)). Only a `[ServerRpc]` takes an
+`RpcInfo`: calls to clients always come from the server.
 
 ### How calls travel
 
@@ -777,6 +789,9 @@ public class Walker : NetworkBehaviour
     }
 }
 ```
+
+For a player that answers at once but stays under the server's control, so it can't cheat, make it
+[predicted](networking-prediction.md) instead.
 
 A client could cheat by sending any position it likes, so give such objects a **Max Speed**. The server refuses
 movement faster than that (after a short reserve of half a second at full speed), puts the object back where it was,
@@ -927,6 +942,7 @@ A `server.json` beside the program holds the same values, so you can keep a serv
   "HalfRateDistance": 100,     // meters
   "QuarterRateDistance": 200,  // meters
   "TransformHistory": 1,       // seconds
+  "MaxRewind": 200,            // milliseconds
   "ServerName": "Harbor test server",
   "LanDiscovery": true,
   "LanPort": 7776,
@@ -1038,5 +1054,4 @@ A release build ignores `Conditions`.
 
 ## What's coming
 
-- **Prediction and lag compensation**, so a player's own movement and shots feel instant on a slow connection.
 - **Relays**, so friends can join a host over the internet without setting up their router.
