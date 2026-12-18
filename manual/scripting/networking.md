@@ -70,11 +70,12 @@ aren't in the Add Component menu.
 
 ### Stats
 
-The Game view's **Stats** button also shows the session:
+The Game view's **Stats** button also shows the session, in its **Networking** group (click the group's name to fold
+it):
 
 | Line | What it shows |
 | --- | --- |
-| **Network** | `Server, 2 clients`, `Client 1`, or `Connecting`. |
+| **Session** | `Server, 2 clients`, `Client 1`, or `Connecting`. |
 | **Round trip** | Milliseconds a message takes to get there and back. On a server it's the slowest client's. |
 | **Received**, **Sent** | Kilobytes a second, packet headers included. On a server it's all clients added up. |
 | **Packet loss** | The share of packets lost on the way. |

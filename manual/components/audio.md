@@ -119,7 +119,7 @@ group (or its clips' Normalize target) down.
 | `Audio.Metering`, `Audio.GetLevel(group)`, `Audio.MasterLevel` | How loud a group, or the whole mix, is right now, as an `AudioLevel`: `Peak` and `Rms` (0 to 1) and the same in decibels (`PeakDecibels`, `RmsDecibels`). Turn `Metering` on first (it costs a little); the editor keeps it on. For a game's own level meter or a visualizer. |
 | `AudioLoudness.MeasureFile(path)`, `AudioLoudness.Measure(samples, channels, rate)` | A file's or samples' peak and loudness (LUFS), as the clip's import settings show them. |
 | `clip.NormalizeGainDecibels` | How much Normalize changed a clip when it loaded (0 without it). |
-| `Audio.RealVoices`, `Audio.VirtualVoices` | How many sounds were mixed, and how many played silently, in the last block. The Game view's Stats overlay shows them as **Voices**. |
+| `Audio.RealVoices`, `Audio.VirtualVoices` | How many sounds were mixed, and how many played silently, in the last block. The Game view's Stats overlay shows them as **Sources**, in its **Audio** group. |
 
 ## Notes
 
