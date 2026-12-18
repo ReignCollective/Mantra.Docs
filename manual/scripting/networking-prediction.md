@@ -101,6 +101,7 @@ the server changes, such as damage that slows a player down, is fine: the owner'
 
 Mark a field or property `[Predicted]` when `Simulate` changes it, such as stamina or ammunition:
 
+<!-- fragment -->
 ```csharp
 [Predicted] public float Stamina { get; set; } = 100;
 ```
@@ -232,6 +233,7 @@ public class Rifle : NetworkBehaviour
 
 A shot fired from a predicted script's `Simulate` uses its `ViewTime` instead, the view time of the step being run:
 
+<!-- fragment -->
 ```csharp
 if (input.Fire && !IsInputRepeated && IsServer)
     LagCompensation.Raycast(Transform.Position, Transform.Forward, 200f, ViewTime, out LagHit hit, ignore: NetworkObject);
@@ -299,6 +301,7 @@ A dedicated server's `server.json` takes `MaxRewind`, in milliseconds.
 `GatherInput`. To let them drive a predicted player, override `BotInput` on the Player Prefab's script. It gets which
 way the bot wants to walk (X right, Y forward, length 1 or zero to stand) and returns an input that walks that way:
 
+<!-- fragment -->
 ```csharp
 protected override WalkInput BotInput(Vector2 move) => new() { Move = move };
 ```

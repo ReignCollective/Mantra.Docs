@@ -225,12 +225,13 @@ public class FairBlaster : NetworkBehaviour
 
 **Debug > New Network Load Test (12 km)** makes a bigger one, with the same prefabs:
 
-- 12 x 12 km of hills instead of the floor. Every machine generates the same hills from the test's **Seed** when it
-  starts, with collision, so nothing big is saved to disk. The scene shows no hills in the editor until you press
-  **Play**.
+- 12 x 12 km of hills instead of the floor, 1 m between samples. They're made once, the first time you choose the menu
+  item (about half a minute), and saved as `Assets/Network Load Test/Network Load Test 12 km.terrain` (about 420 MB).
+  Every machine [streams](../components/terrain-streaming.md) them from that file, so a server and each player only
+  keep the part around them.
 - 1,000 people and 4,000 crates on the ground, spread over the whole square. Players walk on the hills.
-- **Terrain Spacing (m)** (2 by default) and **Terrain Height (m)** (120) on the Network Load Test component set how
-  fine and how tall the hills are.
+- Each player's camera has a [Floating Origin](../components/floating-origin.md), so positions stay precise to the
+  edges of the map.
 
 Like the [Network Test](networking.md#the-network-test), its scene is saved in `Assets/Scenes` and its prefabs in
 `Assets/Network Load Test`. The **Network Load Test** component on its Network Manager sets the size of the square and
@@ -332,13 +333,23 @@ The 12 km Network Load Test, with 48 bots driving [predicted](networking-predict
 
 | | Result |
 | --- | --- |
-| Networking time per tick | 1.8 to 2.2 ms |
-| Moving the 48 characters | about 0.6 ms a physics step |
+| Networking time per tick | 1.3 to 1.5 ms |
+| Moving the 48 characters | about 0.45 ms a physics step |
 | Each player receives | about 3 KB/s (spread out, each has about 2 objects in sight) |
 | Each player sends | 1.2 to 1.5 KB/s |
-| Server memory | 600 MB, of which the hills take 450 MB |
+| Server memory | about 1.1 GB; about 560 MB with only the 48 players |
+| Server start | under a second |
 
-The hills are 38 million height samples, 2 m apart. Their heights and paint take 342 MB, and their collision 106 MB.
-A server needs collision under every player, wherever they are, so it holds the whole terrain's.
+The hills are 146 million height samples, 1 m apart, [streamed](../components/terrain-streaming.md) from a 418 MB
+file. The server keeps only the tiles near players and moving things: about 550 tiles (175 MB) for 48 players spread
+over the map, and about 1,000 tiles (325 MB) with the 1,000 walkers too. Collision is built only within 160 m of each
+character, which costs about 0.1 ms a frame. Kept whole, the same hills take 1.3 GB plus their collision, and a server
+generating them took 31 s to start and 1.7 GB of memory.
+
+A 16 x 16 km world (1 m, a 757 MB file) runs the same way: with 48 players the server kept the same 175 MB of tiles.
+
+A dedicated server keeps its origin at zero: centred on it, a 16 km map is at most 8 km away, where positions are
+still precise to better than a millimeter. Each player's [Floating Origin](../components/floating-origin.md) follows
+their own camera; see [Multiplayer](../components/floating-origin.md#multiplayer).
 
 Every game is different, so measure your own with [bots](#bots) before choosing a host.

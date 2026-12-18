@@ -62,6 +62,7 @@ as to rewind a move or to try one out. Calling `Simulate` several times in a row
 Networking uses them to [predict](../scripting/networking-prediction.md) a player's own character: the player's game
 runs its steps at once, and when the server disagrees, it loads the server's state and replays the steps since.
 
+<!-- fragment -->
 ```csharp
 CharacterState before = character.SaveState();
 character.Move(new Vector3(0f, 0f, 5f));
