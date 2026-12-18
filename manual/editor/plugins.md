@@ -12,7 +12,7 @@ pages, menus, Scene view gizmos, controls on the Game view's toolbar and rows in
 
 | Kind | Where it is | Who it's for |
 | --- | --- | --- |
-| **Official** | The `Plugins` folder beside the Mantra program | Comes with Mantra, for every project. None ship yet; Networking will be the first. |
+| **Official** | The `Plugins` folder beside the Mantra program | Comes with Mantra, for every project: **Networking** (`mantra.networking`), for multiplayer games. Its settings are on Settings > Networking; its features are still being built. |
 | **Project** | `<your project>/Plugins/<id>/` | One project. It's kept with the project, so everyone who opens the project has it. |
 
 A plugin is a folder with a `plugin.json` file in it (see [the folder](../scripting/writing-plugins.md#the-folder)).
