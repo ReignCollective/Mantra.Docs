@@ -66,6 +66,7 @@ The warning is a hint: if the script never loads those files, ignore it.
 | Option | What it does |
 | --- | --- |
 | **Development** | Make a Development build instead of a Release build (see below). |
+| **Server Build** | Make a dedicated server instead of the game: it starts with no window, graphics or sound, and serves players. Its folder ends in `-server`. See [Dedicated servers](../scripting/networking.md#dedicated-servers). |
 | **Archive** | Also pack each build into one file to share: a `.tar.gz` for Linux and a `.zip` for Windows. |
 | **Output Folder** | Where builds go: a folder in the project (`Builds` by default) or anywhere else. New projects keep `Builds` out of source control. |
 | **Clean Build** | Prepare every asset and the scripts again, ignoring what earlier builds kept. It is for the next build only, and turns itself off. |
@@ -169,6 +170,7 @@ It builds what the Build panel is set to. Options change one build without chang
 | --- | --- |
 | `--platform linux-x64,win-x64` | Build these platforms. |
 | `--development` / `--release` | Make a Development or a Release build. |
+| `--dedicated-server` / `--game` | Make a dedicated server, or the game players play. |
 | `--out <folder>` | Put the builds in this folder. |
 | `--no-archive` | Don't make the `.tar.gz` or `.zip`. |
 | `--clean` | Prepare every asset and the scripts again, ignoring what earlier builds kept. |
@@ -191,6 +193,7 @@ The Build panel's settings are kept in `ProjectSettings/Build.json`, which you c
   "AlwaysInclude": [],
   "Platforms": [ "linux-x64", "win-x64" ],
   "Development": false,
+  "DedicatedServer": false,
   "OutputFolder": "Builds",
   "Archive": true
 }
@@ -285,8 +288,26 @@ A few options help when testing a build from a terminal:
 | --- | --- |
 | `--log <file>` | Write the log to this file. |
 | `--data <folder>` | Play another build's `Data` folder. If it was made for another version of the runtime, the game still starts, with a warning in the log. |
+| `--headless` | Run with no window, graphics or sound, for a server or a test player. See [Dedicated servers](../scripting/networking.md#dedicated-servers). |
 | `--quit-after <frames>` or `--quit-after <seconds>s` | Quit by itself, for automated tests (`--quit-after 600`, `--quit-after 10s`). |
 | `--profile-run [frames]` | Record the game with the profiler, then quit. See below. |
+
+A game made with [Networking](../scripting/networking.md#options) also takes the server options, such as `--server`,
+`--connect` and `--port`.
+
+### Playing a project without a build
+
+While you work on a game, the player program can run the project's own folder, with no build. It is built with Mantra
+(`src/Mantra.Player`); run it with `dotnet Mantra.Player.dll` from its build folder:
+
+```text
+dotnet Mantra.Player.dll --project ~/Documents/Mantra/MyGame
+```
+
+It plays the first ticked scene in the Build panel's **Scenes** as a Development game. It builds the project's scripts
+first, or reuses them when nothing changed, and loads the plugins the project turns on. Its saves go in the project's
+`Library/UserData` folder, away from any installed copy of the game. It takes the same options as a built game, so
+`--project <folder> --headless --server` runs a server straight from the project.
 
 ### Profiling a built game
 

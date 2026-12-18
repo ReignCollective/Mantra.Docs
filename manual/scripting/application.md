@@ -49,6 +49,7 @@ public class BestScore : Component
 | `Application.IsEditor` | `true` in the editor's Play mode, `false` in a built game. |
 | `Application.IsDevelopmentBuild` | `true` in the editor and in a Development build, `false` in a Release build. |
 | `Application.CommandLine` | The arguments the game was started with. Empty in the editor. |
+| `Application.IsHeadless` | `true` in a game started with `--headless`, such as a [dedicated server](networking.md#dedicated-servers): it has no window, graphics or sound. Always `false` in the editor. |
 | `Application.IsFocused` | `true` while the game's window has the keyboard. Always `true` in the editor. See [The game's window](window.md#when-the-game-isnt-in-front). |
 | `Application.FocusChanged` | Raised when `IsFocused` changes, with the new value. |
 | `Application.RunInBackground` | Whether a built game keeps running while another window is in front. |
