@@ -124,6 +124,8 @@ Test scenes and assets nothing uses stay out.
   `Data/Library/BuiltinCache` (about 1 MB each), but only the ones the shipped terrains use.
 - The project settings go in `Data/Settings`, so the game has the same graphics, audio, input, physics and UI settings
   as in the editor.
+- The [plugins](plugins.md#plugins-in-a-build) the project turns on go in `Data/Plugins`, without their editor-only
+  files. A plugin that is turned on but missing is an **error**.
 
 A reference to a file that isn't in the project any more is a **warning**: the build is made, and the warning names the
 file that has the reference. A scene in the list that doesn't exist, no scenes at all, or a script or shader that

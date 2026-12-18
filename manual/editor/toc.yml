@@ -14,6 +14,8 @@
   href: graph-panel.md
 - name: Building your game
   href: building.md
+- name: Plugins
+  href: plugins.md
 - name: Saved profiler files
   href: profiler-files.md
 - name: Big scenes and performance
