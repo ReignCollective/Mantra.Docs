@@ -11,7 +11,7 @@ feature around them. The second column says what to do today.
 | Gamepad rumble, several gamepads | None yet. (Locking and hiding the cursor: see [The mouse cursor](cursor.md).) |
 | Animation | Not in the engine yet. (Audio and particles are in: see [Audio Source and Audio Listener](../components/audio.md) and [Particle System](../components/particle-system.md).) |
 | Sound around corners, echoes and reverb | Not yet. [Acoustics](../components/acoustics.md) muffles sound through walls; paths around corners and room sound come next. |
-| Testing several networked players from one editor | Coming next. Servers, joining, choosing who gets in, networked objects, synced values, calls between scripts, smooth movement, testing on a bad connection and dedicated servers are in: see [Networking](networking.md). |
+| Networking for large worlds | Coming next: sending each player only what is near it, for many players in a big world. Servers, joining, choosing who gets in, networked objects, synced values, calls between scripts, smooth movement, testing several players from the editor, testing on a bad connection and dedicated servers are in: see [Networking](networking.md). |
 | UI keyboard and gamepad navigation, text fields, scroll views | Coming next; canvases, images, text, buttons, toggles, sliders and layouts are in: see [Game UI](../components/ui.md), [UI controls](../components/ui-controls.md) and [UI layout](../components/ui-layout.md). |
 
 ## Things that may surprise you

@@ -7,7 +7,8 @@ charge of it. Players' games are **clients** that join the server. Networking is
 It is being built in steps. Today a game can start a server, let players join it, choose who gets in, learn why a
 connection ended, keep [networked objects](#networked-objects) and their values in step on every client, make
 [calls between scripts](#calls-between-scripts), [move objects](#moving-objects) smoothly on every machine, and run as
-a [dedicated server](#dedicated-servers) with no window. Testing several players from one editor comes next (see
+a [dedicated server](#dedicated-servers) with no window. Pressing **Play** in the editor can
+[start a whole session](#trying-it-in-the-editor): a server and up to four players. Large worlds come next (see
 [What's coming](#whats-coming)).
 
 ## Turning it on
@@ -22,10 +23,76 @@ Code that should compile only while Networking is on goes inside `#if MANTRA_PLU
 
 ## Trying it in the editor
 
-1. Press **Play**, then choose **Networking > Start Server**. The Console says `Networking: server started on port 7777.`
+With Networking on, the Game view has three more controls, after **Maximize on Play**:
+
+| Control | Choices | What **Play** does |
+| --- | --- | --- |
+| **Play As** | **Play as Client** (the default), **Play as Server**, **Networking Off** | **Client:** starts your game's server in the background, with no window, and the editor joins it. **Server:** the editor is the server. **Off:** nothing; start a session from the [Networking menu](#starting-a-session-by-hand) or a script. |
+| **Players** | 1 to 4 | **Client:** the editor is player 1, and each other player gets a window. **Server:** each player gets a window. |
+| **Lag** | Off, Wi-Fi, Mobile, Bad, Custom | Pretend network trouble on every player's connection. See [Trying a bad connection](#trying-a-bad-connection). |
+
+To try two players:
+
+1. Leave **Play as Client**, choose **2 Players** and press **Play**. The server and the window load your scene as it is
+   saved, so Play asks to save it first when it has changes.
+2. The Console shows the server's lines, marked `Server:`, such as
+   `Server: Networking: server started on port 7777.` Then the editor joins: `Networking: joined 127.0.0.1:7777 as
+   client 1.`
+3. A window opens for player 2 and joins as client 2. Its lines are marked `Player 2:`.
+4. Press **Stop**. The server stops and the window closes. Closing the editor does the same.
+
+The players are your game as it would run from the project folder (see [Without a build](#without-a-build)), with the
+plugins the project turns on. The first time, and after an engine update, the editor may first prepare the player
+program, which takes a minute or two; the Console says so.
+
+- **Logs:** warnings and errors from the server and the windows show in the Console at their own level. Each one also
+  writes its whole log to `Library/Logs/` in the project: `Server.log`, `Player-2.log` and so on.
+- **Port:** the server uses the project's **Port**, or another free one when something on this computer already uses
+  it, such as a server you started yourself.
+- **Changing them:** the three controls can't change while the game plays. They are saved with the project's
+  **Settings > Networking > Testing in the Editor**.
+
+### The Network Test
+
+**Debug > New Network Test** makes a ready-made scene to try this with, and opens it:
+
+- A floor, a camera above it, and a **Network Manager** with two prefabs.
+- **Network Test Player** is the Player Prefab. You move it with WASD or the arrow keys and shoot with Space or the
+  left mouse button. It's tinted in its owner's color and flashes white when it's hit. Left alone for 3 seconds
+  (**Idle (s)**), it walks a circle and shoots by itself, so a window you don't touch still plays.
+- **Network Test Shot** is a Spawnable Prefab. The server moves it, and when it reaches another client's player it
+  counts a hit: `Server: Network Test: client 1 hit client 2 (1 hit).`
+
+The server and the windows load saved files, so the scene is saved in `Assets/Scenes` as "Network Test" (or
+"Network Test 2" and so on, when the name is taken). Its prefabs are saved in `Assets/Network Test`, where they are
+kept if they're already there. They are your files: change them or delete them as you like. The two components
+aren't in the Add Component menu.
+
+### Stats
+
+The Game view's **Stats** button also shows the session:
+
+| Line | What it shows |
+| --- | --- |
+| **Network** | `Server, 2 clients`, `Client 1`, or `Connecting`. |
+| **Round trip** | Milliseconds a message takes to get there and back. On a server it's the slowest client's. |
+| **Received**, **Sent** | Kilobytes a second, packet headers included. On a server it's all clients added up. |
+| **Packet loss** | The share of packets lost on the way. |
+
+### Owners in the Scene view
+
+While the game plays, a selected networked object gets a ring in the Scene view in its owner's color: white for the
+server, and a color of its own for each client. Its **Network Object** section in Properties says its network id, who
+owns it, whether it's a player and, on a server, how many clients have it.
+
+### Starting a session by hand
+
+With **Networking Off**, press **Play**, then use the **Networking** menu:
+
+1. Choose **Networking > Start Server**. The Console says `Networking: server started on port 7777.`
 2. In a second copy of the editor, or in a built copy of your game, press **Play** and choose
-   **Networking > Start Client**. It joins the address in **Settings > Networking > Connect To** (`127.0.0.1`, this
-   computer, by default).
+   **Networking > Start Client**. It joins the address in **Settings > Networking > Testing in the Editor > Connect To**
+   (`127.0.0.1`, this computer, by default).
 3. The server's Console says `Networking: Client 1 (127.0.0.1:...) joined.`, and the client's says
    `Networking: joined 127.0.0.1 as client 1.`
 4. **Networking > Stop** ends the session. Stopping Play ends it too.
@@ -802,6 +869,7 @@ The command line sets up one run of the server, so one build can run many server
 | `--password <text>` | The password the server asks for, or a client sends. |
 | `--server-config <file>` | Read this file instead of the `server.json` beside the program. |
 | `--headless` | Run with no window, graphics or sound. A Server Build always has it. |
+| `--net-lag <ms>`, `--net-jitter <ms>`, `--net-loss <percent>` | Pretend network trouble, as in [Trying a bad connection](#trying-a-bad-connection). Development builds only; a release build ignores them. |
 
 `--server` and `--connect` start the session as the start scene begins playing, before any `Awake`, so your scripts
 see `Network.IsServer` from the start. The other options also apply when a script starts a session itself, with no
@@ -879,20 +947,43 @@ See [Playing a project without a build](../editor/building.md#playing-a-project-
 
 ## Trying a bad connection
 
-Players don't all have a fast network. **Settings > Networking > Testing in the Editor** makes sessions started while
-playing in the editor act as though the network were worse. They apply to the server and the client alike, so when
-both sides are editors with added latency, the two add up.
+Players don't all have a fast network. The Game view's **Lag** control makes every player's connection act as though
+the network were worse:
+
+| Lag | Latency | Jitter | Packet loss |
+| --- | --- | --- | --- |
+| **Wi-Fi** | 40 ms | 5 ms | 0% |
+| **Mobile** | 120 ms | 20 ms | 2% |
+| **Bad** | 250 ms | 40 ms | 8% |
+
+It sets the values in **Settings > Networking > Testing in the Editor**. Other values show as **Custom**.
 
 | Setting | What it does |
 | --- | --- |
+| **Play As**, **Players** | The Game view's controls. See [Trying it in the editor](#trying-it-in-the-editor). |
 | **Connect To** | The address **Networking > Start Client** joins. Add `:port` to use another port. |
 | **Latency (ms)** | Milliseconds added to every round trip. |
 | **Jitter (ms)** | Up to this many milliseconds more or less for each message, so the lag isn't even. |
 | **Packet Loss (%)** | The share of messages lost each way. Reliable messages still arrive, a round trip late. |
-| **Duplicates (%)** | The share of unreliable messages that arrive twice. |
+| **Duplicates (%)** | The share of unreliable messages that arrive twice. Only on the editor's own connection, not in player windows. |
 
-These settings stay with the project and never reach a build. In a development build, a script can set
-`options.Conditions` to try the same thing:
+The trouble is pretended once for each player, on the player's side:
+
+- **Play as Client:** the editor's connection and each window's. The background server has none.
+- **Play as Server:** each window's. The editor's server has none.
+- **Sessions started by hand** in the editor, from the Networking menu or a script, use the settings on the server and
+  the client alike. When both sides are editors with added latency, the two add up.
+
+Because it's pretended inside each player, a server's **Round trip** in Stats doesn't show it; the player's does.
+
+These settings stay with the project and never reach a build. A development build takes the same as command-line
+options, which is how the editor passes them to the windows:
+
+```text
+./MyGame --connect 127.0.0.1 --net-lag 120 --net-jitter 20 --net-loss 2
+```
+
+In a development build, a script can also set `options.Conditions`:
 
 <!-- fragment -->
 ```csharp
@@ -905,5 +996,4 @@ A release build ignores `Conditions`.
 
 ## What's coming
 
-- **Testing several players from one editor**, **large worlds** with many players (sending each player only what is
-  near it), and **player-hosted games**.
+- **Large worlds** with many players (sending each player only what is near it), and **player-hosted games**.

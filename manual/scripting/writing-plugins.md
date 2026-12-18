@@ -247,12 +247,36 @@ closes. What `Editor` has:
 | `AddMenuItem(path, run, enabled)` | `"Weather/Calm Down"` makes a **Weather** menu before Help, and longer paths make submenus. A path that starts with a built-in menu (`"Debug/Show Wind"`) adds the item to that menu, after a line. `enabled` is asked each time the menu opens. |
 | `AddGizmos(draw)` | Draws in the Scene view every frame, with the other gizmos. It gets the list to add lines and shapes to, the selected objects, and the view's camera. |
 | `AddGameViewControl(control, refresh)` | A control on the Game view's toolbar, after the built-in ones. `refresh` runs every frame. Use the toolbar's own element types (`ToolbarButton`, `Dropdown`) so it looks like the rest. |
+| `AddGameViewStats(add)` | Lines in the Game view's **Stats** overlay, after the built-in ones. `add` gets the list each frame while the overlay shows, to add (label, value) pairs to. |
+| `StartPlayer(launch)` | Starts a player of the open project as a program of its own, such as a server with no window or another player's window. See below. |
+| `SaveBeforePlay(needed, reason)` | While `needed()` returns true, **Play** first asks to save unsaved scene changes, giving `reason`. For a plugin whose Play starts players, which load the saved files. |
+| `OpenScene(name)` | Opens a scene from `Assets/Scenes` by its name (without `.scene`), as double-clicking it does: unsaved changes are asked about first. Files the plugin just wrote are picked up first. Returns false while the game plays, or when there's no such scene. |
 | `AddComponentSection<T>(make)` | Rows in Properties under the fields of every `T` component. `make` builds them for one component and can return a refresh that runs every frame while they show. |
 | `Log`, `LogWarning`, `LogError` | A line in the Console. |
 | `Notify` | A short notice in the status bar. |
 | `IsPlaying` | True while the game plays (or is paused) in the editor. |
 | `Project`, `ProjectOpened` | The open project, and an event raised after another project that uses the plugin opens. Settings from `AddSettings` are read from the new project before it's raised. |
 | `Plugin` | Its `plugin.json`. |
+
+`StartPlayer` runs the project's folder with no build (the player's [`--project`](../editor/building.md#playing-a-project-without-a-build)),
+with the plugins the project turns on. It returns at once; the player starts in the background:
+
+<!-- fragment -->
+```csharp
+IPlayerProcess server = Editor.StartPlayer(new PlayerLaunch
+{
+    Name = "Server",                       // its lines show in the Console as "Server: ..."
+    Headless = true,                       // no window, graphics or sound
+    Arguments = ["--server", "--port", "7800"],
+});
+server.Output += line => { /* each line it prints */ };
+server.Exited += code => Editor.Log($"The server ended ({code})."); // null: it never started
+// Later: server.Stop() asks it to quit, then ends it after 3 seconds.
+```
+
+`PlayerLaunch.Scene` picks the scene it starts from; by default it's the scene open in the editor, as saved.
+`ShowLog = false` keeps its lines out of the Console (they still reach `Output` and its log in `Library/Logs/`). The
+events run on the editor's main thread. Players still running when the editor closes are stopped.
 
 `AddSettings` makes a checkbox for a `bool`, a number field for whole numbers, `float` and `double`, a text field for a
 `string` and a dropdown for an enum. It uses the same [inspector attributes](inspector-fields.md) as components:
