@@ -9,7 +9,8 @@ connection ended, keep [networked objects](#networked-objects) and their values 
 [calls between scripts](#calls-between-scripts), [move objects](#moving-objects) smoothly on every machine, and run as
 a [dedicated server](#dedicated-servers) with no window. Pressing **Play** in the editor can
 [start a whole session](#trying-it-in-the-editor): a server and up to four players. For big worlds and many players,
-each player gets only what's near it: see [Large worlds and many players](networking-large-worlds.md).
+each player gets only what's near it: see [Large worlds and many players](networking-large-worlds.md). To move every
+player to a new level, and show animation the same on every machine, see [Scenes and animation](networking-scenes-animation.md).
 
 ## Turning it on
 
@@ -75,7 +76,7 @@ it):
 
 | Line | What it shows |
 | --- | --- |
-| **Session** | `Server, 2 clients`, `Client 1`, or `Connecting`. |
+| **Session** | `Server, 2 clients`, `Client 1`, or `Connecting`. While clients load a [scene change](networking-scenes-animation.md#changing-scenes): `Server, 2 clients (1 loading)` or `Client 1, loading a scene`. |
 | **Round trip** | Milliseconds a message takes to get there and back. On a server it's the slowest client's. |
 | **Received**, **Sent** | Kilobytes a second, packet headers included. On a server it's all clients added up. |
 | **Packet loss** | The share of packets lost on the way. |
@@ -407,7 +408,8 @@ single-player game.
 - Values arrive reliably and in order.
 - Only the server's changes travel. A client that changes a synced value changes only its own copy, until the
   server's next change.
-- Arrays and lists are copied when they are sent, so changing one in place counts as a change.
+- Arrays and lists are copied when they are sent, so changing one in place counts as a change. When a few of their
+  items change, only those items travel.
 - A client that joins late gets every current value.
 
 A synced value can hold:
@@ -728,7 +730,8 @@ An override of a marked method is the same call, and the override is what runs.
 
 Add **Networking > Network Transform** to a networked object, and its movement reaches every client. The server moves
 the object as usual (from a script, an animation or physics), and clients show it moving smoothly. Nothing else is
-needed. It works on the object with the Network Object, or on a child under it.
+needed. It works on the object with the Network Object, or on a child under it. For its animation, add a
+[Network Animator](networking-scenes-animation.md#animation).
 
 | Property | Default | What it does |
 | --- | --- | --- |
@@ -1022,5 +1025,4 @@ A release build ignores `Conditions`.
 
 ## What's coming
 
-- **Scene changes for everyone**, and **animation** in step on every client.
 - **Player-hosted games**, where one player's game is also the server.
