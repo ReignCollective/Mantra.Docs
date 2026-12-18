@@ -10,7 +10,7 @@ feature around them. The second column says what to do today.
 | Header attributes for the inspector | None yet (`[Group]`, `[ToolTip]` and `[Range]` exist: see [Inspector fields](inspector-fields.md)). |
 | Gamepad rumble, several gamepads | None yet. (Locking and hiding the cursor: see [The mouse cursor](cursor.md).) |
 | Sound around corners, echoes and reverb | Not yet. [Acoustics](../components/acoustics.md) muffles sound through walls; paths around corners and room sound come next. |
-| Networking for large worlds | Sending each player only the objects near it is in; a bandwidth limit per player and slower updates for far-away objects come next. Servers, joining, choosing who gets in, networked objects, synced values, calls between scripts, smooth movement, testing several players from the editor, testing on a bad connection and dedicated servers are in: see [Networking](networking.md). |
+| Player-hosted multiplayer games | Coming next: one player's game is also the server. Today a game runs a server (a [dedicated server](networking.md#dedicated-servers), or a server started from a script) that players join. Large worlds, scene changes and animation are in: see [Networking](networking.md). |
 
 ## Things that may surprise you
 

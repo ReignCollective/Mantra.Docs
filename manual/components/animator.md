@@ -110,6 +110,9 @@ for example).
 
 An object that no clip moves keeps whatever you or your scripts give it.
 
+In a multiplayer game, a **Network Animator** beside the Animator plays its animation the same on every machine. See
+[Networking: animation](../scripting/networking-scenes-animation.md#animation).
+
 ## Builds
 
 A build takes the clip files your scenes and prefabs reference, and the models they come from. A clip that only a
