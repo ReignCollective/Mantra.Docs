@@ -58,6 +58,8 @@
   href: number-format.md
 - name: Collisions, triggers and raycasts
   href: physics.md
+- name: Networking
+  href: networking.md
 - name: Writing a plugin
   href: writing-plugins.md
 - name: Not in Mantra yet
