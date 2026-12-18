@@ -5,9 +5,9 @@ charge of it. Players' games are **clients** that join the server. Networking is
 [official plugin](../editor/plugins.md), so a single-player game doesn't carry any of it.
 
 It is being built in steps. Today a game can start a server, let players join it, choose who gets in, learn why a
-connection ended, keep [networked objects](#networked-objects) and their values in step on every client, and run as a
-[dedicated server](#dedicated-servers) with no window. Messages between scripts and smooth movement come next (see
-[What's coming](#whats-coming)).
+connection ended, keep [networked objects](#networked-objects) and their values in step on every client, make
+[calls between scripts](#calls-between-scripts), and run as a [dedicated server](#dedicated-servers) with no window.
+Smooth movement comes next (see [What's coming](#whats-coming)).
 
 ## Turning it on
 
@@ -122,6 +122,7 @@ is playing.
 | **Tick Rate** | 30 | How many times a second the server sends the game's state (1 to 128). Fast games use more, slow or very large ones less. |
 | **Timeout (s)** | 10 | Seconds without hearing from the other side before a connection counts as lost. |
 | **Message Limit** | 64 | The largest message, in kilobytes, a server takes from a client. A client that sends a larger one is disconnected. |
+| **Call Limit** | 300 | How many calls a second a server takes from each client. A client that makes more is disconnected. See [The call limit](#the-call-limit). |
 
 To change them for one session, start from `NetworkOptions.FromSettings()` and pass the options to `StartServer` or
 `StartClient`. The options also hold what isn't a setting:
@@ -198,7 +199,7 @@ a sentence you can show the player.
 | `Refused` | On a client: the server didn't let it in. The message says why. |
 | `ConnectionFailed` | On a client: the server couldn't be reached (a wrong address, no server running there, no network). |
 | `TimedOut` | Nothing arrived from the other side for longer than the timeout. |
-| `ProtocolError` | A message couldn't be read or was too large, so the connection was closed. |
+| `ProtocolError` | A message couldn't be read or was too large, or the client made too many calls, so the connection was closed. |
 | `ConnectionLost` | The connection closed for another reason, such as a network error. |
 
 When a server stops, its clients' sessions stop with `ServerStopped`. The server doesn't get `ClientLeft` for them.
@@ -329,7 +330,7 @@ A synced value can hold:
 | Type | Notes |
 | --- | --- |
 | `bool`, `byte`, `sbyte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong` | Whole numbers take fewer bytes when they are small: from -64 to 63, one byte. |
-| `float`, `double`, `string` | |
+| `float`, `double`, `string` | A `null` string arrives as an empty one. |
 | An enum | |
 | `Vector2`, `Vector3`, `Vector4`, `Quaternion` | |
 | `GameObject`, `NetworkObject` | A networked object, sent as its network id. A client gets its own copy of it, or `null` if it doesn't have one. |
@@ -480,8 +481,9 @@ Each networked object has an owner: the server (`OwnerId` 0) or one client. The 
 spawning it with that owner, or with `ChangeOwner(clientId)`, and takes it back with `RemoveOwner()`. Each change runs
 `OnOwnerChanged` on the server and every client.
 
-Owning an object doesn't yet let a client change it: the server still decides every value. Owners will send their own
-movement, and call methods on the server, in the next steps (see [What's coming](#whats-coming)).
+Owning an object lets a client run its `[ServerRpc]` methods (see [Who can call the server](#who-can-call-the-server)).
+It doesn't let the client change the object's synced values: the server still decides them. Owners will send their
+own movement in a next step (see [What's coming](#whats-coming)).
 
 ### Players
 
@@ -498,9 +500,144 @@ where the prefab is placed. Its `IsPlayerObject` is `true`.
 When a session stops, spawned copies are removed (after `OnNetworkDespawn`), and objects placed in the scene stay where
 they are.
 
-The server and its clients need the same networked objects: the same Spawnable Prefabs and the same `[Synced]`
-members. A client built from another version of the project is turned away: *This server's networked objects differ
-from your game's (its Spawnable Prefabs or [Synced] values). Both need the same build of the game.*
+The server and its clients need the same networked objects: the same Spawnable Prefabs, the same `[Synced]` members
+and the same [calls](#calls-between-scripts). A client built from another version of the project is turned away:
+*This server's networked objects differ from your game's (its Spawnable Prefabs, [Synced] values or RPCs). Both need
+the same build of the game.*
+
+## Calls between scripts
+
+A script can run one of its methods on the other side: a client on the server, or the server on clients. Such a call
+is often named an **RPC** (remote procedure call). Mark the method, then call it by its name:
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+using Mantra.Networking;
+
+// A player's blaster. The player pulls the trigger on their own machine, and the server decides what happens.
+public class Blaster : NetworkBehaviour
+{
+    [Synced] public int Ammo { get; set; } = 10;
+
+    // The player's own input code calls this.
+    public void PullTrigger()
+    {
+        if (IsOwner)
+            CallOnServer(Fire, Transform.Forward);
+    }
+
+    [ServerRpc]
+    private void Fire(Vector3 direction)
+    {
+        if (Ammo == 0)
+            return;
+        Ammo--;
+        CallOnClients(Flash, Transform.Position + direction);
+    }
+
+    [ClientRpc(Delivery.Unreliable)]
+    private void Flash(Vector3 where)
+    {
+        Debug.Log($"A flash at {where}.");
+    }
+}
+```
+
+| Call | Runs the method | Who calls it |
+| --- | --- | --- |
+| `CallOnServer(method, ...)` | On the server. | A client, or the server itself. |
+| `CallOnClients(method, ...)` | On every client that has the object. | The server. |
+| `CallOnOwner(method, ...)` | On the client that owns the object. Nobody gets it while the server owns it. | The server. |
+| `CallOnClient(clientId, method, ...)` | On one client, if it has the object. | The server. |
+
+- Pass the method's name, then its values: up to six, of the [types a synced value can hold](#synced-values). Since
+  the method is named in code, renaming it renames the calls too.
+- `CallOnServer` needs a method marked `[ServerRpc]`, and the others a method marked `[ClientRpc]`. Calling any other
+  method throws an exception that says what to add, so a client can only ever run the methods you marked.
+- The methods can be private. They can't return a value, because they run later, on another machine. To answer, call
+  back the other way.
+- Without networking, every call runs straight away. On the server, `CallOnServer` runs straight away too. So the same
+  scripts work in a single-player game.
+- If the method throws an exception, it is logged on the machine that ran it, and the session goes on.
+
+### Who can call the server
+
+By default, only the client that owns the object can run its `[ServerRpc]` methods: a player can fire their own
+blaster, but not someone else's. A client that tries gets an exception. If a call does reach the server from a client
+that doesn't own the object (ownership can move while a call travels), the server ignores it and logs a warning.
+
+`[ServerRpc(RequireOwner = false)]` lets any client that has the object call the method, for something anyone can use,
+such as a door. To learn who called, give the method an `RpcInfo` as its last parameter. Leave it out of the call,
+because it is filled in when the call arrives:
+
+```csharp
+using Mantra.Engine;
+using Mantra.Networking;
+
+// A door any player can open. The server tells the player who used it.
+public class Door : NetworkBehaviour
+{
+    [Synced] public bool Open { get; set; }
+
+    public void Use() => CallOnServer(Toggle);
+
+    [ServerRpc(RequireOwner = false)]
+    private void Toggle(RpcInfo info)
+    {
+        Open = !Open;
+        CallOnClient(info.Sender, Used, Open);
+    }
+
+    [ClientRpc]
+    private void Used(bool open) => Debug.Log(open ? "You opened the door." : "You closed the door.");
+}
+```
+
+`RpcInfo.Sender` is the id of the client that called (0 when the server did), and `RpcInfo.Client` is that client on
+the server. Only a `[ServerRpc]` takes an `RpcInfo`: calls to clients always come from the server.
+
+### How calls travel
+
+A call is **reliable** by default: it always arrives, in the order the calls were made. Give the mark another
+`Delivery` for calls that don't need that:
+
+| Delivery | What it does |
+| --- | --- |
+| `Reliable` | Always arrives, in order with the other reliable calls. The default. |
+| `ReliableUnordered` | Always arrives, but maybe out of order. |
+| `UnreliableSequenced` | May be lost, and one that arrives after a newer one is dropped. |
+| `Unreliable` | May be lost, and may arrive out of order. For effects nobody misses, such as a sound or a spark. |
+
+- A client's calls go to the server at once.
+- The server's calls to clients go with the next network tick, together with the game's state. They come after that
+  tick's spawns and synced values, and before its despawns. So:
+  - a call on an object spawned in the same frame arrives after the object;
+  - a call made after changing a synced value sees the new value;
+  - a call made just before `Despawn` still runs on the clients.
+- An unreliable call travels in a message of its own, and must fit in one network packet. One that doesn't is refused
+  with a message that says to make it reliable.
+
+### The call limit
+
+**Call Limit** in **Settings > Networking** (300 by default) is how many calls a second a server takes from each
+client. A client that makes more is disconnected: *It made more than 300 calls a second, the most this server takes.*
+This stops a broken or cheating client from flooding the server. Raise it if your game sends input as calls many times
+a frame.
+
+### Methods that can't be calls
+
+A marked method that can't be called is left out, and the Console says why when the game first uses its script. A
+method can't be a call when it:
+
+- returns a value;
+- takes more than six values (put them in a struct that implements `INetworkSerializable`);
+- has a `ref`, `out` or `in` parameter;
+- takes a type that can't be sent;
+- has `RpcInfo` anywhere but last, or is a `[ClientRpc]` that takes `RpcInfo`;
+- has both `[ServerRpc]` and `[ClientRpc]`.
+
+An override of a marked method is the same call, and the override is what runs.
 
 ## Dedicated servers
 
@@ -563,13 +700,14 @@ A `server.json` beside the program holds the same values, so you can keep a serv
   "TickRate": 30,
   "Timeout": 10,       // seconds
   "MessageLimit": 64,  // kilobytes
+  "CallLimit": 300,    // calls a second from each client
   "Password": "night owls",
 }
 ```
 
 Every value is optional. The command line wins over `server.json`, which wins over the project's Networking settings.
 The editor ignores both. A name the server doesn't know, or a value out of range, is an error that says which:
-*"MaxPlayer" isn't a server setting. The file may hold Port, MaxPlayers, TickRate, Timeout, MessageLimit and Password.*
+*"MaxPlayer" isn't a server setting. The file may hold Port, MaxPlayers, TickRate, Timeout, MessageLimit, CallLimit and Password.*
 
 ### Running it
 
@@ -648,6 +786,5 @@ A release build ignores `Conditions`.
 
 ## What's coming
 
-- **Messages between scripts**: methods a client calls on the server, and the server on clients.
 - **Smooth movement**, **testing several players from one editor**, **large worlds** with many players, and
   **player-hosted games**.
