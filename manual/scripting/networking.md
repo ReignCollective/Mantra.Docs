@@ -5,8 +5,9 @@ charge of it. Players' games are **clients** that join the server. Networking is
 [official plugin](../editor/plugins.md), so a single-player game doesn't carry any of it.
 
 It is being built in steps. Today a game can start a server, let players join it, choose who gets in, learn why a
-connection ended, and run as a [dedicated server](#dedicated-servers) with no window. Networked objects, synced values
-and messages between scripts come next (see [What's coming](#whats-coming)).
+connection ended, keep [networked objects](#networked-objects) and their values in step on every client, and run as a
+[dedicated server](#dedicated-servers) with no window. Messages between scripts and smooth movement come next (see
+[What's coming](#whats-coming)).
 
 ## Turning it on
 
@@ -77,6 +78,8 @@ and says why. Every event runs on the main thread, inside the session's world, l
 | `StartClient(address, options)` | Starts joining the server at `address`. |
 | `Stop()` | Ends this world's session, if it has one. |
 | `Session` | This world's session, or `null`. |
+| `LocalClientId` | On a client: its id on the server. Otherwise 0. |
+| `Spawn(...)`, `Despawn(gameObject)` | On a server: adds or removes a networked object everywhere. See [Spawning](#spawning). |
 | `IsServer`, `IsClient`, `IsConnected` | Whether this world is a server, a client (joining or joined), or a client that has joined. |
 
 `StartServer` and `StartClient` throw `InvalidOperationException` if the world already has a session, or if no world
@@ -90,11 +93,13 @@ is playing.
 | --- | --- |
 | `IsServer`, `IsClient` | Which one it is. |
 | `State` | `Connecting` (a client that hasn't been let in yet), `Running` or `Stopped`. |
-| `Clients` | On a server: the clients that have joined, in the order they joined. Each has an `Id` (1, 2, 3...), its `Address`, its `ConnectionData`, its `RoundTripTime` and `Kick(reason)`. |
+| `Clients` | On a server: the clients that have joined, in the order they joined. Each has an `Id` (1, 2, 3...), its `Address`, its `ConnectionData`, its `RoundTripTime`, its `PlayerObject` and `Kick(reason)`. |
 | `LocalClientId` | On a client: its id on the server. |
 | `Port` | The port it listens on or connects to. |
 | `TickRate` | How many times a second the server sends the game's state. A client learns it from the server when it joins. |
 | `Statistics` | Round trip time in milliseconds, bytes and packets sent and received, and packet loss. |
+| `SpawnedObjects`, `FindObject(networkId)` | Its [networked objects](#networked-objects). |
+| `LocalPlayer` | On a client: its own [player](#players), once it has arrived. |
 | `StopReason` | Why it stopped, once it has. |
 | `Stop()` | Ends it. A server's clients learn that the server stopped. A client's server learns that the client left. |
 
@@ -137,6 +142,7 @@ A server checks each client before letting it in, and turns it away with a messa
   Mantra;
 - the password is missing or wrong: *This server needs a password.* or *Wrong password.*
 - the server is full: *The server is full (16 players).*
+- its networked objects differ from the server's (see [When the session ends](#when-the-session-ends)).
 
 Then `ClientJoining` runs, and your game can turn the client away too, with a message the player sees:
 
@@ -196,6 +202,305 @@ a sentence you can show the player.
 | `ConnectionLost` | The connection closed for another reason, such as a network error. |
 
 When a server stops, its clients' sessions stop with `ServerStopped`. The server doesn't get `ClientLeft` for them.
+
+## Networked objects
+
+A **networked object** is on the server and on every client, and the server is in charge of it. It can be an object
+placed in a scene, such as a door or a scoreboard, or a prefab the server spawns while the game plays, such as a
+player, a crate or a bullet. Its scripts' `[Synced]` values travel from the server to every client.
+
+The steps:
+
+1. Add a **Network Manager** to an object in the start scene, and list the prefabs the server will spawn.
+2. Add a **Network Object** to each networked object: the top object of each of those prefabs, and each networked
+   object placed in a scene.
+3. Write its scripts as [Network Behaviours](#network-behaviour-scripts), with `[Synced]` on the values clients need.
+4. On the server, spawn prefabs with `Network.Spawn`.
+
+### The Network Manager
+
+**Add Component > Networking > Network Manager**. Spawning needs one, in a scene that is loaded.
+
+| Setting | What it does |
+| --- | --- |
+| **Spawnable Prefabs** | The prefabs the server can spawn. Clients make their copies from the same list, so builds include these prefabs. |
+| **Player Prefab** | Optional. The server spawns one for each client that joins, owned by that client, where the prefab is placed. See [Players](#players). |
+| **Address** | The address `StartClient()` joins. |
+
+Its `StartServer()`, `StartClient()`, `StartClient(address)` and `Stop()` start and end its world's session, like the
+`Network` methods, so a menu can call them.
+
+### The Network Object
+
+**Add Component > Networking > Network Object** gives an object a network id and an owner. Scripts on the object, and
+on the objects under it, belong to it.
+
+Its one setting, **Owner Leaves**, says what happens when the client that owns it leaves: **Despawn** removes it
+everywhere, and **Server Keeps** leaves it in the game, owned by the server (for example, a car the player was driving).
+
+| Member | What it is |
+| --- | --- |
+| `NetworkId` | Its id in the session, the same on the server and every client. 0 until it is spawned. |
+| `IsSpawned` | Whether it is in a session. |
+| `OwnerId` | The client that owns it, or 0 when the server does. |
+| `IsOwner` | Whether this machine owns it: the owning client, or the server when no client does. |
+| `IsSceneObject` | Whether it was placed in a scene, rather than spawned. |
+| `IsPlayerObject` | Whether it is a client's [player](#players). |
+| `Session` | The session it is in. |
+| `Observers` | The ids of the clients that have it. For now, that is every client. |
+| `ChangeOwner(clientId)`, `RemoveOwner()` | On the server: gives it to a client, or back to the server. |
+| `Despawn()` | On the server: removes it from the server and every client. |
+
+While the game plays, **Properties** shows what it is in the session, such as
+*Network id 1, scene object, owned by the server.*
+
+Objects placed in a scene need no spawning. When the server starts, each one with a Network Object gets a network id.
+A client finds its own copy by the object's id, which is the same in every copy of the build, and sets the server's
+values on it. If the server removed one before the client joined, the client removes its copy too.
+
+### Network Behaviour scripts
+
+A script for a networked object derives from `NetworkBehaviour` instead of `Component`:
+
+```csharp
+using Mantra.Engine;
+using Mantra.Networking;
+
+// A crate that breaks after enough hits. The server keeps its health, and every client shows it.
+public class Crate : NetworkBehaviour
+{
+    [Synced] public int Health { get; set; } = 100;
+
+    // The server's game code calls this when a shot hits.
+    public void Hit(int damage)
+    {
+        if (!IsServer)
+            return;
+        Health -= damage;
+        if (Health <= 0)
+            NetworkObject?.Despawn();
+    }
+
+    protected override void OnNetworkSpawn()
+    {
+        Debug.Log($"A crate with {Health} health.");
+    }
+
+    protected override void OnSyncedChanged(string name)
+    {
+        if (name == nameof(Health))
+            Debug.Log($"The crate has {Health} health left.");
+    }
+}
+```
+
+| Member | What it is |
+| --- | --- |
+| `IsServer`, `IsClient` | Whether it runs on the server or on a client. |
+| `IsSpawned` | Whether its object is in a session. |
+| `IsOwner`, `OwnerId` | Its object's owner, as on the [Network Object](#the-network-object). |
+| `NetworkObject` | The Network Object it belongs to: on its own object, or the nearest above it. |
+| `Session` | The session it is in. |
+
+| Method to override | When it runs |
+| --- | --- |
+| `OnNetworkSpawn()` | The object is spawned: on the server when it is spawned (or, for a scene object, when the server starts); on a client when it arrives, with the server's synced values already set. |
+| `OnNetworkDespawn()` | The object is despawned, or the session ended. On a client, `OnDestroy` follows for a spawned object. |
+| `OnOwnerChanged(previousOwner)` | The object has a new owner. `previousOwner` is 0 when the server had it. |
+| `OnSyncedChanged(name)` | On a client: a new value of the synced member `name` arrived. |
+
+Without a session, `IsSpawned` is `false` and the script runs like any component, so the same scene also works in a
+single-player game.
+
+### Synced values
+
+`[Synced]` goes on a field or a property (with `get` and `set`) of a Network Behaviour, public or not.
+
+- The server checks each synced value once per network tick (the **Tick Rate**), and sends only the ones that changed.
+  If a value changes several times in one tick, clients get the last one.
+- Values arrive reliably and in order.
+- Only the server's changes travel. A client that changes a synced value changes only its own copy, until the
+  server's next change.
+- Arrays and lists are copied when they are sent, so changing one in place counts as a change.
+- A client that joins late gets every current value.
+
+A synced value can hold:
+
+| Type | Notes |
+| --- | --- |
+| `bool`, `byte`, `sbyte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong` | Whole numbers take fewer bytes when they are small: from -64 to 63, one byte. |
+| `float`, `double`, `string` | |
+| An enum | |
+| `Vector2`, `Vector3`, `Vector4`, `Quaternion` | |
+| `GameObject`, `NetworkObject` | A networked object, sent as its network id. A client gets its own copy of it, or `null` if it doesn't have one. |
+| An array or `List<T>` of these | `null` stays `null`. |
+| A struct that implements `INetworkSerializable` | See [Your own types](#your-own-types). |
+
+A member that can't be sent is left out, and the Console says why when the game starts using it:
+*Networking: [Synced] Inventory.Slots isn't synced. Dictionary<Int32, String> can't be sent. Synced values can be
+numbers, bool, string, ...*
+
+### Your own types
+
+A struct that implements `INetworkSerializable` writes its fields to a `NetworkWriter`, and reads them back from a
+`NetworkReader` in the same order:
+
+```csharp
+using Mantra.Engine;
+using Mantra.Networking;
+
+public struct Loadout : INetworkSerializable
+{
+    public int Weapon;
+    public int Ammo;
+    public string? Skin;
+
+    public void Write(NetworkWriter writer)
+    {
+        writer.WriteInt(Weapon);
+        writer.WriteInt(Ammo);
+        writer.WriteString(Skin);
+    }
+
+    public void Read(ref NetworkReader reader)
+    {
+        Weapon = reader.ReadInt();
+        Ammo = reader.ReadInt();
+        Skin = reader.ReadString();
+    }
+}
+
+public class Soldier : NetworkBehaviour
+{
+    [Synced] public Loadout Loadout { get; set; }
+}
+```
+
+A value of such a struct counts as changed when what it writes changes. The writer has a `Write` method for each type
+above (`WriteBool`, `WriteInt`, `WriteFloat`, `WriteVector3`, `WriteObject` and so on), and `Write<T>(value)` for any
+of them, such as a list. The reader has the matching `Read` methods.
+
+### Spawning
+
+Only the server spawns and despawns. The prefab must be in the Network Manager's **Spawnable Prefabs**, with a
+Network Object on its top object.
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+using Mantra.Networking;
+
+// On the server: a crate every second, keeping the newest eight.
+public class CrateDropper : Component
+{
+    private readonly Queue<GameObject> _crates = new();
+    private float _wait;
+
+    public GameObject? Crate { get; set; }
+
+    protected override void Update()
+    {
+        if (!Network.IsServer || Crate is null)
+            return;
+        _wait -= Time.DeltaTime;
+        if (_wait > 0)
+            return;
+        _wait = 1f;
+
+        GameObject made = Network.Spawn(Crate, new Vector3(0, 5, 0), Quaternion.Identity);
+        Debug.Log($"Spawned {made.GetComponent<NetworkObject>()}.");
+        _crates.Enqueue(made);
+        if (_crates.Count > 8)
+            Network.Despawn(_crates.Dequeue());
+    }
+}
+```
+
+| `Network` member | What it does |
+| --- | --- |
+| `Spawn(prefab, position, rotation, owner)` | Makes a copy of the prefab on the server and on every client. `owner` is a client id, or 0 (the default) for the server. It returns the server's copy, whose `OnNetworkSpawn` has run. |
+| `Spawn(prefab, owner)` | The same, where the prefab is placed. |
+| `Despawn(gameObject)` | Removes a networked object from the server and every client. |
+| `LocalClientId` | On a client: its id. On a server: 0. |
+
+Clients get a spawned object with the next network tick, together with the values set on it before then. On the
+server, `Destroy` on a networked object despawns it too. A client that calls `Spawn` or `Despawn` gets an
+`InvalidOperationException`: *Only the server can spawn objects.* An object with a Network Object that the server makes
+with `Instantiate` stays on the server only, and the Console warns about it.
+
+The session also has `SpawnedObjects`, every networked object in it, and `FindObject(networkId)`.
+
+#### Reusing objects
+
+Games that spawn many short-lived objects, such as bullets, can reuse them instead of making new ones. Give the
+Network Manager a spawn handler for the prefab, on the server and on clients:
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+using Mantra.Networking;
+
+// Keeps despawned bullets to use again.
+public class BulletPool(Scene scene) : INetworkSpawnHandler
+{
+    private readonly Stack<GameObject> _spare = new();
+
+    public GameObject Spawn(GameObject prefab, Vector3 position, Quaternion rotation)
+    {
+        if (!_spare.TryPop(out GameObject? bullet))
+            return scene.Instantiate(prefab, position, rotation);
+        bullet.Transform.Position = position;
+        bullet.Transform.Rotation = rotation;
+        bullet.SetActive(true);
+        return bullet;
+    }
+
+    public void Despawn(GameObject instance)
+    {
+        instance.SetActive(false);
+        _spare.Push(instance);
+    }
+}
+
+public class Bullets : Component
+{
+    public GameObject? BulletPrefab { get; set; }
+
+    protected override void Awake()
+    {
+        if (BulletPrefab is not null)
+            GameObject.GetComponent<NetworkManager>()?.SetSpawnHandler(BulletPrefab, new BulletPool(Scene));
+    }
+}
+```
+
+### Owners
+
+Each networked object has an owner: the server (`OwnerId` 0) or one client. The server gives an object to a client by
+spawning it with that owner, or with `ChangeOwner(clientId)`, and takes it back with `RemoveOwner()`. Each change runs
+`OnOwnerChanged` on the server and every client.
+
+Owning an object doesn't yet let a client change it: the server still decides every value. Owners will send their own
+movement, and call methods on the server, in the next steps (see [What's coming](#whats-coming)).
+
+### Players
+
+With a **Player Prefab** on the Network Manager, the server spawns one for each client as it joins, owned by that client,
+where the prefab is placed. Its `IsPlayerObject` is `true`.
+
+- On the server, `client.PlayerObject` is that client's player.
+- On a client, `Network.Session.LocalPlayer` is its own player, once it has arrived. A player's scripts can check
+  `IsOwner` to tell the local player from the others.
+- When the client leaves, its player is despawned, unless its **Owner Leaves** is **Server Keeps**.
+
+### When the session ends
+
+When a session stops, spawned copies are removed (after `OnNetworkDespawn`), and objects placed in the scene stay where
+they are.
+
+The server and its clients need the same networked objects: the same Spawnable Prefabs and the same `[Synced]`
+members. A client built from another version of the project is turned away: *This server's networked objects differ
+from your game's (its Spawnable Prefabs or [Synced] values). Both need the same build of the game.*
 
 ## Dedicated servers
 
@@ -343,7 +648,6 @@ A release build ignores `Conditions`.
 
 ## What's coming
 
-- **Networked objects and synced values**: objects the server spawns on every client, with values kept in step.
 - **Messages between scripts**: methods a client calls on the server, and the server on clients.
 - **Smooth movement**, **testing several players from one editor**, **large worlds** with many players, and
   **player-hosted games**.
