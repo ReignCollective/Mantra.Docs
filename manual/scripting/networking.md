@@ -4,9 +4,9 @@
 charge of it. Players' games are **clients** that join the server. Networking is an
 [official plugin](../editor/plugins.md), so a single-player game doesn't carry any of it.
 
-It is being built in steps. Today a game can start a server, let players join it, choose who gets in, and learn why a
-connection ended. Networked objects, synced values and messages between scripts come next (see
-[What's coming](#whats-coming)).
+It is being built in steps. Today a game can start a server, let players join it, choose who gets in, learn why a
+connection ended, and run as a [dedicated server](#dedicated-servers) with no window. Networked objects, synced values
+and messages between scripts come next (see [What's coming](#whats-coming)).
 
 ## Turning it on
 
@@ -197,6 +197,124 @@ a sentence you can show the player.
 
 When a server stops, its clients' sessions stop with `ServerStopped`. The server doesn't get `ClientLeft` for them.
 
+## Dedicated servers
+
+A **dedicated server** is a copy of your game that runs on a host machine with no window, graphics or sound, and only
+serves players. It needs no graphics card and starts in a moment.
+
+### Making one
+
+Tick **Server Build** under **Options** in the [Build panel](../editor/building.md#options) and build. Or, from the
+command line:
+
+```text
+Mantra.Editor --build ~/Documents/Mantra/MyGame --dedicated-server
+```
+
+The build goes in its own folder, ending in `-server` (`MyGame-1.0.0-linux-x64-server`), so it sits beside the build
+players get. Started with no arguments (`./MyGame`), it serves on the port in **Settings > Networking**, and its
+terminal says `Networking: server started on port 7777.` and `Running headless at 60 updates a second.`
+
+It runs the start scene, so the server's scripts and physics run as they do in the game. It updates at the physics rate
+(60 times a second by default) and sleeps between updates. If the project doesn't turn Networking on, the build log
+warns you, since such a server would serve nobody. Linux x64 servers have been tried; Windows x64 ones haven't been
+tested yet.
+
+Any build can also run as a server or a test player without a window: start it with `--headless`, and `--server` or
+`--connect`.
+
+### Options
+
+The command line sets up one run of the server, so one build can run many servers:
+
+```text
+./MyGame --port 7800 --max-players 64 --tick-rate 20 --password "night owls"
+```
+
+| Option | What it does |
+| --- | --- |
+| `--server` | Start a server when the game starts. A Server Build always has it. |
+| `--connect <address>` | Join the server at the address when the game starts. With `--headless`, this makes a test player with no window (a bot). |
+| `--port <n>` | The port a server listens on, or a client connects to when its address names none. |
+| `--max-players <n>` | How many players the server lets in at once. |
+| `--tick-rate <n>` | How many times a second the server sends the game's state (1 to 128). |
+| `--password <text>` | The password the server asks for, or a client sends. |
+| `--server-config <file>` | Read this file instead of the `server.json` beside the program. |
+| `--headless` | Run with no window, graphics or sound. A Server Build always has it. |
+
+`--server` and `--connect` start the session as the start scene begins playing, before any `Awake`, so your scripts
+see `Network.IsServer` from the start. The other options also apply when a script starts a session itself, with no
+options or with `NetworkOptions.FromSettings()`.
+
+### server.json
+
+A `server.json` beside the program holds the same values, so you can keep a server's setup with it:
+
+```json
+{
+  // Comments and trailing commas are fine.
+  "Port": 7800,
+  "MaxPlayers": 64,
+  "TickRate": 30,
+  "Timeout": 10,       // seconds
+  "MessageLimit": 64,  // kilobytes
+  "Password": "night owls",
+}
+```
+
+Every value is optional. The command line wins over `server.json`, which wins over the project's Networking settings.
+The editor ignores both. A name the server doesn't know, or a value out of range, is an error that says which:
+*"MaxPlayer" isn't a server setting. The file may hold Port, MaxPlayers, TickRate, Timeout, MessageLimit and Password.*
+
+### Running it
+
+- The log goes to the terminal and to `Player.log` (see [When a built game runs](../editor/building.md#when-a-built-game-runs)).
+- **Ctrl+C**, or **SIGTERM** (what `systemctl stop` and `docker stop` send), stops the server at the end of the frame.
+  Its scripts see the scene stop, and its players are told *The server stopped.* A second Ctrl+C ends it at once.
+- A headless game quits when its session ends. A bot quits when its server stops.
+- It exits with `0` when it stopped as asked, `1` when the session couldn't start (for example, the port is in use),
+  and `2` when its options or `server.json` are wrong. So a service manager can see a failed start.
+
+To try a server on your own computer, run it, then press **Play** in the editor and choose
+**Networking > Start Client**.
+
+### Scripts on a server
+
+`Application.IsHeadless` is `true` in a game started with `--headless`, so scripts can skip what nobody will see:
+
+```csharp
+using Mantra.Engine;
+using Mantra.Networking;
+
+// A dedicated server has no one to show the main menu to.
+public class MainMenu : Component
+{
+    public GameObject? Menu { get; set; }
+
+    protected override void Start()
+    {
+        if (Application.IsHeadless)
+        {
+            Menu?.SetActive(false);
+            Debug.Log(Network.IsServer ? "Serving players." : "A test player with no window.");
+        }
+    }
+}
+```
+
+It is never `true` in the editor.
+
+### Without a build
+
+While you work on a game, the player program can run the project's own folder, with no build:
+
+```text
+dotnet Mantra.Player.dll --project ~/Documents/Mantra/MyGame --headless --server
+```
+
+See [Playing a project without a build](../editor/building.md#playing-a-project-without-a-build). Pass a
+`server.json` there with `--server-config`.
+
 ## Trying a bad connection
 
 Players don't all have a fast network. **Settings > Networking > Testing in the Editor** makes sessions started while
@@ -225,7 +343,6 @@ A release build ignores `Conditions`.
 
 ## What's coming
 
-- **Dedicated servers**: a game build that runs without a window, set up from the command line or a `server.json`.
 - **Networked objects and synced values**: objects the server spawns on every client, with values kept in step.
 - **Messages between scripts**: methods a client calls on the server, and the server on clients.
 - **Smooth movement**, **testing several players from one editor**, **large worlds** with many players, and
