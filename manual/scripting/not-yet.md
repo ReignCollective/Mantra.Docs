@@ -10,7 +10,7 @@ feature around them. The second column says what to do today.
 | Header attributes for the inspector | None yet (`[Group]`, `[ToolTip]` and `[Range]` exist: see [Inspector fields](inspector-fields.md)). |
 | Gamepad rumble, several gamepads | None yet. (Locking and hiding the cursor: see [The mouse cursor](cursor.md).) |
 | Sound around corners, echoes and reverb | Not yet. [Acoustics](../components/acoustics.md) muffles sound through walls; paths around corners and room sound come next. |
-| Multiplayer prediction and lag compensation | Not yet. A player can move its own character with no delay (**Owner** authority: see [Players that move themselves](networking.md#players-that-move-themselves)), and the server keeps where things were, for your own checks (see [Where things were](networking-large-worlds.md#where-things-were)). |
+| Predicting physics objects in multiplayer (vehicles moved by a Rigidbody) | Not yet. Players' characters are predicted (see [Prediction and lag compensation](networking-prediction.md)). A vehicle can be run by the server with its driver's inputs, and its driver sees it a round trip late (see [Vehicles](networking-prediction.md#vehicles-and-other-objects-the-server-runs)). |
 | Joining a player's game over the internet without router setup | Not yet. Games on the local network are found by themselves (see [Hosting and finding games](networking-hosting.md)). Over the internet, the host forwards its **Port** on its router, or the game runs a [dedicated server](networking.md#dedicated-servers). |
 
 ## Things that may surprise you

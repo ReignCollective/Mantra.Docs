@@ -23,6 +23,7 @@ names that do exist) if there is none, so a typo shows up at once. Action names 
 | `IsPressed` | True while any of its bindings is held (or a trigger or stick is pushed past the press point, 0.5). |
 | `WasPressedThisFrame` | True only in the frame the action went from not held to held. |
 | `WasReleasedThisFrame` | True only in the frame it stopped being held (and no other binding still holds it). |
+| `WasPressedThisStep`, `WasReleasedThisStep` | For `FixedUpdate`: true during the one fixed step that comes first after the press (or release). A press in a frame with no step waits for the next one, and in a frame with several steps only the first sees it. So each press reaches exactly one step, which `WasPressedThisFrame` doesn't promise in `FixedUpdate`. |
 | `ReadFloat()` | The action as one number: 0 or 1 for buttons, 0 to 1 for triggers, -1 to 1 for sticks' axes and `Key1D`. |
 | `ReadVec2()` | The action as a direction: up is +Y, right is +X, at most 1 long. For `Mouse/Delta` and `Mouse/Scroll`, pixels and wheel steps since last frame (+Y is *down* for the mouse). |
 | `Name`, `Bindings` | Its name, and its bindings as text. |
