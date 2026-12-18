@@ -64,6 +64,8 @@
   href: networking-large-worlds.md
 - name: "Networking: scenes and animation"
   href: networking-scenes-animation.md
+- name: "Networking: hosting and finding games"
+  href: networking-hosting.md
 - name: Writing a plugin
   href: writing-plugins.md
 - name: Not in Mantra yet
