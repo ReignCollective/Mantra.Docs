@@ -54,6 +54,10 @@
   href: hull-outlines.md
 - name: Terrain and Terrain Collider
   href: terrain.md
+- name: Big terrains (streaming)
+  href: terrain-streaming.md
+- name: Floating Origin
+  href: floating-origin.md
 - name: Foliage
   href: foliage.md
 - name: Rigidbody

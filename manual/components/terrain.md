@@ -198,6 +198,9 @@ Each sample also holds:
 
 The file also holds the terrain's [foliage](foliage.md): grass density and placed objects, per tile.
 
+A big terrain file **streams**: only the tiles around players, cameras and moving things are in memory and solid, and
+the rest is read from the file as they travel. See [Big terrains (streaming)](terrain-streaming.md).
+
 | Spacing | One tile covers | 16 x 16 tiles cover |
 | --- | --- | --- |
 | 0.25 m | 64 m | 1 km |
@@ -267,20 +270,25 @@ variation over tens to hundreds of meters, so the repeating textures do not show
 | `HeightAt(Vector3 worldPosition)` | The ground height under a world point, or `null` off the terrain or over a hole. |
 | `WorldBounds` | The world-space box around the whole terrain, or `null` when it has no tiles. |
 | `Raycast(Ray ray, float maxDistance)` | Where a world-space ray first hits the ground (in units of its direction), or `null`. Rays pass through holes. |
+| `LoadArea(Vector3 worldPosition, float radius)` | For a [streamed](terrain-streaming.md) terrain: reads the tiles within `radius` meters on worker threads. The task completes when they're in memory (at once for a terrain kept whole). |
+| `IsAreaLoaded(Vector3 worldPosition, float radius)` | Whether those tiles are in memory. |
 
 `HeightAt` and `Raycast` follow the same triangles that are drawn and collided with, so an object placed with them
 sits exactly on the visible ground.
 
 ## Terrain Collider
 
-Add a Terrain Collider next to a Terrain to make it solid. It has no settings of its own beyond those every collider
-has (`IsTrigger`, `Material`; see [Colliders](colliders.md)). It always takes its shape and place from the Terrain on
+Add a Terrain Collider next to a Terrain to make it solid. Besides the settings every collider has (`IsTrigger`,
+`Material`; see [Colliders](colliders.md)), it has one of its own, **Collision Radius** (160 m): on a
+[streamed](terrain-streaming.md) terrain, the ground is solid within that distance of every character, and only there
+(plus under moving bodies and around Terrain Streaming Anchors). It always takes its shape and place from the Terrain on
 the same GameObject, so `Center` is not used.
 
 - It is always static: the ground never moves.
 - Holes are open: bodies and character controllers fall through them.
 - When the terrain is edited, only the tiles that changed are rebuilt, on the next physics step.
-- Raycasts and other queries (`Scene.Physics.Raycast`, ...) hit it like any collider.
+- Raycasts and other queries (`Scene.Physics.Raycast`, ...) hit it like any collider. On a streamed terrain, raycasts
+  hit it everywhere, even where it isn't solid yet.
 
 ## Seeing the shape
 
