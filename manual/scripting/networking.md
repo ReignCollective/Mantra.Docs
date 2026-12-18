@@ -52,6 +52,22 @@ program, which takes a minute or two; the Console says so.
 - **Changing them:** the three controls can't change while the game plays. They are saved with the project's
   **Settings > Networking > Testing in the Editor**.
 
+### The Network Test
+
+**Debug > New Network Test** makes a ready-made scene to try this with, and opens it:
+
+- A floor, a camera above it, and a **Network Manager** with two prefabs.
+- **Network Test Player** is the Player Prefab. You move it with WASD or the arrow keys and shoot with Space or the
+  left mouse button. It's tinted in its owner's color and flashes white when it's hit. Left alone for 3 seconds
+  (**Idle (s)**), it walks a circle and shoots by itself, so a window you don't touch still plays.
+- **Network Test Shot** is a Spawnable Prefab. The server moves it, and when it reaches another client's player it
+  counts a hit: `Server: Network Test: client 1 hit client 2 (1 hit).`
+
+The server and the windows load saved files, so the scene is saved in `Assets/Scenes` as "Network Test" (or
+"Network Test 2" and so on, when the name is taken). Its prefabs are saved in `Assets/Network Test`, where they are
+kept if they're already there. They are your files: change them or delete them as you like. The two components
+aren't in the Add Component menu.
+
 ### Stats
 
 The Game view's **Stats** button also shows the session:

@@ -250,6 +250,7 @@ closes. What `Editor` has:
 | `AddGameViewStats(add)` | Lines in the Game view's **Stats** overlay, after the built-in ones. `add` gets the list each frame while the overlay shows, to add (label, value) pairs to. |
 | `StartPlayer(launch)` | Starts a player of the open project as a program of its own, such as a server with no window or another player's window. See below. |
 | `SaveBeforePlay(needed, reason)` | While `needed()` returns true, **Play** first asks to save unsaved scene changes, giving `reason`. For a plugin whose Play starts players, which load the saved files. |
+| `OpenScene(name)` | Opens a scene from `Assets/Scenes` by its name (without `.scene`), as double-clicking it does: unsaved changes are asked about first. Files the plugin just wrote are picked up first. Returns false while the game plays, or when there's no such scene. |
 | `AddComponentSection<T>(make)` | Rows in Properties under the fields of every `T` component. `make` builds them for one component and can return a refresh that runs every frame while they show. |
 | `Log`, `LogWarning`, `LogError` | A line in the Console. |
 | `Notify` | A short notice in the status bar. |
