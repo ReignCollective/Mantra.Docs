@@ -8,8 +8,8 @@ It is being built in steps. Today a game can start a server, let players join it
 connection ended, keep [networked objects](#networked-objects) and their values in step on every client, make
 [calls between scripts](#calls-between-scripts), [move objects](#moving-objects) smoothly on every machine, and run as
 a [dedicated server](#dedicated-servers) with no window. Pressing **Play** in the editor can
-[start a whole session](#trying-it-in-the-editor): a server and up to four players. Large worlds come next (see
-[What's coming](#whats-coming)).
+[start a whole session](#trying-it-in-the-editor): a server and up to four players. For big worlds and many players,
+each player gets only what's near it: see [Large worlds and many players](networking-large-worlds.md).
 
 ## Turning it on
 
@@ -79,6 +79,7 @@ it):
 | **Round trip** | Milliseconds a message takes to get there and back. On a server it's the slowest client's. |
 | **Received**, **Sent** | Kilobytes a second, packet headers included. On a server it's all clients added up. |
 | **Packet loss** | The share of packets lost on the way. |
+| **Network objects** | How many networked objects this machine has. On a client, only those [relevant](networking-large-worlds.md#who-gets-what) to it. |
 
 ### Owners in the Scene view
 
@@ -196,6 +197,12 @@ is playing.
 | **Call Limit** | 300 | How many calls a second a server takes from each client. A client that makes more is disconnected. See [The call limit](#the-call-limit). |
 | **Position Precision (mm)** | 1 | The step [moving objects](#how-movement-travels) travel in. Larger steps send a little less, but objects can't show finer movement. The server's value counts. |
 | **Interpolation (ticks)** | 2 | How many network ticks behind the newest state clients show objects that others move (0 to 10). More rides out worse networks, but shows things later. See [Smooth on every machine](#smooth-on-every-machine). |
+| **Relevance** | On | Send each player only the objects relevant to it, such as those near it. See [Who gets what](networking-large-worlds.md#who-gets-what). |
+| **Relevance Range (m)** | 400 | How near a player must be to get an object, for Network Objects whose own **Range** is 0. |
+| **Grid Cell (m)** | 64 | The size of the squares the server sorts objects into, to find what's near each player quickly. |
+| **Bandwidth Budget (KB/s)** | 64 | The most the server sends each player a second. 0: no limit. See [The bandwidth budget](networking-large-worlds.md#the-bandwidth-budget). |
+| **Half Rate Beyond (m)**, **Quarter Rate Beyond (m)** | 100, 200 | Moving objects farther than these from a player go to it every 2nd or every 4th network tick. See [Far objects update less often](networking-large-worlds.md#far-objects-update-less-often). |
+| **Transform History (s)** | 1 | How much of the past the server keeps for each Network Transform, for lag compensation. See [Where things were](networking-large-worlds.md#where-things-were). |
 
 To change them for one session, start from `NetworkOptions.FromSettings()` and pass the options to `StartServer` or
 `StartClient`. The options also hold what isn't a setting:
@@ -309,8 +316,13 @@ Its `StartServer()`, `StartClient()`, `StartClient(address)` and `Stop()` start 
 **Add Component > Networking > Network Object** gives an object a network id and an owner. Scripts on the object, and
 on the objects under it, belong to it.
 
-Its one setting, **Owner Leaves**, says what happens when the client that owns it leaves: **Despawn** removes it
-everywhere, and **Server Keeps** leaves it in the game, owned by the server (for example, a car the player was driving).
+| Setting | What it does |
+| --- | --- |
+| **Owner Leaves** | What happens when the client that owns it leaves. **Despawn** removes it everywhere, and **Server Keeps** leaves it in the game, owned by the server (for example, a car the player was driving). |
+| **Relevance** | Which clients get it: **Distance** (those near it, the default), **Always**, **Owner Only** or **Custom**. See [Who gets what](networking-large-worlds.md#who-gets-what). |
+| **Range (m)** | With **Distance**: how near a player must be to get it. 0 uses the project's **Relevance Range**. |
+| **When Not Relevant** | For an object placed in a scene: whether a client keeps showing it (**Stay**) or switches it off (**Hide**) while it isn't relevant there. |
+| **Priority** | How much its movement matters next to other objects at the same distance, when a player's [bandwidth budget](networking-large-worlds.md#the-bandwidth-budget) is tight. 1 by default. |
 
 | Member | What it is |
 | --- | --- |
@@ -321,12 +333,12 @@ everywhere, and **Server Keeps** leaves it in the game, owned by the server (for
 | `IsSceneObject` | Whether it was placed in a scene, rather than spawned. |
 | `IsPlayerObject` | Whether it is a client's [player](#players). |
 | `Session` | The session it is in. |
-| `Observers` | The ids of the clients that have it. For now, that is every client. |
+| `Observers`, `IsObservedBy(clientId)` | On the server: the ids of the clients that have it, which are those it's [relevant](networking-large-worlds.md#who-gets-what) to. |
 | `ChangeOwner(clientId)`, `RemoveOwner()` | On the server: gives it to a client, or back to the server. |
 | `Despawn()` | On the server: removes it from the server and every client. |
 
 While the game plays, **Properties** shows what it is in the session, such as
-*Network id 1, scene object, owned by the server.*
+*Network id 1, scene object, owned by the server.* Before that, it says which clients will get it.
 
 Objects placed in a scene need no spawning. When the server starts, each one with a Network Object gets a network id.
 A client finds its own copy by the object's id, which is the same in every copy of the build, and sets the server's
@@ -798,8 +810,10 @@ public class Respawner : NetworkBehaviour
 - Where it stops, teleports to or first appears always arrives. So clients end exactly where the server has it, even
   on a bad connection.
 - An object that is still sends nothing at all.
+- Each player gets only the objects near it. Objects far from a player reach it every 2nd or 4th tick, and the most
+  important go first when a crowd moves at once. See [Large worlds and many players](networking-large-worlds.md).
 
-For example, 32 objects moving all the time cost each client about 13 KB a second at a tick rate of 30.
+For example, 32 objects moving all the time near a player cost that player about 13 KB a second at a tick rate of 30.
 
 ### Smooth on every machine
 
@@ -868,9 +882,12 @@ The command line sets up one run of the server, so one build can run many server
 | `--max-players <n>` | How many players the server lets in at once. |
 | `--tick-rate <n>` | How many times a second the server sends the game's state (1 to 128). |
 | `--password <text>` | The password the server asks for, or a client sends. |
+| `--relevance-range <m>`, `--no-relevance` | Change the **Relevance Range**, or turn relevance off. See [Who gets what](networking-large-worlds.md#who-gets-what). |
+| `--bandwidth-budget <KB/s>` | The most the server sends each player a second (0: no limit). |
 | `--server-config <file>` | Read this file instead of the `server.json` beside the program. |
 | `--headless` | Run with no window, graphics or sound. A Server Build always has it. |
 | `--net-lag <ms>`, `--net-jitter <ms>`, `--net-loss <percent>` | Pretend network trouble, as in [Trying a bad connection](#trying-a-bad-connection). Development builds only; a release build ignores them. |
+| `--net-bots <count>`, `--net-bot-range <m>` | With `--connect` and `--headless`: join with this many test players instead of one. See [Bots](networking-large-worlds.md#bots). |
 
 `--server` and `--connect` start the session as the start scene begins playing, before any `Awake`, so your scripts
 see `Network.IsServer` from the start. The other options also apply when a script starts a session itself, with no
@@ -890,12 +907,20 @@ A `server.json` beside the program holds the same values, so you can keep a serv
   "MessageLimit": 64,  // kilobytes
   "CallLimit": 300,    // calls a second from each client
   "Password": "night owls",
+  "Relevance": true,
+  "RelevanceRange": 400,       // meters
+  "GridCell": 64,              // meters
+  "BandwidthBudget": 64,       // kilobytes a second for each player
+  "HalfRateDistance": 100,     // meters
+  "QuarterRateDistance": 200,  // meters
+  "TransformHistory": 1,       // seconds
 }
 ```
 
 Every value is optional. The command line wins over `server.json`, which wins over the project's Networking settings.
 The editor ignores both. A name the server doesn't know, or a value out of range, is an error that says which:
-*"MaxPlayer" isn't a server setting. The file may hold Port, MaxPlayers, TickRate, Timeout, MessageLimit, CallLimit and Password.*
+*"MaxPlayer" isn't a server setting. The file may hold Port, MaxPlayers, TickRate, Timeout, MessageLimit, CallLimit,
+Password, Relevance, ...*
 
 ### Running it
 
@@ -997,4 +1022,5 @@ A release build ignores `Conditions`.
 
 ## What's coming
 
-- **Large worlds** with many players (sending each player only what is near it), and **player-hosted games**.
+- **Scene changes for everyone**, and **animation** in step on every client.
+- **Player-hosted games**, where one player's game is also the server.
