@@ -143,6 +143,9 @@ You can also drag an object from the Hierarchy onto a slot. A `GameObject` slot 
 the Assets panel or picked from the list; it is saved by the prefab's ID, and a script copies it into the scene with
 `Scene.Instantiate`. See [Prefabs](prefabs.md#spawning-prefabs-from-a-script).
 
+Right-click a slot to see what it holds in the Properties panel, or to find it in the Hierarchy or the Assets panel.
+See [Reference slots](../editor/reference-slots.md).
+
 ```csharp
 using Mantra.Engine;
 
