@@ -4,7 +4,8 @@
 //
 // Run it from the Mantra.Docs folder, with the Mantra repositories cloned beside it (../Mantra, ../Mantra.Graphics,
 // ../Mantra.UI), the same layout Mantra itself builds from. Pass another path to Mantra.Engine.csproj as the first
-// argument if yours is elsewhere.
+// argument if yours is elsewhere. The official plugins in Mantra's plugins/ folder (Networking) are referenced too,
+// with their defines, as in a project that turns them on.
 //
 // Rules for writers:
 //   - Every ```csharp block in manual/ is a complete script file: its usings, then its classes. It is compiled as is,
@@ -88,6 +89,21 @@ foreach (string page in Directory.EnumerateFiles(manual, "*.md", SearchOption.Al
     }
 }
 
+// The official plugins' runtime projects, so pages about them can use their classes (and their defines, as a game
+// with them turned on has).
+string pluginsFolder = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(engineProject)!, "..", "..", "plugins"));
+string[] officialPlugins = Directory.Exists(pluginsFolder)
+    ? Directory.GetDirectories(pluginsFolder)
+        .Select(d => Path.Combine(d, Path.GetFileName(d) + ".csproj"))
+        .Where(p => File.Exists(p) && File.Exists(Path.Combine(Path.GetDirectoryName(p)!, "plugin.json")))
+        .Order(StringComparer.Ordinal)
+        .ToArray()
+    : [];
+string pluginReferences = string.Join("\n        ", officialPlugins.Select(p => $"<ProjectReference Include=\"{p}\" />"));
+string pluginDefines = string.Join(";", officialPlugins.Select(p =>
+    "MANTRA_PLUGIN_" + Regex.Match(File.ReadAllText(Path.Combine(Path.GetDirectoryName(p)!, "plugin.json")), "\"id\"\\s*:\\s*\"([^\"]+)\"").Groups[1].Value
+        .ToUpperInvariant().Replace('.', '_').Replace('-', '_')));   // as PluginManifest.ScriptDefine
+
 File.WriteAllText(Path.Combine(work, "Examples.csproj"), $"""
     <Project Sdk="Microsoft.NET.Sdk">
       <PropertyGroup>
@@ -98,9 +114,11 @@ File.WriteAllText(Path.Combine(work, "Examples.csproj"), $"""
         <OutputType>Library</OutputType>
         <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
         <NoWarn>CS1591</NoWarn>
+        <DefineConstants>$(DefineConstants);{pluginDefines}</DefineConstants>
       </PropertyGroup>
       <ItemGroup>
         <ProjectReference Include="{engineProject}" />
+        {pluginReferences}
       </ItemGroup>
     </Project>
     """);
