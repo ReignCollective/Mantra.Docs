@@ -309,6 +309,16 @@ first, or reuses them when nothing changed, and loads the plugins the project tu
 `Library/UserData` folder, away from any installed copy of the game. It takes the same options as a built game, so
 `--project <folder> --headless --server` runs a server straight from the project.
 
+Two more options are only for a project folder:
+
+| Option | What it does |
+| --- | --- |
+| `--scene <scene>` | Start from this scene instead: an asset ID, or a path in `Assets` such as `Scenes/Arena.scene`. It needn't be in the Build panel. |
+| `--plugins <folder>` | Where the official plugins are, when the player program isn't beside the editor. |
+
+The editor uses them when [Networking](../scripting/networking.md#trying-it-in-the-editor) starts a server and player
+windows for **Play**.
+
 ### Profiling a built game
 
 The editor's Play mode shares the computer with the editor, so a built game is the truest measure of how fast your game
