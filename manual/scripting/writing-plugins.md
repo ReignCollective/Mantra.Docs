@@ -253,6 +253,10 @@ closes. What `Editor` has:
 | `OpenScene(name)` | Opens a scene from `Assets/Scenes` by its name (without `.scene`), as double-clicking it does: unsaved changes are asked about first. Files the plugin just wrote are picked up first. Returns false while the game plays, or when there's no such scene. |
 | `OpenTestScene(name, files)` | Opens a scene the plugin saved for a test, as `OpenScene` does, but only for as long as it stays open: the project never opens with it later, and when it closes (another scene or project opens, or the editor quits) its file and `files` are deleted, with their `.meta` files and the folders they leave empty. List only the files the plugin wrote for the test, inside `Assets`. If the editor ends without closing the scene, they're deleted the next time the project opens. |
 | `EditWorld` | The world of the scenes open for editing (not the playing game's), to look at what they hold, such as `EditWorld.FindComponent<T>()`. |
+| `EditScene` | The scene open for editing (the one **File > Save** writes), not the playing game's. |
+| `Selection` | The objects selected in the Hierarchy and Scene view, the last one selected at the end. It's a copy, so it doesn't change under the plugin. |
+| `BakeCard(source, folder, name, baked, failed, atlasSize)` | Bakes a [card](../components/level-of-detail.md#cards) of an object, as the LOD Group's **Bake Card Level** does, at the start of the editor's next frame. `baked` gets the card; give it to `Cards.AddCardLevel` to make it a LOD Group's last level. See below. |
+| `RunWithRenderer(work)` | Runs `work` once with the editor's renderer at the start of its next frame, where the graphics card is free, for anything that draws offscreen (`Cards.Bake`, pictures of objects). |
 | `AddComponentSection<T>(make)` | Rows in Properties under the fields of every `T` component. `make` builds them for one component and can return a refresh that runs every frame while they show. |
 | `Log`, `LogWarning`, `LogError` | A line in the Console. |
 | `Notify` | A short notice in the status bar. |
@@ -279,6 +283,32 @@ server.Exited += code => Editor.Log($"The server ended ({code})."); // null: it 
 `PlayerLaunch.Scene` picks the scene it starts from; by default it's the scene open in the editor, as saved.
 `ShowLog = false` keeps its lines out of the Console (they still reach `Output` and its log in `Library/Logs/`). The
 events run on the editor's main thread. Players still running when the editor closes are stopped.
+
+`BakeCard` and `RunWithRenderer` need the graphics card, which the editor lends between frames, so they return at once
+and run their work at the start of the next frame (on the main thread). A plugin that makes objects with levels can
+bake their card and add it in one click:
+
+<!-- fragment -->
+```csharp
+Editor.AddMenuItem("Trees/Bake Card of Selection", () =>
+{
+    if (Editor.Selection.LastOrDefault()?.GetComponent<LodGroup>() is not { } group)
+        return;
+    // The files go to Assets/Cards/Trees as "<name> Card Color.png", "<name> Card Normals.png" and "<name> Card.mat";
+    // baking again with the same folder and name replaces them.
+    Editor.BakeCard(group.GameObject, "Cards/Trees", group.GameObject.Name, card =>
+    {
+        Cards.AddCardLevel(group, card);
+        Editor.Notify($"Baked a card of {group.GameObject.Name}.");
+    });
+});
+```
+
+The folder is a full path or one from the project's `Assets` folder. The card it gives refers to its files by asset
+ID, as everything in a scene does, so it can go straight into a prefab. If the bake fails (an object with no meshes,
+or one deleted before the next frame), `failed` gets the reason, or the Console does when there is no `failed`. A
+plugin that builds the object itself, such as a prefab it's about to save, can do the whole save in `RunWithRenderer`
+and call `Cards.Bake(renderer, ...)` there.
 
 `AddSettings` makes a checkbox for a `bool`, a number field for whole numbers, `float` and `double`, a text field for a
 `string` and a dropdown for an enum. It uses the same [inspector attributes](inspector-fields.md) as components:

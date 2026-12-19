@@ -248,7 +248,9 @@ public class Mound : Component
 ### For tools and plugins
 
 A tool that makes objects with levels (a tree generator, say) can build the levels as child objects under a LOD Group,
-then bake the card with `Cards.Bake` and add it with `Cards.AddCardLevel`. Keep every level's pivot and height the
+then bake the card with `Cards.Bake` and add it with `Cards.AddCardLevel`. A plugin in the editor bakes it with
+`Editor.BakeCard` (or `Cards.Bake` inside `Editor.RunWithRenderer`), with no button for the user to press: see
+[Writing a plugin](../scripting/writing-plugins.md#the-editor-part). Keep every level's pivot and height the
 same, so wind and painting treat them alike. A tool can also bring its own pictures: a card level is a child object
 drawing the built-in `BuiltinMeshes.Card` mesh with a material that uses the Card Shader, its **Color Atlas** and
 **Normal Atlas** set to the pictures (8 x 8 directions over the upper half of a sphere around the object).
