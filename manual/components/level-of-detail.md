@@ -66,11 +66,23 @@ level being drawn is drawn, but scripts still see every renderer as enabled.
 At the top of a LOD Group in Properties, a bar shows each level as a colored segment, as wide as the range of sizes it
 is drawn at (biggest on the left), with the size where it hands over to the next. A dark **Culled** segment shows where
 the object stops being drawn. **Drag a divider** to change where one level gives way to the next; each drag is one
-undo step.
+undo step. The pointer turns into a resize arrow over a divider.
 
 A white line shows how big the group is in the Scene view right now, and the level the Scene view draws is outlined.
 The line under the bar says it in words, such as "Scene view: LOD 1 at 5.61% of the view's height". Move the Scene
 view's camera toward and away from the object to watch the levels change.
+
+### Previewing distances
+
+Under the bar is a thin **preview strip** on the same scale, with a tick where each level hands over to the next.
+**Drag along the strip** to see the object at that size on screen: the Scene view moves out (or in) to the distance
+where the object is that big, looking the same way it did. A box is drawn around the object in the color of the level
+drawn, with the size and level written above it, such as "12%: LOD 2" (or "0.4%: Culled"). Watch the levels swap as
+you drag. Let go and the Scene view goes back to where it was.
+
+The preview only moves the view: it never changes the levels or their sizes, so it is safe to drag freely. The strip is
+kept apart from the bar so a preview can't move a divider by accident. An orthographic Scene view previews in
+perspective, since size on screen depends on distance.
 
 ### Generate Levels
 
