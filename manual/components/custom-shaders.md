@@ -86,6 +86,7 @@ You can add your own functions, constants and `#include` files, like any GLSL: s
 | `time` | `float` | Seconds: the game's time while playing. In the editor it keeps running, so moving shaders move. |
 | `isFrontFace` | `bool` | True when the camera sees the side the mesh's normals point to. |
 | `cameraPosition` | `vec3` | Where the camera is, in the world. |
+| `viewPosition` | `vec3` | Where the surface is seen from: the camera, or, while drawing shadows, the light (the sun far along its direction). Use it for things that turn to face the viewer, so their shadows turn to face the light. |
 | `objectOrigin` | `vec3` | Where the object is: its Transform's position in the world. The same for every pixel of it. |
 | `objectToWorld` | `mat3` | The object's rotation and scale: its X, Y and Z axes in the world. `objectToWorld * d` turns a direction in the object's own space into the world's; the length of a column is the object's scale along that axis. |
 
@@ -147,6 +148,7 @@ motion vectors, so motion blur and TAA follow the movement.
 | `vertexColor` | `vec3` | The mesh's vertex colors, linear (white if it has none): good for painting where a mesh may move. |
 | `time` | `float` | Seconds, the same clock as `SurfaceInput.time`. |
 | `cameraPosition` | `vec3` | Where the camera is, in the world. |
+| `viewPosition` | `vec3` | Where the vertex is seen from: the camera, or the light while drawing shadows (as `SurfaceInput.viewPosition`). |
 | `objectOrigin` | `vec3` | Where the object is: its Transform's position. |
 | `objectToWorld` | `mat3` | The object's rotation and scale, as `SurfaceInput.objectToWorld`. |
 
@@ -221,6 +223,7 @@ Every shader can use these functions (they are in `Mantra/Surface.glsl`, in the 
 | `CellNoise(p)` | Cellular noise for a 2D or 3D point: the distance to the nearest of randomly placed points (cracks, scales, cells). |
 | `DitherThreshold(screenUv)` | A threshold, 0 to 1, that changes from pixel to pixel in a fine, even pattern. Set `o.alpha` to `fade > DitherThreshold(i.screenUv) ? 1.0 : 0.0` with Alpha Mode Masked for a screen-door fade. |
 | `DepthBehind(i.worldPosition)` | For see-through materials: how far behind the pixel the solid surface seen through it is, in meters (0 where they meet). Divide by a distance and clamp for a soft edge in `o.alpha`. Elsewhere (solid materials, shadows, reflections, bakes) it is 1000000. |
+| `InShadowPass()` | True while the shader draws into a shadow map, so a `VertexOffset` can place a shadow differently from the surface. |
 | `WorldToView(p, w)`, `ViewToWorld(p, w)` | A point (`w` 1) or direction (`w` 0) between the world and the camera's own space: X right, Y up, +Z ahead of the camera. |
 
 ## Shared code
@@ -253,7 +256,8 @@ void Surface(SurfaceInput i, inout SurfaceOutput o)
 }
 ```
 
-An `#include` is looked for next to the shader first, then among Mantra's own files (`Mantra/Surface.glsl`), then by
+An `#include` is looked for next to the shader first, then among Mantra's own files (`Mantra/Surface.glsl`, or
+`Mantra/Card.glsl` with the math of [cards](level-of-detail.md#cards) for shaders that draw their own), then by
 its path from the Assets folder, as above. `#pragma once` keeps a file from going in twice when two includes both
 pull it in. Saving an included file compiles every shader that includes it again. Includes go into the shaders when
 a game is built, so `.glsl` files aren't shipped.
@@ -359,6 +363,9 @@ material that uses it in **Built-in > Materials**:
 | Jelly Shader | Green Jelly | A see-through blob that wobbles: a `VertexOffset`, and a Transparent material whose edges look thicker. |
 | Toon Shader | Toon Paint | Lit by its own `Light`: flat bands with a tinted shade, a sharp highlight and a rim, or a painted ramp. See [Custom lighting](custom-lighting.md#built-in-samples). |
 | Comic Shader | Comic Print | Lit by its own `Light` and `Indirect`: flat light and shade with pen hatching (or halftone dots) in the shade. |
+
+The **Card Shader** draws [card](level-of-detail.md#cards) levels of detail: a square that turns toward the camera
+showing baked pictures of an object. **Bake Card Level** on a LOD Group makes its material.
 
 To build on one, select it and click **Make an Editable Copy**: the copy goes to `Assets/Shaders`. The test scene
 `shaders` (Debug > New Shaders Test) shows them all side by side, next to plain plaster. The Assets panel's

@@ -13,6 +13,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Transform](transform.md) | Position, rotation, scale, and the parent/child hierarchy. Every GameObject has one. |
 | [Mesh Renderer](mesh-renderer.md) | Draws a mesh (built-in or from an FBX model) with a material. |
 | [Skinned Mesh Renderer](skinned-mesh-renderer.md) | Draws a mesh that bends with a skeleton of bone objects (rigged FBX models). |
+| [LOD Group](level-of-detail.md) | Draws cheaper versions of an object as it gets smaller on screen: hand-made levels, generated ones, and baked cards. |
 | [Sprite Renderer](sprite-renderer.md) | Draws a picture on a flat rectangle: the building block of 2D games. Pixels per unit, pivot, flips, sorting, built-in shapes, sprites from a sprite sheet. |
 | [Tilemap](tilemap.md) | A grid of tiles from sprite sheets: the ground and walls of a 2D level. Painted with the Tile Palette's brushes (paint, erase, box, fill, pick, stamps), or from scripts; rule tiles pick their sprites from their neighbours. |
 | [Animator](animator.md) | Plays animation clips (from FBX animations, as `.anim` files) on a model, and crossfades between them. |

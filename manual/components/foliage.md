@@ -66,6 +66,28 @@ Your own prefabs work the same way: every Mesh Renderer in the prefab is drawn, 
 Keep foliage prefabs light (a few hundred triangles for grass, a few thousand for a tree), since they are drawn many
 thousands of times.
 
+## Levels of detail
+
+Objects layers (trees, bushes, rocks) use the [levels of detail](level-of-detail.md) of their prefabs. A prefab with a
+**LOD Group** on its root draws one of its levels per plant, picked on the GPU by how big that plant is on screen, with
+the group's sizes and Bias and the game's and camera's LOD Bias, exactly as the same prefab placed in the scene would.
+Below its last level's size a plant isn't drawn. A prefab without a LOD Group whose meshes carry their own levels
+switches them the same way. Its shadows use the level the camera draws.
+
+A [card](level-of-detail.md#cards) level is drawn too: each far plant becomes one square turned toward the camera,
+showing the baked picture nearest the direction it is seen from, and cast a shadow from it. This is what makes a
+forest across kilometers affordable: thousands of far trees cost two triangles each.
+
+Differences from objects placed in the scene:
+
+- Plants switch levels at once, without the dissolve.
+- A painted card shows the nearest picture, where a placed card blends the four nearest.
+- Grass layers always draw level 0.
+- The built-in plants have no LOD Groups (the built-in grass keeps its own cheaper far version). Give your own tree
+  prefabs levels and a card.
+
+The Scene view's **LOD Levels** draw mode colors painted plants by the level they draw.
+
 ## Performance
 
 Foliage is drawn entirely by the GPU: compute shaders scatter the grass, cull everything to the camera and to each

@@ -6,6 +6,8 @@
   href: mesh-renderer.md
 - name: Skinned Mesh Renderer
   href: skinned-mesh-renderer.md
+- name: Level of detail (LOD Group)
+  href: level-of-detail.md
 - name: Sprite Renderer
   href: sprite-renderer.md
 - name: Tilemap

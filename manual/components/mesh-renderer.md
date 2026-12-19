@@ -23,6 +23,9 @@ are in local space, so the Transform's position, rotation and scale place them i
 | `Alpha` | `float` | `1` | How see-through this object is, 0 to 1, multiplied with its material's alpha. Below 1 any material draws see-through, fading everything; see [Fading any object](transparency.md#fading-any-object). Kept to 8 bits. |
 | `SortingLayer` | `string` | `""` | When the object is drawn see-through, the [sorting layer](sprite-renderer.md#sorting-layers) it is drawn in (`""` is Default): layers further up draw on top. |
 | `SortPriority` | `int` | `0` | Added to the material's Sort Priority when the object is drawn see-through: lower is drawn before (behind) higher. See [Draw order](transparency.md#draw-order). |
+| `LodBias` | `float` | `1` | For a mesh with [levels of detail](level-of-detail.md#meshes-with-levels): scales its size on screen before a level is picked, so 2 keeps each level until the object is half as big. Shown only for meshes with levels. |
+| `ForceLodLevel` | `int` | `-1` | For a mesh with levels of detail: a level to always draw (0 is the mesh itself), or -1 to pick by size on screen. Shown only for meshes with levels. |
+| `LodLevelCount` | `int` | | Read only: how many levels the mesh has (1 without levels). |
 
 `ModelLibrary.FindMesh(model, name)` gives the number of a model's mesh by name (-1 if there is none), for code that
 builds many renderers from one model.
@@ -40,6 +43,7 @@ builds many renderers from one model.
 | `BuiltinMeshes.Sphere` | A smooth sphere 1 unit across (radius 0.5), centered on the origin, white. |
 | `BuiltinMeshes.Floor` | A 12 x 12 checkerboard of 1 x 1 tiles on the XZ plane, centered on the origin. |
 | `BuiltinMeshes.Triangle` | A flat colored triangle, about 1 unit big, in the XY plane. |
+| `BuiltinMeshes.Card` | The square a [card](level-of-detail.md#cards) level draws, 2 units across, turned toward the camera by the Card Shader. |
 
 `MeshHandle.None` (the default) means no mesh. `handle.IsNone` tests for it.
 
@@ -51,7 +55,8 @@ the view back. Above the preview, the collapsible **Model Info** section lists i
 the materials it was imported with (each with the project `.mat` of the same name that it uses, or a note that there
 is none, so those parts draw with the model's vertex colors), its **Rig** (how many bones it has and how many of its
 meshes are skinned) and its animations (see [Animator](animator.md)). Meshes that bend with bones are drawn by a
-[Skinned Mesh Renderer](skinned-mesh-renderer.md).
+[Skinned Mesh Renderer](skinned-mesh-renderer.md). Meshes named `_LOD0`, `_LOD1`... become
+[levels of detail](level-of-detail.md#meshes-with-levels), and **Generate LODs** makes them for you.
 
 To make the preview bigger or smaller, drag the grip at the top of the bottom block, just above Model Info. Only the
 preview changes size: Model Info and the animation player keep their height and move with it. Double-click the grip to
@@ -73,6 +78,8 @@ and they are drawn together in one instanced draw.
 | `Handle` | What `MeshRenderer.Mesh` takes. |
 | `TriangleCount`, `Bounds`, `Revision` | How many triangles, the box around them, and a number that goes up at every change. |
 | `Dispose()` | Frees the mesh; renderers still using it draw nothing. |
+| `SetLods(levels, screenSizes)` | Gives the mesh [levels of detail](level-of-detail.md#meshes-with-levels): other meshes drawn in its place as it gets smaller on screen. |
+| `GenerateLods(levels)` | Makes up to `levels` cheaper versions of the mesh (about half the triangles each) and uses them as its levels. |
 
 A mesh made while the game plays belongs to that play: Stop frees it. Both sides of every triangle are drawn, so the
 order of a triangle's corners does not matter. Colors are RGB from 0 to 1, as a color picker shows them; they show
