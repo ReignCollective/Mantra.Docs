@@ -182,6 +182,7 @@ is playing.
 | `IsServer`, `IsClient`, `IsHost` | Which one it is. A [host](networking-hosting.md#scripts-on-a-host) is both a server and a client. |
 | `State` | `Connecting` (a client that hasn't been let in yet), `Running` or `Stopped`. |
 | `Clients` | On a server: the clients that have joined, in the order they joined. Each has an `Id` (1, 2, 3...), its `Address`, its `ConnectionData`, its `RoundTripTime`, its `PlayerObject` and `Kick(reason)`. |
+| `MaxPlayers` | On a server or host: how many players can be in the game at once (**Max Players**), for a line such as "12 / 48 players". 0 on a client. |
 | `LocalClientId` | On a client: its id on the server. |
 | `Port` | The port it listens on or connects to. |
 | `TickRate` | How many times a second the server sends the game's state. A client learns it from the server when it joins. |
