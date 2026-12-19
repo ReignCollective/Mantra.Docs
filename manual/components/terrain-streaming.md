@@ -32,9 +32,12 @@ grass are read when something draws them.
 Tiles are made solid on worker threads before anything reaches them, and on the spot if something got there first, so
 nothing ever falls through. Raycasts still hit the whole terrain, solid or not, so a long shot hits a far hill.
 
-**Drawing.** The terrain is drawn exactly as before: every tile is sent to the graphics card once, when the terrain is
-first drawn, and its detail levels are chosen on the GPU each frame. Streaming far terrain to the graphics card in
-pieces is planned next.
+**Drawing.** Near the camera a streamed terrain is drawn from its tiles, and further out from the file's
+[coarse copies](#saving): every 2nd sample a little way off, every 4th further, and so on. The graphics card holds about
+the same amount of terrain whatever the size of the world. The whole terrain shows from the very first frame (from the
+coarsest copies), and the detail fills in around the camera, nearest first, as tiles arrive. Up close it draws exactly
+as the same terrain kept whole would, grass included: grass grows only near the camera, where the tiles are. Every view
+(the Scene view, the Game view, a second camera) gets the detail around itself.
 
 ## The budget
 
@@ -42,6 +45,15 @@ pieces is planned next.
 the least recently used ones leave. At 1 m between samples a tile takes about 0.3 MB for its heights and 0.6 MB with
 its paint, so the default keeps a circle about 6 km across (8 km on a server, which reads only heights). Raise it to
 keep more of the world ready; lower it on a small server.
+
+`TerrainStreaming.GpuBudget` (256 MB by default) is the graphics memory a streamed terrain draws from: room for about
+320 tiles or coarse copies, whatever the spacing (a coarse copy takes as much as a tile). The default has room for the
+highest **Detail** on a 4K screen. If the budget is too small for a view, the farthest detail is drawn from coarser
+copies instead: nothing is missing, it's only less sharp. Set it before the terrain is first drawn.
+
+The Game view's **Stats** show both under **Terrain**: **Tiles loaded** (memory) and **Graphics slots** (in use, of how
+many, and how many are on their way). The Scene view's [Streaming overlay](terrain.md#seeing-the-shape) shows which parts are
+drawn from tiles and which from coarse copies.
 
 ## Terrain Streaming Anchor
 
@@ -88,6 +100,8 @@ public sealed class Teleporter : Component
 | `TerrainCollider.CollisionRadius` | Meters around each character where a streamed terrain is solid (160). |
 | `TerrainCollider.SolidTiles` | How many tiles are solid now. |
 | `TerrainStreaming.Budget` | The memory budget for tiles, in bytes. |
+| `TerrainStreaming.GpuBudget` | The graphics memory budget for a streamed terrain's tiles and coarse copies, in bytes. |
+| `TerrainStreaming.GpuSlots` | Graphics slots in use, how many there are, and how many are on their way. |
 | `TerrainStreaming.MemoryBytes`, `TilesLoaded`, `SyncLoads` | What streaming holds now, and how many tiles were read on the spot. |
 
 ## Saving
@@ -98,10 +112,13 @@ end, so a save that's cut short (a crash, a power cut) leaves the terrain as it 
 old copies of tiles, the next save writes it afresh.
 
 Terrain files also keep **coarse copies** of the terrain: every 2nd sample of 2 x 2 tiles, every 4th of 4 x 4 tiles, and
-so on, up to a handful of copies that cover the whole map. They add about a third to the file, and will let far
-terrain be drawn without reading the tiles there.
+so on, up to a handful of copies that cover the whole map. They add about a third to the file, and far
+terrain is drawn from them without reading the tiles there.
 
 Older terrain files open as before (whole) and are saved in the new form the next time you save them.
+
+The coarse copies are made when you save. An edit you haven't saved shows at once up close (on the tiles), and in the
+distance after the next save.
 
 ## Sizes
 

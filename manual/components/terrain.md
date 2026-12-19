@@ -301,6 +301,7 @@ glance whatever the lighting and materials:
 | **Hillshade** | Grey relief shading from a fixed light in the north-west, 45 degrees up, as on a map. Every ridge, gully and brush stroke shows. |
 | **Slope** | Steepness bands over the relief: green below 15 degrees (walkable), yellow to 30, orange to 45, red to 60 and purple above (cliffs). |
 | **Contours** | Lines of equal height over the normal look: thin lines every interval, a bold one every fifth. The interval follows the zoom (1, 2 or 5 times a power of ten meters). |
+| **Streaming** | What a [big terrain](terrain-streaming.md) is drawn from: its own tiles in green, then coarse copies of every 2nd sample in yellow, every 4th in orange, every 8th in red and coarser in purple. A terrain kept whole is all green. |
 
 The dropdown is highlighted while an overlay is on. It is a view setting, saved with the editor layout and never in
 the scene, and the Game view never shows it.

@@ -43,9 +43,9 @@ too; otherwise they are left empty and a warning says so.
 | `--wireframe <mode>` | `off` | `off`, `overlay` (the edges of the visible triangles over the image) or `only` (the edges of every triangle alone, on a dark background). See [Scene view draw modes](../editor/draw-modes.md). |
 | `--anti-aliasing <mode>` | the project's | `none`, `fxaa`, `smaa`, `msaa2x`, `msaa4x`, `msaa8x` or `taa` (see [Graphics settings](../scripting/graphics.md#anti-aliasing)). Without it, the project's **Settings > Graphics** choice, else `msaa4x`. `--aa` for short. |
 | `--soft-shadows <level>` | the project's | How lights with `Soft` shadows draw them: `low`, `medium`, `high` or `raytraced` (see [Graphics settings](../scripting/graphics.md#soft-shadows)). Without it, the project's **Settings > Graphics** choice, else `medium`. |
-| `--terrain <overlay>` | `none` | Draw a terrain overlay: `hillshade`, `slope` or `contours` (see [Terrain](../components/terrain.md#seeing-the-shape)). |
+| `--terrain <overlay>` | `none` | Draw a terrain overlay: `hillshade`, `slope`, `contours` or `streaming` (see [Terrain](../components/terrain.md#seeing-the-shape)). |
 | `--contours <meters>` | from the view | The contour spacing for `--terrain contours`. |
-| `--frames <n>` | `8` | Frames rendered before the image is kept, so anti-aliasing and auto exposure settle. |
+| `--frames <n>` | `8` | Frames rendered before the image is kept, so anti-aliasing and auto exposure settle. A [big terrain](../components/terrain-streaming.md) is also drawn again until its detail around the camera is all in. |
 | `--move <dx,dy,dz>` | | Slide the camera this many meters each frame, still looking the same way, to see how effects that blend frames (anti-aliasing, reflections, fog) hold up in motion. |
 | `--keep <n>` | `1` | Write each of the last `n` frames (`name_1.png` to `name_n.png`) instead of only the last. With `--move`, a short sequence to compare frame by frame. |
 | `--simulate <seconds>` | `0` | Play the scene this long before the picture. |
