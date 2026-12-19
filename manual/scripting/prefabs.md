@@ -23,7 +23,8 @@ changes, so nothing changes in the scene it was made in; other copies start with
 
 ## Placing copies
 
-Drag the prefab from the Assets panel into the **Scene** view (it lands where you drop it) or into the Hierarchy (it
+Drag the prefab from the Assets panel into the **Scene** view (a see-through copy shows where it will land while you
+drag, see [Placing models and prefabs](../editor/scene-view.md#placing-models-and-prefabs)) or into the Hierarchy (it
 goes under the row you drop it on). **Duplicate** (Ctrl+D, or right-click > Duplicate) copies an object, and a copy
 of a prefab copy stays linked. So do **Copy** and **Paste**, also into another scene (see
 [Copying and pasting](../editor/copy-paste.md)).

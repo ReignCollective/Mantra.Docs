@@ -29,6 +29,13 @@ are view settings, saved with the editor's layout, never in the scene.
 | Zoom | The mouse wheel, or Alt + right-drag |
 | Frame the selection | **F** |
 
+## Placing models and prefabs
+
+Drag a model or a prefab from the Assets panel into the Scene view to add it to the scene. While you drag, a
+see-through copy of it stands where it will land (on the surface under the pointer, or on the ground), so you can see
+its size and place before you let go. Drag back out of the view to cancel: the copy goes away and nothing is added.
+There is no copy while the game is playing.
+
 ## Selecting objects
 
 Click an object to select it; Ctrl+click (or Shift+click) adds it to the selection or takes it out. A click selects
