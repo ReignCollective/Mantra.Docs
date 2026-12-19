@@ -234,7 +234,7 @@ public class FairBlaster : NetworkBehaviour
   edges of the map.
 
 Like the [Network Test](networking.md#the-network-test), its scene is saved in `Assets/Scenes` and its prefabs in
-`Assets/Network Load Test`. The **Network Load Test** component on its Network Manager sets the size of the square and
+`Assets/Network Load Test`, only while it's open: they (and the 12 km test's hills) are deleted when it closes. The **Network Load Test** component on its Network Manager sets the size of the square and
 how many people and crates there are. Press **Play** with a few players to walk about in it, or add bots.
 
 ### Bots
