@@ -29,7 +29,7 @@ too; otherwise they are left empty and a warning says so.
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `<scene>` | | A `.scene` file, a scene name in the project's `Assets/Scenes`, or a [built-in test scene](test-scenes.md): `default`, `stress`, `physics`, `characters`, `terrain`, `foliage`. |
+| `<scene>` | | A `.scene` file, a scene name in the project's `Assets/Scenes`, or a [built-in test scene](test-scenes.md): `default`, `stress`, `physics`, `characters`, `terrain`, `foliage`, `lod`. |
 | `--set <key>=<value>` | | Change a built-in scene's setting, such as `--set grass.density=12`. Any number of times. |
 | `--help-scenes` | | List the built-in scenes and their settings. |
 | `--out <file.png>` | the scene's name | Where to write the image. |
@@ -39,7 +39,7 @@ too; otherwise they are left empty and a warning says so.
 | `--fov <degrees>` | `60` | The field of view for `--from`. |
 | `--exposure <ev100>` | the camera's | Override the exposure: a fixed one, also for cameras set to Auto exposure. |
 | `--reflections <method>` | the camera's | The camera's [reflections](../components/reflections.md): `probes`, `screen`, `hybrid` or `rays`. |
-| `--lighting <mode>` | `lit` | `lit`, `unlit`, `headlight` (lit plus a light at the camera) or `lightcount` (the light heat map), `reflections` (where reflections come from) or `rayscene` (the ray scene; see [draw modes](../editor/draw-modes.md#the-ray-scene)). |
+| `--lighting <mode>` | `lit` | `lit`, `unlit`, `headlight` (lit plus a light at the camera) or `lightcount` (the light heat map), `reflections` (where reflections come from), `rayscene` (the ray scene; see [draw modes](../editor/draw-modes.md#the-ray-scene)), `lodlevels` (each object in its [level of detail](../components/level-of-detail.md)'s color) or `normals` (which way surfaces face). |
 | `--wireframe <mode>` | `off` | `off`, `overlay` (the edges of the visible triangles over the image) or `only` (the edges of every triangle alone, on a dark background). See [Scene view draw modes](../editor/draw-modes.md). |
 | `--anti-aliasing <mode>` | the project's | `none`, `fxaa`, `smaa`, `msaa2x`, `msaa4x`, `msaa8x` or `taa` (see [Graphics settings](../scripting/graphics.md#anti-aliasing)). Without it, the project's **Settings > Graphics** choice, else `msaa4x`. `--aa` for short. |
 | `--soft-shadows <level>` | the project's | How lights with `Soft` shadows draw them: `low`, `medium`, `high` or `raytraced` (see [Graphics settings](../scripting/graphics.md#soft-shadows)). Without it, the project's **Settings > Graphics** choice, else `medium`. |

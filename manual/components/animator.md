@@ -41,6 +41,9 @@ The model's import settings are at the top of its Properties:
 | Make Avatar | on | Makes an [avatar](retargeting.md) beside a model with a skeleton when it is imported (once: an avatar it already has is kept). |
 | Key Reduction | on | Drops keys that a straight line between their neighbors already gives (within 0.5 mm, 0.05 degrees and 0.1% scale), so clips take less memory. Off keeps every key as exported. |
 
+The [level of detail](level-of-detail.md#generated-levels) settings (**Generate LODs**, **LOD Levels**, each level's
+size and **Cull Below**) are under them.
+
 Changing a setting reimports the model.
 
 ## Clip files

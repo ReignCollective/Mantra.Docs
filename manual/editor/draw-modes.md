@@ -13,6 +13,8 @@ Game view, Play mode, your built game or the scene file.
 | **Lit + Headlight** | The lit view plus a soft light shining from the Scene view's camera, so you can work in a scene that has no lights yet. |
 | **Light Count** | A heat map of how many point and spot lights reach each part of the view: blue for none, through green and yellow, to red where a pixel reaches the limit. |
 | **Reflections** | A map of where each surface's reflection comes from: one color per method. See [Seeing where reflections come from](#seeing-where-reflections-come-from). |
+| **LOD Levels** | Every object in the color of the [level of detail](../components/level-of-detail.md) it draws: green full detail, then yellow, orange, red, magenta, blue and cyan; grey for objects without levels. Painted foliage too. |
+| **Normals** | Which way every surface faces, as a color (normal maps included): red along X, green up, blue along Z, for the side the camera sees. Useful to check a model's normals and normal maps. |
 | **Ray Scene** | The simplified copy of the scene that ray-traced reflections look into, drawn by tracing rays from the camera. Only on GPUs that can trace rays; see [The ray scene](#the-ray-scene). |
 
 Whenever the dropdown shows anything but **Lit**, it is drawn in the accent color, so a Scene view that does not look

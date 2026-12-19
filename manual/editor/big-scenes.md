@@ -21,6 +21,9 @@ numbers for it.
 Shadows are cached: a lamp's shadow is only drawn again when something within its range moved or changed, and each
 of the sun's cascades only when something in it moved, its area moved, or the sun turned.
 
+Many detailed meshes far from the camera cost triangles they don't need: give them [levels of detail](../components/level-of-detail.md).
+A switch of level updates only that object's draws, and a shadow cascade the object is in is drawn again.
+
 ## Static
 
 The **Static** checkbox at the top of the Properties panel (`IsStatic` in scripts) says an object never moves. Tick
