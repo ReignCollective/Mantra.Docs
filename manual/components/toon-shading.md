@@ -46,13 +46,17 @@ All in the Scene Lighting panel, shown when **Style** is **Toon**. Saved with th
 | **Shade Tint** | blue-grey | The color of the shade. Cool blues and purples read as shadow. |
 | **Shadow Threshold** | 0.5 | Where a soft shadow's edge is cut. Lower makes shadows smaller. |
 | **Shadow Softness** | 0.05 | How soft that cut edge is. |
-| **Highlights** | 0.5 | How bright the flat highlights on smooth surfaces are. 0: none. Rough surfaces (bark, cloth, grass) never get one; metals get theirs in their own color. |
+| **Highlights** | 0.5 | How bright the flat highlights on smooth surfaces are. 0: none. Rough surfaces (bark, cloth) and the ground never get one; metals get theirs in their own color. |
 | **Highlight Size** | 1 | How big the highlights are. They also grow with a material's Roughness. |
-| **Rim** | Off | A band of light along the outlines. **Lit Side**: where the sun or moon lights the surface, in its color. **Everywhere**: all around, in the color of the ambient and baked light. |
+| **Rim** | Off | A band of light along the outlines. **Lit Side**: where the sun or moon lights the surface, in its color. **Everywhere**: all around, in the color of the ambient and baked light. The ground never gets one. |
 | **Rim Width** | 0.2 | How far in from the outline the rim reaches. |
 | **Rim Strength** | 0.5 | How bright the rim is. |
 | **Flat Ambient** | 0.7 | How flat ambient and baked light is: 0 shades by the way a surface faces (as Realistic does), 1 is one even value. |
 | **Falloff Rings** | 0 | Point and spot lights fade with distance in this many flat rings. 0 is smooth. |
+
+The ground (terrain and grass) gets the bands and the shade, but no highlights and no rim. Both depend on the angle a
+surface is seen at: wide ground is seen almost edge-on all the way to the horizon, so a rim would light every far hill,
+and the fine detail of a ground texture would break highlights into flecks.
 
 Toon lighting is brighter on the lit side than Realistic (a lit band is the full light, not a share that falls off
 toward the edge), so a scene switched to Toon may want a little less exposure on its [Camera](camera.md).
@@ -111,7 +115,7 @@ and a lantern), `ink` (the camera's [Ink outlines](ink-outlines.md), on by defau
 comic to dress the Mannequin, the crate and the log in the [custom lighting](custom-lighting.md#built-in-samples)
 samples, or toongraph or comicgraph for the same looks made as [shader graphs](shader-graphs.md#lighting-the-surface-yourself)),
 `outline` (the width of [hull outlines](hull-outlines.md) around the Mannequin, the crate, the log and the rocks; 0,
-the default, draws none), `trees.spacing` and `grass.density`. In the editor, **Debug > New Toon Test** opens it by day; press Play
+the default, draws none), `rim` (off, lit or everywhere), `trees.spacing` and `grass.density`. In the editor, **Debug > New Toon Test** opens it by day; press Play
 to see the Mannequin stand in its idle pose. With `mrender`:
 
 <!-- fragment -->
