@@ -251,6 +251,8 @@ closes. What `Editor` has:
 | `StartPlayer(launch)` | Starts a player of the open project as a program of its own, such as a server with no window or another player's window. See below. |
 | `SaveBeforePlay(needed, reason)` | While `needed()` returns true, **Play** first asks to save unsaved scene changes, giving `reason`. For a plugin whose Play starts players, which load the saved files. |
 | `OpenScene(name)` | Opens a scene from `Assets/Scenes` by its name (without `.scene`), as double-clicking it does: unsaved changes are asked about first. Files the plugin just wrote are picked up first. Returns false while the game plays, or when there's no such scene. |
+| `OpenTestScene(name, files)` | Opens a scene the plugin saved for a test, as `OpenScene` does, but only for as long as it stays open: the project never opens with it later, and when it closes (another scene or project opens, or the editor quits) its file and `files` are deleted, with their `.meta` files and the folders they leave empty. List only the files the plugin wrote for the test, inside `Assets`. If the editor ends without closing the scene, they're deleted the next time the project opens. |
+| `EditWorld` | The world of the scenes open for editing (not the playing game's), to look at what they hold, such as `EditWorld.FindComponent<T>()`. |
 | `AddComponentSection<T>(make)` | Rows in Properties under the fields of every `T` component. `make` builds them for one component and can return a refresh that runs every frame while they show. |
 | `Log`, `LogWarning`, `LogError` | A line in the Console. |
 | `Notify` | A short notice in the status bar. |

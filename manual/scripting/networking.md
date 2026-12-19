@@ -55,6 +55,9 @@ program, which takes a minute or two; the Console says so.
   it, such as a server you started yourself.
 - **Changing them:** the three controls can't change while the game plays. They are saved with the project's
   **Settings > Networking > Testing in the Editor**.
+- **Scenes without networking:** Play only starts a session in a scene that has a **Network Manager** or a
+  **Network Object**. Other scenes, such as the Debug menu's test scenes and benchmarks, just play, with no server and
+  no windows.
 
 ### The Network Test
 
@@ -71,9 +74,10 @@ program, which takes a minute or two; the Console says so.
 - **Network Test Shot** is a Spawnable Prefab: a tracer that flies along the shot and stops at what it hit.
 
 The server and the windows load saved files, so the scene is saved in `Assets/Scenes` as "Network Test" (or
-"Network Test 2" and so on, when the name is taken). Its prefabs are saved in `Assets/Network Test`, where they are
-kept if they're already there. They are your files: change them or delete them as you like. The two components
-aren't in the Add Component menu.
+"Network Test 2" and so on, when the name is taken), and its prefabs in `Assets/Network Test`. They are only there
+while the test is open: when you open another scene, open another project or close the editor, they are deleted, and
+the project never opens with the test scene next time. To keep it, save it under another name with
+**File > Save As**. The two components aren't in the Add Component menu.
 
 ### Stats
 
