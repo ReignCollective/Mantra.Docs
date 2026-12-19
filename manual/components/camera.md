@@ -26,6 +26,7 @@ enable one and disable the others (see the example below).
 | `OrthographicSize` | `float` | `5` | Orthographic only: half the height of the view, in meters. |
 | `NearClip` | `float` | `0.1` | Nothing closer than this is drawn, in meters. |
 | `FarClip` | `float` | `1000` | Nothing further than this is drawn, in meters. |
+| `LodBias` | `float` | `1` | Scales how big objects with [levels of detail](level-of-detail.md) count as in this camera's view, times `Graphics.LodBias`: above 1 keeps detailed levels further away, below 1 switches sooner. Zooming in (a smaller field of view) already keeps detail. |
 | `Priority` | `int` | `0` | When several cameras are on, the game shows the one with the highest priority. |
 | `TargetTexture` | `string` | `""` | A [render texture](render-textures.md) to draw into instead of the screen: a `.rtex` file, or one made in code. A camera with a target is never the game's camera. The **Make Screen** button under the camera makes a texture, a screen material and a screen in one step. |
 
