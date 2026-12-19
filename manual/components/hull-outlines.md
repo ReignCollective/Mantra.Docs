@@ -25,7 +25,9 @@ file.
 | Property | Inspector | Default | Description |
 | --- | --- | --- | --- |
 | `Outline` | **Outline** | `Off` | **Off**: none. **Hull**: the mesh draws a hull outline. |
-| `OutlineWidth` | **Outline Width** | `3` | How wide the line is, in pixels on a view 1080 pixels tall, 0 to 64. It scales with the view's height, so it looks the same on any screen, and it stays the same width near and far. |
+| `OutlineWidth` | **Outline Width** | `3` | How wide the line is, in pixels on a view 1080 pixels tall, 0 to 64. It scales with the view's height, so it looks the same on any screen, and it stays the same width near and far unless it shrinks (below). |
+| `OutlineShrinkStart` | **Outline Shrink Start** | `0` | Meters from the camera: nearer than this the outline is its full width. |
+| `OutlineShrinkEnd` | **Outline Shrink End** | `0` | Meters from the camera where the outline has shrunk to nothing: between the start and this, its width goes down evenly, so a character far away doesn't turn into a dark blob. 0 (or any distance not past the start): it never shrinks. |
 | `OutlineColor` | **Outline Color** | black | The line's color (linear RGB, 0 to 1), shown as it is: no light shades it and the camera's exposure doesn't change it, so a black line stays black by day and by night. Fog fades it like any surface. |
 
 ## How it works

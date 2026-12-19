@@ -37,8 +37,9 @@ In the camera's **Effects** foldout, shown while **Ink Outlines** is on. Saved w
 | `InkCreases` | **Creases** | `1` | How strong the crease lines are, 0 (outlines only) to 1. |
 | `InkCreaseAngle` | **Crease Angle** | `45` | The smallest turn of a surface, in degrees, that draws a crease line. Lower draws more of them. |
 | `InkDepthSensitivity` | **Depth Sensitivity** | `0.5` | How small a gap in depth draws an outline, 0 to 1. Higher outlines an arm in front of a body; lower outlines only whole objects against what is far behind them. |
-| `InkFadeStart` | **Ink Fade Start** | `40` | The distance, in meters, where lines start to thin and fade. |
+| `InkFadeStart` | **Ink Fade Start** | `40` | The distance, in meters, where lines start to thin and fade (or to shrink, with **Ink Shrink**). |
 | `InkFadeEnd` | **Ink Fade End** | `150` | The distance, in meters, beyond which no lines are drawn, so a forest far away does not turn into a smudge of ink. |
+| `InkShrink` | **Ink Shrink** | `false` | How lines go away with distance. Off: from **Ink Fade Start** they thin to half their width and fade out by **Ink Fade End**. On: they shrink evenly from their full width at the start to nothing at the end, and get lighter only once they are thinner than a pixel, so a far object keeps a fine line rather than a faint thick one. |
 
 The Scene view draws the game camera's effects, so it shows the lines too while the game camera has them on.
 
