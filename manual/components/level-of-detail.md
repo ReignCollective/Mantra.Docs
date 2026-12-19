@@ -76,9 +76,10 @@ view's camera toward and away from the object to watch the levels change.
 
 Under the bar is a thin **preview strip** on the same scale, with a tick where each level hands over to the next.
 **Drag along the strip** to see the object at that size on screen: the Scene view moves out (or in) to the distance
-where the object is that big, looking the same way it did. A box is drawn around the object in the color of the level
-drawn, with the size and level written above it, such as "12%: LOD 2" (or "0.4%: Culled"). Watch the levels swap as
-you drag. Let go and the Scene view goes back to where it was.
+where the object is that big, looking the same way it did. A square is drawn over the view, centered on the object
+and as tall as that share of the view's height: that is what the size measures (a ball just around the object, as
+seen on screen). It is in the color of the level drawn, with the size and level written above it, such as "12%: LOD 2"
+(or "0.4%: Culled"). Watch the levels swap as the square crosses each level's size. Let go and the Scene view goes back to where it was.
 
 The preview only moves the view: it never changes the levels or their sizes, so it is safe to drag freely. The strip is
 kept apart from the bar so a preview can't move a divider by accident. An orthographic Scene view previews in
