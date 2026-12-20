@@ -29,6 +29,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Character Controller](character-controller.md) | Walks a player or creature: slopes, steps, platforms, jumping. |
 | [Joints](joints.md) | Fixed, Ball, Hinge, Slider and Distance joints between Rigidbodies. |
 | [Motion Path](motion-path.md) | Moves an object along a smooth path of nodes; camera fly-throughs. Includes Path Node. |
+| [Spline](spline.md) | Smooth curves through points drawn in the Scene view, with a width, depth and speed at each point: rivers, roads, fences. |
 | [Probe Volume and Reflection Probe](probes.md) | Baked bounce light and reflections. |
 | [Audio Source and Audio Listener](audio.md) | Sound: clips (WAV, Ogg, MP3), positioned and flat sources, mixer groups, the listener. |
 | [Acoustics](acoustics.md) | Optional: sound traced through colliders, muffled behind walls by each collider's acoustic material. |
@@ -59,7 +60,7 @@ light.Type = LightType.Point;
 ```
 
 Right click in the Hierarchy for ready-made objects: **Create 3D Object** (Cube, Sphere, Floor, [Mannequin](mannequin.md), Terrain), **Create Camera**,
-**Create Lighting** (Directional Light, Point Light, Spot Light, Light Probe Volume, Reflection Probe), **Create UI** (Canvas, Panel, Image, Text, Button, Toggle, Toggle Group, Slider, Progress Bar) and **Create Motion Path**. For anything else, **Create Empty** and add the
+**Create Lighting** (Directional Light, Point Light, Spot Light, Light Probe Volume, Reflection Probe), **Create UI** (Canvas, Panel, Image, Text, Button, Toggle, Toggle Group, Slider, Progress Bar), **Create Motion Path** and **Create Spline**. For anything else, **Create Empty** and add the
 components. Right-clicking an object makes the new one its child; right-clicking the empty space below the
 objects puts it at the top level. The **New** button at the left of the Hierarchy's toolbar opens the same Create
 items and always puts the new object at the top level, for when the list is too full to leave empty space to click.

@@ -72,6 +72,8 @@
   href: joints.md
 - name: Motion Path
   href: motion-path.md
+- name: Spline
+  href: spline.md
 - name: Probe Volume and Reflection Probe
   href: probes.md
 - name: Audio Source and Audio Listener
