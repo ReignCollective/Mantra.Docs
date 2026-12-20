@@ -120,6 +120,9 @@ is a fraction of a millisecond.
   squared. The defaults are a good balance; check the profiler's **Foliage.Instances** and **Foliage.Triangles**
   counters, and the GPU passes **GPU.Foliage.Scatter**, **Prepass**, **Forward** and **Shadows**, as you change them.
 - Grass shadows are off by default. Turning them on for a dense layer can cost as much as drawing the grass again.
+- One view holds up to 4 million plants, counting the camera and every shadow cascade. Placed objects only take room
+  for what is in view, so even millions of painted trees rarely come close. If a view would need more, the farthest
+  plants are left out first, and the profiler's **Foliage.Dropped** counter says how many.
 
 ## How foliage is stored
 
