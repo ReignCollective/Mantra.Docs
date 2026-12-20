@@ -44,6 +44,7 @@ line. Every stroke is one step of Edit > Undo.
 | --- | --- | --- |
 | **Scale** | 0.8 to 1.2 / 0.75 to 1.3 | Each plant's size is picked between these (1 is the prefab's own size). |
 | **Distance** | 80 m / 1,500 m | How far away the layer is drawn. Grass thins out with distance, the plants left drawn a little wider so the field looks as full, and shrinks away over the last part, so nothing pops. |
+| **Cards** (objects) | 0 m | How far the last level of a prefab with levels of detail (usually its card) still draws. Past **Distance** only that level draws, out to this distance. 0 draws nothing past **Distance**. See [Far forests with cards](#far-forests-with-cards). |
 | **Wind** | 1 / 0.25 | How much it sways. Gusts roll across the field as waves; each plant also flutters on its own. |
 | **Glow** (grass) | 0.5 | How much sunlight shines through the blades when you look toward the sun. |
 | **Variety** | 0.35 / 0.25 | Patches of drier and greener plants across the field. |
@@ -88,6 +89,17 @@ Differences from objects placed in the scene:
 
 The Scene view's **LOD Levels** draw mode colors painted plants by the level they draw.
 
+### Far forests with cards
+
+A forest that should cover the far ridges needs a long **Distance**, but its mesh levels don't need to go that far:
+from a kilometer away every tree is a card anyway. Set **Distance** to where the mesh levels should stop and
+**Cards** to how far the forest should reach, for example 1,500 m and 6,000 m. Inside **Distance** the levels are
+picked by size on screen as usual; past it only the last level draws, and it shrinks away over the last tenth of
+**Cards**. Prefabs without levels stop at **Distance**.
+
+A baked card has no size of its own in the LOD Group, so it is never culled for being small. Give it a size to thin
+out the farthest trees: a tree smaller on screen than its last level's size isn't drawn, near or far.
+
 ## Performance
 
 Foliage is drawn entirely by the GPU: compute shaders scatter the grass, cull everything to the camera and to each
@@ -120,6 +132,7 @@ In the terrain's file, per tile:
 | `TerrainData.RemoveFoliageLayer(id)` | Removes a layer and everything painted with it. |
 | `TerrainData.FoliageLayers`, `GetFoliageLayer(id)` | The layers. |
 | `TerrainData.MarkFoliageLayersChanged()` | Call after changing a layer's settings. |
+| `FoliageLayer.DrawDistance`, `CardDistance` | How far the layer draws, and how far its prefabs' last level draws past that (0: no further). |
 | `TerrainData.GetDensity(layer, x, z)`, `SetDensity(layer, x, z, value)` | A grass layer's density (0 to 1) at a point, in the terrain's own space. |
 | `TerrainData.FillDensityFromPaint(layer, paintLayer, threshold)` | Grass everywhere from a paint layer (the **Follow** button). |
 | `TerrainData.AddInstance(layer, prefab, x, z, scale, yaw)` | Places one object. |
