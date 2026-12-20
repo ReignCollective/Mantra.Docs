@@ -28,9 +28,9 @@ loud read about the same LUFS, whatever their peaks.
 Import settings are saved in the file's `.meta` file. Files with more than two channels play as stereo.
 
 The engine also has a few built-in clips, made when first used, for prototypes and tests: `BuiltinAudioClips.Tone`,
-`BuiltinAudioClips.Noise`, `BuiltinAudioClips.Blip`, `BuiltinAudioClips.Music` (a 4 second plucked tune that loops)
-and `BuiltinAudioClips.Birds` (8 seconds of breeze and birdsong that loops). They are made in code, so they are free
-to use anywhere.
+`BuiltinAudioClips.Noise`, `BuiltinAudioClips.Blip`, `BuiltinAudioClips.Music` (a 4 second plucked tune that loops),
+`BuiltinAudioClips.Birds` (8 seconds of breeze and birdsong that loops) and `BuiltinAudioClips.River` (6 seconds of
+rushing, bubbling water that loops). They are made in code, so they are free to use anywhere.
 
 ## Audio Source
 
@@ -51,6 +51,8 @@ positioned source is selected, the Scene view draws its **Max Distance** as a sp
 | `MaxDistance` | `float` | `50` | Silent beyond this, in meters. Never less than `MinDistance`. |
 | `Rolloff` | `AudioRolloff` | `Inverse` | `Inverse`: like real sound, half as loud each time the distance doubles past `MinDistance`, eased to exactly silent at `MaxDistance`. `Linear`: a straight line from full volume at `MinDistance` to silent at `MaxDistance`. |
 | `Doppler` | `float` | `1` | How strongly motion bends its pitch, times the project's Doppler Scale. 0 turns it off. |
+| `AlongSpline` | `AudioAlongSpline` | `Off` | `Off`: heard from the GameObject. `NearestPoint`: heard from the point of the [Spline](spline.md) on the same object nearest the listener, as far to the side as the curve's Width reaches, so one looping source covers a whole river, road or shoreline. On a [River](water.md#rivers) it is the nearest point of the water. See [Sound along a river](#sound-along-a-river). |
+| `LoudnessFromRapids` | `float` | `0.5` | With **Along Spline** on a River: how much quieter it is where the river runs level than over rapids. 0 the same everywhere, 1 silent where it is level. 0 to 1. |
 | `Spread` | `float` | `0` | Degrees the sound spreads over: 0 pans fully to one side, 360 is the same in both ears. Use it for big or nearby sources (a waterfall). |
 | `Acoustics` | `bool` | `true` | When [Acoustics](acoustics.md) is on, walls between it and the listener muffle it. Off: always heard clearly. |
 | `SourceRadius` | `float` | `0.5` | Under **Advanced**. How big the sound is for [Acoustics](acoustics.md), in meters. |
@@ -70,7 +72,22 @@ Sounds behind the listener lose a little treble, which helps tell front from bac
 | `IsPaused` | Whether it was paused with `Pause()`. |
 | `Time` | Seconds into the clip. Setting it while playing jumps there. |
 | `Occlusion` | What [Acoustics](acoustics.md) lets through right now, per band (X low, Y mid, Z high): 1 when nothing is in the way. |
+| `HeardFrom(listener)` | Where a listener at that point hears it from: the GameObject's position, or the nearest point along its Spline. |
 | `LoadedClip` | The clip as loaded (`AudioClip`: `Length`, `Channels`, `SampleRate`, `IsStreamed`), or null when none is set or it is missing. |
+
+### Sound along a river
+
+A river, a road or a long shoreline is one sound heard from wherever it is nearest, not from one point. Put an Audio
+Source on the object that has the [Spline](spline.md) (a River's Water object), give it a looping clip, and set
+**Along Spline** to **Nearest Point**. The sound then comes from the point of the curve nearest the listener (on a
+River, the nearest point of its water), so it is heard all along the river and never from its middle far away. Set
+**Max Distance** to how far from the water it should still be heard.
+
+On a River, **Loudness From Rapids** makes it louder over rapids and quieter where it runs level, from the River's own
+**Rapids Slope**. The Scene view draws a selected source's spheres around the point nearest the Scene view's camera.
+
+The sound comes from one point at a time, so a listener between two branches of a river hears the nearer one. For a
+loud waterfall that should carry farther than the rest of the river, add a separate source there.
 
 ## Audio Listener
 

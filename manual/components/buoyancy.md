@@ -8,6 +8,13 @@ The body is split into a few blocks, made from the bounds of the colliders on it
 drag, at the block's own place. So a body floats as deep as its density says, tips back upright when it is pushed over,
 and rocks with the waves under it. It runs in the physics fixed step, and only while the game plays.
 
+Moving water carries it: a [River](water.md#rivers), or a lake or sea with a **Current**. Each block is dragged toward
+the water's own speed where that block is (by **Current Drag**), so a crate drifts downstream, and a log swings round
+where one end is in faster water than the other (near a bank, or in a bend).
+
+When a body with Buoyancy is selected, the Scene view draws its floating volume as a box and a small cross at the
+middle of each block, where the water pushes it.
+
 ## Properties
 
 | Property | Type | Default | Description |
@@ -15,9 +22,16 @@ and rocks with the waves under it. It runs in the physics fixed step, and only w
 | `Density` | `float` | `0.5` | The body's weight against as much water. `0.5` floats half under, `0.25` a quarter under, `1` hangs just under the surface, above `1` sinks (slowly, held back by the drag). 0.05 to 10. |
 | `Drag` | `float` | `1` | How strongly the water slows the body moving through it, per second, by how much of it is under. It also takes the swing out of its bobbing: with more, it settles in fewer bobs. 0 to 20. |
 | `AngularDrag` | `float` | `1` | How strongly the water slows the body spinning, per second. 0 to 20. |
+| `CurrentDrag` | `float` | `0.5` | How much moving water carries the body: 0 not at all, 1 at the water's own speed (as fast as **Drag** lets it catch up). At 0.5 a crate drifts at about half the river's speed. 0 to 1. |
 | `Resolution` | `int` | `2` | Blocks along each side: 1 (one block: it floats, but never tips back upright) to 5. 2 (8 blocks) suits most things; a long boat may want 3 or 4. *Advanced.* |
 | `Size` | `Vector3` | `0, 0, 0` | The floating volume's size in the object's own space. Zero: the colliders' bounds. *Advanced.* |
 | `Center` | `Vector3` | `0, 0, 0` | The floating volume's center in the object's own space, when **Size** is set. *Advanced.* |
+
+### Methods
+
+| Method | Description |
+| --- | --- |
+| `GetFloatVolume()` | The volume that floats, in the object's own space: `(Center, Size)`. **Size** and **Center** when set, otherwise the colliders' bounds, otherwise a 1 m cube. |
 
 ### At run time (not saved)
 
