@@ -78,7 +78,8 @@ clamped, and so on.
   at **Low** it stops growing early, so big lights look less soft than they should, and at **Ray Traced** the soft
   shadows of the sun and of the four lamps that cover the most of the view are traced with rays. **Debug > New Soft Shadows Test**
   (`softshadows` in the [test scenes](../tools/test-scenes.md)) shows it on a pole, a table and a shelf.
-- A directional light's shadows reach `ShadowDistance` meters from the camera, 100 by default. Past it the light is
+- A directional light's shadows reach `ShadowDistance` meters from the camera, 100 by default: in every direction, or
+  straight ahead for a camera whose [Far Clip Shape](camera.md#round-or-flat-far-end) is Flat. Past it the light is
   not shadowed at all, so the far end of a very large hall is lit as if it had no roof: set the distance to the
   longest view. The same four cascades cover the whole distance, so a longer one makes the shadows near the camera a
   little coarser.
