@@ -66,8 +66,16 @@ has none (or press **Add River Curve**); then press **Edit Spline** (or `P`) and
 - **Rapids**: where the surface drops steeply (more than **Rapids Slope**), it foams white (**Rapids Foam**).
 - **Edge Overlap** pushes the water out this many meters past each point's width, under the banks, so its edge ends
   where the ground hides it. On the inside of a tight bend it stops short, so the two sides never cross.
-- **Several curves** make several rivers in one object (a river and its tributaries). Each curve's open ends fade out
-  over about its width, so a stream that ends inside a bigger river blends into it.
+- **Tributaries**: several curves make several rivers in one object. A curve whose end lies in another curve's water
+  (a stream that ends inside a bigger river) joins it there: its surface comes down to the bigger river's level, it
+  stays whole up to the river's edge, then fades out across the river. Put the stream's last point a little way into
+  the river.
+- **Ends**: what an open end that is not in another curve does. `Fade` (the default): it fades out over about its
+  width where it is, for a river that runs out of sight or into the ground. `Into Water`: where an end lies in another
+  water (a lake, the sea, another River object), it comes down to that water's level and fades out across it, the same
+  way a tributary joins. Put the last point in the lake; the river follows the lake if the lake moves or its level
+  changes.
+- **Reverse** flows the other way, from each curve's last point to its first, without moving any points.
 
 The thin white shoreline line the Scene view draws for a selected water follows a river's banks too.
 
@@ -84,6 +92,8 @@ The thin white shoreline line the Scene view draws for a selected water follows 
 | **Speed From Slope** | `0.5` | River only. How much faster it runs where it drops: 0 the same everywhere, 1 up to five times as fast (where it drops 5 cm or more for every meter along). |
 | **Rapids Foam** | `0.5` | River only. How white the water gets where it drops steeply: 0 to 1. |
 | **Rapids Slope** | `0.05` | River only. How steep a drop starts to foam, in meters down for every meter along (0.05 is 5%); it is all white water from about twice that. |
+| **Ends** | `Fade` | River only. `Fade`: open ends fade out over about the river's width. `Into Water`: an end that lies in another water comes down to its level and fades out across it (see [Rivers](#rivers)). |
+| **Reverse** | off | River only. Flows from each curve's last point to its first. |
 | **Preset** | `Lake` | Fills in the settings below with the look of a kind of water (see [Presets](#presets)). Changing any of them makes it `Custom`. |
 | **Water Color** | blue-green | The color the water takes where it is deep. It is the color the water scatters, lit by the scene's light (like fog), not a light of its own. |
 | **Clarity** | `6` | How far you can see into the water, in meters, before it is mostly its own color. Red fades first, then green, then blue, so shallow water is clear and deep water takes its color. |
@@ -313,6 +323,15 @@ under the surface are drawn before it and show through it, absorbed with what is
 else is drawn after it, so smoke, glass and holograms above the water are never covered by it. Water does not write
 depth, and it casts no shadows.
 
+## Where waters overlap
+
+Where two waters overlap (a stream joining a river, a river running into a lake, two Rectangles side by side), each
+pixel shows only the front-most water that covers it, so the overlap is never darker or brighter than either water
+alone. A water's fading edge or end is the exception: it is drawn over the water under it, so a stream blends into the
+river it joins. When waters that may overlap are in view (their areas meet and their surfaces are within a meter of
+each other in height, or a River has a tributary), a small extra pass finds the front-most one; the profiler shows it
+as `GPU.WaterFront`. Other waters cost nothing extra.
+
 ## Draw modes
 
 In the Scene view's **Unlit** draw mode water shows as its flat Water Color; **Wireframe** shows the grid it is drawn
@@ -325,5 +344,3 @@ with.
 - The waves push nothing sideways: floating things bob and tip with them but do not drift.
 - No waterfalls yet: a river runs down slopes, but a sheer drop needs a waterfall, which is still to come.
 - An Outline is flat: water at different heights (stepped terraces) needs one Water per height.
-- Where a stream joins a river, or a river ends in a lake, the two waters both draw over the overlap; Edge Overlap and
-  the fading open ends hide most of it, but the meeting can still show a seam.
