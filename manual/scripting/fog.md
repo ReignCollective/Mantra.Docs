@@ -29,6 +29,17 @@ There are two kinds of fog, chosen with **Mode**:
 | End Distance | `EndDistance` | `300` | Linear fog: where the fog is complete, in meters. |
 | Max Opacity | `MaxOpacity` | `1` | The most the fog can hide, 0 to 1. Below 1, even the far distance and the sky show faintly through it. |
 | Fog Background | `FogBackground` | on | Fogs the sky or background color too, as if it were at the camera's far clip. |
+| Horizon Fade | `HorizonFade` | `0` | With Fog Background on: how far above the horizon, in degrees, the fog reaches into the sky. 0 fogs the whole sky. |
+
+### Fog only at the horizon
+
+With **Fog Background** on, simple fog normally covers the whole sky in its color. Set **Horizon Fade** to an angle
+(10 to 20 degrees looks like haze) and the fog is as thick as it gets at the horizon and below it, then fades out up
+to that angle, so the sky above stays clear while far hills melt into the haze.
+
+This also matters when the camera is high up over a terrain: past the terrain's far edge it sees the lower half of
+the sky, which is dark ground in the built-in sky. Horizon Fade covers that band in fog. Lit fog does the same with
+its **Height Falloff**.
 
 The three falloffs, for a distance *d* past the start distance:
 
@@ -154,7 +165,7 @@ fog.EndDistance = 150f;
 
 | Member of `FogSettings` | What it is |
 | --- | --- |
-| `Enabled`, `Mode`, `Color`, `Falloff`, `Density`, `StartDistance`, `EndDistance`, `MaxOpacity`, `FogBackground` | The simple fog settings above (lit fog uses all but `Falloff` and `EndDistance`). |
+| `Enabled`, `Mode`, `Color`, `Falloff`, `Density`, `StartDistance`, `EndDistance`, `MaxOpacity`, `FogBackground`, `HorizonFade` | The simple fog settings above (lit fog uses all but `Falloff`, `EndDistance` and `HorizonFade`). |
 | `Intensity`, `HeightFalloff`, `BaseHeight`, `LightGlow`, `LocalLights`, `LightShafts`, `Noise`, `NoiseSize`, `Wind`, `VolumeDistance` | The lit fog settings above. |
 | `IsVisible` | True when the fog is enabled and can be seen. |
 | `GivesLight` | True for simple fog that shows and is not black (it adds its color to the image). |
