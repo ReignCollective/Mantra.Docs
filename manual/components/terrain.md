@@ -18,7 +18,8 @@ Collider, centered on the parent (or the world origin).
 
 Select a terrain and the Scene view shows the **Terrain Tools** panel, floating at its top left. From top to bottom it
 holds the tool list, the **Add / Remove Tiles** button, the brush's **Size**, **Strength** and **Soft**, and under a line
-the picked tool's own settings. Drag the panel's title to move it out of the way.
+the picked tool's own settings. Drag the panel's title to move it out of the way. Like the Scene view's other floating
+buttons, it fades out while the pointer rests and comes back as soon as the pointer moves over the view.
 
 Pick a tool, then press and drag on the ground. A ring
 follows the pointer: the outer ring is the brush's reach, the inner one its full-strength middle (it grows as **Soft** goes down). Its color says what a
@@ -27,6 +28,13 @@ when Shift smooths.
 
 Under the Terrain component's header, the Properties panel says what its file holds: how many tiles, the area they
 cover, the sample spacing and the lowest and highest ground. It follows your edits as you sculpt.
+
+The rest of the component is grouped in foldouts:
+
+- **Terrain Layers**: the four paint layers, each a foldout of its own with its **Material**, **Color** and **Size**,
+  then **Use Built-ins** (the `BuiltinSurfaces` property below).
+- **Foliage**: the terrain's grass and tree layers, their prefabs and settings. See [Foliage](foliage.md).
+- **Rendering**: **Cast Shadows**, **Ink** and **Detail**.
 
 | Tool | What it does |
 | --- | --- |
@@ -220,7 +228,7 @@ the rest is read from the file as they travel. See [Big terrains (streaming)](te
 | `Layer1Size` .. `Layer4Size` | `float` | 4, 8, 4, 8 | How many meters the layer's textures span before they repeat. |
 | `CastShadows` | `bool` | `true` | Whether the terrain casts shadows from the sun. Its shadow is kept from frame to frame like a still object's: a camera that moves does not draw the sun's cascades again until their areas move. |
 | `Ink` | `InkLines` | `Outline` | Which ink lines the terrain draws when the camera has Ink Outlines on: by default its outline (hills against the sky and what is behind them), without creases. See [Ink outlines](ink-outlines.md). |
-| `Detail` | `float` (advanced) | `1` | How far each detail level reaches: 1 is the least detail that still blends seamlessly, 2 keeps full detail twice as far. Clamped to 1..4. |
+| `Detail` | `float` | `1` | How far each detail level reaches: 1 is the least detail that still blends seamlessly, 2 keeps full detail twice as far. Clamped to 1..4. |
 
 Only the GameObject's **position** places the terrain. A terrain is never rotated or scaled, so its heights stay in
 meters and its grid lines up with the world. The first sample of tile (0, 0) sits at the object's position.
