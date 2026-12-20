@@ -25,7 +25,8 @@ enable one and disable the others (see the example below).
 | `FieldOfViewDegrees` | `float` | `60` | Perspective only: the vertical field of view. The horizontal one follows from the aspect ratio. |
 | `OrthographicSize` | `float` | `5` | Orthographic only: half the height of the view, in meters. |
 | `NearClip` | `float` | `0.1` | Nothing closer than this is drawn, in meters. |
-| `FarClip` | `float` | `1000` | Nothing further than this is drawn, in meters. |
+| `FarClip` | `float` | `1000` | Nothing further than this is drawn, in meters: in every direction, or straight ahead (see `FarClipShape`). |
+| `FarClipShape` | `FarClipShape` | `Round` | Perspective only: `Round` ends the view `FarClip` from the camera in every direction, so the edges of the screen reach exactly as far as the middle and nothing appears or disappears as the camera turns. `Flat` ends it on a flat plane `FarClip` ahead, so the edges reach further than the middle. Sun shadows end at the light's Shadow Distance the same way. See [Round or flat far end](#round-or-flat-far-end). |
 | `LodBias` | `float` | `1` | Scales how big objects with [levels of detail](level-of-detail.md) count as in this camera's view, times `Graphics.LodBias`: above 1 keeps detailed levels further away, below 1 switches sooner. Zooming in (a smaller field of view) already keeps detail. |
 | `Priority` | `int` | `0` | When several cameras are on, the game shows the one with the highest priority. |
 | `TargetTexture` | `string` | `""` | A [render texture](render-textures.md) to draw into instead of the screen: a `.rtex` file, or one made in code. A camera with a target is never the game's camera. The **Make Screen** button under the camera makes a texture, a screen material and a screen in one step. |
@@ -97,6 +98,28 @@ a camera property: it is one setting for the whole game, in **Settings > Graphic
 | `SpriteAtScreenPoint(Vector2 screenPoint, Func<SpriteRenderer, bool>? accept = null)` | The [sprite](sprite-renderer.md#clicking-sprites) drawn on top under a point on the screen, or `null`. `accept` skips sprites (the ray goes on through them). |
 | `ViewportPointToRay(Vector2 viewportPoint)` | The ray through a point given as a fraction of the screen: `(0.5, 0.5)` is the middle. |
 | `ResetExposure()` | Auto exposure jumps straight to what it measures at the next frame instead of easing there: call it after a teleport or a cut. Switching the game to another camera does this by itself. |
+
+## Round or flat far end
+
+A camera's view is a pyramid that widens away from it. Where it ends decides how far you see at the edges of the
+screen compared to the middle:
+
+- **Round** (the default): the view ends on a sphere `FarClip` from the camera. Everything closer than that is drawn,
+  wherever it is on screen, and nothing further is. Turning the camera never makes something appear or disappear,
+  and on flat ground the far end shows as a gentle arc.
+- **Flat**: the view ends on a flat plane `FarClip` ahead. Things off to the sides can be further away than that and
+  still be drawn: at a 60 degree field of view on a 16:9 screen, about 1.4 times `FarClip` at the left and right
+  edges and 1.5 times in the corners. Turn toward something at the edge and it can disappear.
+
+The middle of the screen reaches `FarClip` either way, so switching a camera to Round only shortens what it sees
+at the edges. To see as far at the edges as before, raise `FarClip`.
+
+The sun's shadows follow the camera's shape: with Round they end at the light's
+[Shadow Distance](light.md) from the camera in every direction, with Flat at that depth straight ahead.
+
+Cameras in scenes saved before this setting existed are Round. An orthographic camera always ends flat. The Scene
+view's camera is Round. Round costs next to nothing: objects wholly past the far end are left out before they are
+drawn, and only the few that cross it are drawn with a cut.
 
 ## Notes
 
