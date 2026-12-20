@@ -79,6 +79,45 @@ has none (or press **Add River Curve**); then press **Edit Spline** (or `P`) and
 
 The thin white shoreline line the Scene view draws for a selected water follows a river's banks too.
 
+### Currents
+
+Moving water pushes things along. A River flows by itself; a Rectangle, Outline or Ocean can have a **Current** too
+(**Current Speed** and **Current Direction**), for a lake's outflow, a tidal channel or a sea current. Its ripples and
+foam drift with it, and the Scene view draws a selected water's current as an arrow.
+
+- Floating bodies drift with it: [Buoyancy](buoyancy.md)'s **Current Drag** says how much (0.5 by default: a crate
+  drifts at about half the river's speed). A log swings round where one end is in faster water than the other.
+- Swimmers: Mantra has no built-in swimming, but `Water.CurrentAt(point)` is the current wherever a point is in water
+  (zero elsewhere). Add it to how a character moves while it is in the water:
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// A swimmer the river carries along: its own stroke plus the current where it is.
+public class Swimmer : Component
+{
+    public float Speed = 2f;
+
+    protected override void FixedUpdate()
+    {
+        CharacterController controller = GameObject.GetComponent<CharacterController>()!;
+        Vector2 input = Input.Action("Move").ReadVec2();
+        var stroke = new Vector3(input.X, 0f, input.Y) * Speed;
+        controller.Move(stroke + Water.CurrentAt(controller.Position));
+    }
+}
+```
+
+- `SampleFlow(point)` gives one water's current: for a River, downstream at the speed its ripples move (faster where
+  it drops, slower toward the banks, easing out at its ends); zero outside the water.
+- A river's sound: put an [Audio Source](audio.md#sound-along-a-river) on the River with **Along Spline** set to
+  **Nearest Point**, and one looping sound is heard all along it, louder over rapids. The built-in
+  `BuiltinAudioClips.River` is a sound to start with.
+
+The current never changes over time and is worked out from the water's settings alone, so in a networked game the
+server and every player agree on it without sending anything.
+
 ### Fitting a river to the ground
 
 Two buttons under a River's settings shape the river and the terrain to each other. Each is one undo step, and both can
@@ -114,79 +153,86 @@ reaches a cell another curve already took (where it ends, inside that river) or 
 cells become one point, and points keep the generator's levels (Locked, so Fit to Terrain leaves them).
 
 ```csharp
+using System.Numerics;
+using Mantra.Engine;
+
 public readonly record struct RiverCell(float X, float Z, float Width, float Depth, float Level);
 
-public static List<List<SplinePoint>> TraceRivers(IReadOnlyList<RiverCell> cells, float cellSize, int keepEvery = 4)
+public static class RiverNetworks
 {
-    var byCell = new Dictionary<(int, int), int>();
-    for (int i = 0; i < cells.Count; i++)
-        byCell[((int)MathF.Round(cells[i].X / cellSize), (int)MathF.Round(cells[i].Z / cellSize))] = i;
-
-    // Where each cell's water goes: its lowest river neighbour, if lower than itself.
-    var next = new int[cells.Count];
-    var fedBy = new int[cells.Count];
-    foreach (((int x, int z), int i) in byCell)
+    public static List<List<SplinePoint>> TraceRivers(IReadOnlyList<RiverCell> cells, float cellSize, int keepEvery = 4)
     {
-        next[i] = -1;
-        float lowest = cells[i].Level;
-        for (int dz = -1; dz <= 1; dz++)
-            for (int dx = -1; dx <= 1; dx++)
-                if ((dx, dz) != (0, 0) && byCell.TryGetValue((x + dx, z + dz), out int j) && cells[j].Level < lowest)
-                {
-                    lowest = cells[j].Level;
-                    next[i] = j;
-                }
-        if (next[i] >= 0)
-            fedBy[next[i]]++;
-    }
+        var byCell = new Dictionary<(int, int), int>();
+        for (int i = 0; i < cells.Count; i++)
+            byCell[((int)MathF.Round(cells[i].X / cellSize), (int)MathF.Round(cells[i].Z / cellSize))] = i;
 
-    // The biggest rivers first (the widest at their mouth), so a main river stays one curve and its tributaries end in it.
-    var taken = new bool[cells.Count];
-    var curves = new List<List<SplinePoint>>();
-    IEnumerable<int> sources = Enumerable.Range(0, cells.Count).Where(i => fedBy[i] == 0)
-        .OrderByDescending(i => Mouth(i).Width);
-    foreach (int source in sources)
-    {
-        var path = new List<int>();
-        int at = source;
-        while (at >= 0 && !taken[at])
+        // Where each cell's water goes: its lowest river neighbour, if lower than itself.
+        var next = new int[cells.Count];
+        var fedBy = new int[cells.Count];
+        foreach (((int x, int z), int i) in byCell)
         {
-            taken[at] = true;
-            path.Add(at);
-            at = next[at];
+            next[i] = -1;
+            float lowest = cells[i].Level;
+            for (int dz = -1; dz <= 1; dz++)
+                for (int dx = -1; dx <= 1; dx++)
+                    if ((dx, dz) != (0, 0) && byCell.TryGetValue((x + dx, z + dz), out int j) && cells[j].Level < lowest)
+                    {
+                        lowest = cells[j].Level;
+                        next[i] = j;
+                    }
+            if (next[i] >= 0)
+                fedBy[next[i]]++;
         }
-        if (at >= 0)
-            path.Add(at);   // the cell of the river it joins: the curve ends inside it
-        if (path.Count < 2)
-            continue;
 
-        var points = new List<SplinePoint>();
-        for (int k = 0; k < path.Count; k++)
+        // The biggest rivers first (the widest at their mouth), so a main river stays one curve and its tributaries end in it.
+        var taken = new bool[cells.Count];
+        var curves = new List<List<SplinePoint>>();
+        IEnumerable<int> sources = Enumerable.Range(0, cells.Count).Where(i => fedBy[i] == 0)
+            .OrderByDescending(i => Mouth(i).Width);
+        foreach (int source in sources)
         {
-            if (k % keepEvery != 0 && k != path.Count - 1)
+            var path = new List<int>();
+            int at = source;
+            while (at >= 0 && !taken[at])
+            {
+                taken[at] = true;
+                path.Add(at);
+                at = next[at];
+            }
+            if (at >= 0)
+                path.Add(at);   // the cell of the river it joins: the curve ends inside it
+            if (path.Count < 2)
                 continue;
-            RiverCell c = cells[path[k]];
-            points.Add(new SplinePoint(new Vector3(c.X, c.Level, c.Z), c.Width, c.Depth, Locked: true));
-        }
-        curves.Add(points);
-    }
-    return curves;
 
-    RiverCell Mouth(int i)
-    {
-        int guard = 0;
-        while (next[i] >= 0 && guard++ < cells.Count)
-            i = next[i];
-        return cells[i];
+            var points = new List<SplinePoint>();
+            for (int k = 0; k < path.Count; k++)
+            {
+                if (k % keepEvery != 0 && k != path.Count - 1)
+                    continue;
+                RiverCell c = cells[path[k]];
+                points.Add(new SplinePoint(new Vector3(c.X, c.Level, c.Z), c.Width, c.Depth, Locked: true));
+            }
+            curves.Add(points);
+        }
+        return curves;
+
+        RiverCell Mouth(int i)
+        {
+            int guard = 0;
+            while (next[i] >= 0 && guard++ < cells.Count)
+                i = next[i];
+            return cells[i];
+        }
     }
 }
 ```
 
 Then, on an object at the origin:
 
+<!-- fragment -->
 ```csharp
-Water rivers = GetComponent<Water>()!;
-rivers.SetRiver(TraceRivers(cells, cellSize));
+Water rivers = GameObject.GetComponent<Water>()!;
+rivers.SetRiver(RiverNetworks.TraceRivers(cells, cellSize));
 rivers.CarveTerrain();   // every terrain in the scene; or pass one Terrain
 ```
 
@@ -203,6 +249,8 @@ rivers into a few objects if you want to carve or edit regions apart.
 | **Depth** | `10` | Rectangle and Outline. How deep the body of water is, in meters. Where nothing solid is under the surface (a pool floating in the air), the water is this deep. |
 | **Edge Foam** | `0` | Outline only. Meters. A band of foam along the outline's edge, for water against a wall or a quay where there is no shallow shore to foam. 0 is none. |
 | **Edge Overlap** | `1` | Outline and River. Meters. How far **Fit to Shore** pushes an Outline's edge out under the banks, and how far a River reaches past its points' widths. |
+| **Current Speed** | `0` | Rectangle, Outline and Ocean. Meters per second a current moves the water (see [Currents](#currents)): its ripples and foam drift with it, and it carries floating bodies. 0 is still water. |
+| **Current Direction** | `0` | Rectangle, Outline and Ocean. Degrees around +Y the current runs: 0 toward +X, 90 toward +Z. |
 | **Flow Speed** | `1.5` | River only. Meters per second the surface moves downstream (times each point's Speed). 0 is still. |
 | **Speed From Slope** | `0.5` | River only. How much faster it runs where it drops: 0 the same everywhere, 1 up to five times as fast (where it drops 5 cm or more for every meter along). |
 | **Rapids Foam** | `0.5` | River only. How white the water gets where it drops steeply: 0 to 1. |
@@ -321,6 +369,8 @@ public class Bob : Component
 | `SampleNormal(x, z)` | The surface's normal there. |
 | `Contains(point)` | Whether a world point is in this water: under its surface (waves included) and, for a Rectangle or an Outline, inside it and no deeper than its **Depth**; for a River, inside its width (with **Edge Overlap**) and no deeper than its points' depth there. An Ocean reaches all the way down. |
 | `Water.Find(point)` | The water a point is in, across every loaded scene of the playing world (from a component's code), or null. Where waters overlap, the one whose surface is highest there. `Water.Find(world, point)` asks a given world. |
+| `SampleFlow(point)` | How fast and which way the water moves at a world point's x and z, in meters per second (level, world space): a River's flow there, or a Rectangle, Outline or Ocean's **Current**. Zero where this water is not. It ignores the point's height. |
+| `Water.CurrentAt(point)` | The current of the water a point is in (see `Water.Find`), or zero. `Water.CurrentAt(world, point)` asks a given world. |
 | `Height` | The surface's height at rest (the object's height). |
 | `WaveTime` | The waves' clock: the game's time while playing, `Water.PreviewTime` otherwise. |
 | `SetRiver(curves)` | Makes the water a River along these curves (each a list of `SplinePoint`s, source to mouth), replacing the Spline's curves (adding a Spline if there is none), in one call. Returns the Spline. See [Rivers from a generator](#rivers-from-a-generator). |
@@ -342,7 +392,7 @@ public class FitLake : Component
 {
     protected override void Start()
     {
-        WaterShoreFit fit = GetComponent<Water>()!.FitToShore();
+        WaterShoreFit fit = GameObject.GetComponent<Water>()!.FitToShore();
         if (fit.Problem is { } problem)
             Debug.Log(problem);
     }
@@ -463,6 +513,6 @@ with.
 
 - Under the water the surface is flat as far as the water's haze goes (only the surface itself, seen from below, has
   waves), and light shafts in the water are not drawn.
-- The waves push nothing sideways: floating things bob and tip with them but do not drift.
+- The waves push nothing sideways: floating things bob and tip with them, and drift only with a current or a river.
 - No waterfalls yet: a river runs down slopes, but a sheer drop needs a waterfall, which is still to come.
 - An Outline is flat: water at different heights (stepped terraces) needs one Water per height.
