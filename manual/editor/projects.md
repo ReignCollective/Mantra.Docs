@@ -111,6 +111,24 @@ To copy files from elsewhere on your computer into the project, either:
 
 The next **Import Files...** starts in the folder you last imported from.
 
+## Missing files
+
+When a scene opens, the **Console** lists every asset slot that names a file the project doesn't have, with where it
+is used, for example:
+
+> Scene "World": Terrain > Data on "Surroundings" names a file that is not in the project (asset ID 53fe0198...).
+
+The scene still opens; those slots just show **Missing** in **Properties**, and draw nothing. This usually means the
+file is made by a tool or generator that hasn't been run yet in this copy of the project, or that it was never
+committed.
+
+### Projects that use Git LFS
+
+Projects often keep big files (terrains, textures, models) in Git LFS. A copy cloned without Git LFS installed has a
+small text "pointer" in place of each of those files, which can't be loaded. When a project opens, the editor looks for
+them and says so in the **Console** ("... are only a Git LFS pointer, not the file itself"). Install Git LFS, then run
+`git lfs pull` in the project's folder and reopen the scene.
+
 ## On Linux: which file browser opens
 
 On Linux the editor asks the desktop for its file picker through the *XDG desktop portal*, so GNOME, KDE and most other
