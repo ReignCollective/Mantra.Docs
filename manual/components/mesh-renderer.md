@@ -41,6 +41,7 @@ builds many renderers from one model.
 | --- | --- |
 | `BuiltinMeshes.Cube` | A 1 x 1 x 1 cube centered on the origin, one flat color per face. |
 | `BuiltinMeshes.Sphere` | A smooth sphere 1 unit across (radius 0.5), centered on the origin, white. |
+| `BuiltinMeshes.Capsule` | A capsule 2 units tall from tip to tip and 1 across, standing on Y, centered on the origin, white: the shape of a default Capsule Collider, for stand-in characters. **Create 3D Object > Capsule** in the Hierarchy makes one. |
 | `BuiltinMeshes.Floor` | A 12 x 12 checkerboard of 1 x 1 tiles on the XZ plane, centered on the origin. |
 | `BuiltinMeshes.Triangle` | A flat colored triangle, about 1 unit big, in the XY plane. |
 | `BuiltinMeshes.Card` | The square a [card](level-of-detail.md#cards) level draws, 2 units across, turned toward the camera by the Card Shader. |
