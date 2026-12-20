@@ -32,6 +32,9 @@ what it does, and where it comes from. The list is saved with the project in `Pr
   version of Mantra, it needs another plugin that is off or missing, or its files are broken. The rest of the project
   opens without it.
 - A plugin that is turned on but missing from both folders shows with **Turn Off**, which takes it off the list.
+  When the plugin's code lives in the project itself (built with `dotnet build` into `Plugins/<id>/`), a fresh copy of
+  the project doesn't have it until it is built, since Mantra doesn't build plugins: build it, then **Look Again**. To
+  spare others that step, commit the built `Plugins/<id>/` folder too.
 - **Look Again** looks for plugins again, after you copy one into the project's `Plugins` folder.
 
 ### Why the project reopens
