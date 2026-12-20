@@ -79,6 +79,121 @@ has none (or press **Add River Curve**); then press **Edit Spline** (or `P`) and
 
 The thin white shoreline line the Scene view draws for a selected water follows a river's banks too.
 
+### Fitting a river to the ground
+
+Two buttons under a River's settings shape the river and the terrain to each other. Each is one undo step, and both can
+be pressed again after you move points.
+
+- **Fit to Terrain** puts each point on the terrain below it: at the level the ground there holds, which is its lower
+  bank (the ground at the river's edges), or its bed (the lowest ground across its width) plus its Depth where that is
+  lower. Then it evens the heights out so the river never runs uphill the way it flows: a point the ground would put
+  higher than the one before it is brought down to it. Mark a point **Locked** (in Edit Spline) to keep a height you set
+  by hand, such as a dam's or a lake's level; the points just before a Locked point that is higher than them come up
+  to it. Meshes (bridges, rocks) are not counted, only terrains.
+- **Carve Terrain** digs the channel into the terrain: the bed is the point's Depth below the surface across the middle
+  of the river, rising to the surface at the water's edge, then the banks slope up to the ground around over **Bank
+  Width**. It only digs, so ground that is already lower (a pit, a lake's basin) stays as it is. It only touches the
+  terrain tiles the river crosses, so it is quick on big terrains. Under **Ground** you can also have it paint a terrain
+  layer on the bed (**Bed Layer**) and the banks (**Bank Layer**), and clear grass, trees and rocks from the water
+  (**Clear Foliage**, on by default).
+
+A good order for a new river: draw its points roughly over the valley, press **Fit to Terrain**, check the heights
+(lock any you want to keep and fit again), then **Carve Terrain**. Where a stream joins a river, the deeper bed wins, so
+the main river's bed runs on under the join.
+
+### Rivers from a generator
+
+A whole river network can be made from code in one call: `Water.SetRiver(curves)` takes a list of curves, each a list of
+`SplinePoint`s from source to mouth (in the object's own space: with the object at the origin, unturned and unscaled,
+that is world space). A curve whose last point lies in another curve's water joins it as a tributary. Then
+`CarveTerrain()` digs every channel.
+
+A terrain generator usually knows its rivers as cells of a grid: each with a water level, a width and a depth. This
+joins such cells into curves: each curve starts at a cell nothing flows into and follows the water downhill until it
+reaches a cell another curve already took (where it ends, inside that river) or has nowhere lower to go. Every few
+cells become one point, and points keep the generator's levels (Locked, so Fit to Terrain leaves them).
+
+```csharp
+public readonly record struct RiverCell(float X, float Z, float Width, float Depth, float Level);
+
+public static List<List<SplinePoint>> TraceRivers(IReadOnlyList<RiverCell> cells, float cellSize, int keepEvery = 4)
+{
+    var byCell = new Dictionary<(int, int), int>();
+    for (int i = 0; i < cells.Count; i++)
+        byCell[((int)MathF.Round(cells[i].X / cellSize), (int)MathF.Round(cells[i].Z / cellSize))] = i;
+
+    // Where each cell's water goes: its lowest river neighbour, if lower than itself.
+    var next = new int[cells.Count];
+    var fedBy = new int[cells.Count];
+    foreach (((int x, int z), int i) in byCell)
+    {
+        next[i] = -1;
+        float lowest = cells[i].Level;
+        for (int dz = -1; dz <= 1; dz++)
+            for (int dx = -1; dx <= 1; dx++)
+                if ((dx, dz) != (0, 0) && byCell.TryGetValue((x + dx, z + dz), out int j) && cells[j].Level < lowest)
+                {
+                    lowest = cells[j].Level;
+                    next[i] = j;
+                }
+        if (next[i] >= 0)
+            fedBy[next[i]]++;
+    }
+
+    // The biggest rivers first (the widest at their mouth), so a main river stays one curve and its tributaries end in it.
+    var taken = new bool[cells.Count];
+    var curves = new List<List<SplinePoint>>();
+    IEnumerable<int> sources = Enumerable.Range(0, cells.Count).Where(i => fedBy[i] == 0)
+        .OrderByDescending(i => Mouth(i).Width);
+    foreach (int source in sources)
+    {
+        var path = new List<int>();
+        int at = source;
+        while (at >= 0 && !taken[at])
+        {
+            taken[at] = true;
+            path.Add(at);
+            at = next[at];
+        }
+        if (at >= 0)
+            path.Add(at);   // the cell of the river it joins: the curve ends inside it
+        if (path.Count < 2)
+            continue;
+
+        var points = new List<SplinePoint>();
+        for (int k = 0; k < path.Count; k++)
+        {
+            if (k % keepEvery != 0 && k != path.Count - 1)
+                continue;
+            RiverCell c = cells[path[k]];
+            points.Add(new SplinePoint(new Vector3(c.X, c.Level, c.Z), c.Width, c.Depth, Locked: true));
+        }
+        curves.Add(points);
+    }
+    return curves;
+
+    RiverCell Mouth(int i)
+    {
+        int guard = 0;
+        while (next[i] >= 0 && guard++ < cells.Count)
+            i = next[i];
+        return cells[i];
+    }
+}
+```
+
+Then, on an object at the origin:
+
+```csharp
+Water rivers = GetComponent<Water>()!;
+rivers.SetRiver(TraceRivers(cells, cellSize));
+rivers.CarveTerrain();   // every terrain in the scene; or pass one Terrain
+```
+
+As a guide, 78 km of rivers over a 12 x 12 km terrain (4 m between samples) takes about 3 seconds to carve in a Debug
+build, less in Release. One River object can hold a whole network (up to 100,000 points); split a very large world's
+rivers into a few objects if you want to carve or edit regions apart.
+
 ## Settings
 
 | Setting | Default | What it does |
@@ -94,6 +209,10 @@ The thin white shoreline line the Scene view draws for a selected water follows 
 | **Rapids Slope** | `0.05` | River only. How steep a drop starts to foam, in meters down for every meter along (0.05 is 5%); it is all white water from about twice that. |
 | **Ends** | `Fade` | River only. `Fade`: open ends fade out over about the river's width. `Into Water`: an end that lies in another water comes down to its level and fades out across it (see [Rivers](#rivers)). |
 | **Reverse** | off | River only. Flows from each curve's last point to its first. |
+| **Bank Width** | `4` | River only, under Ground. Meters from the water's edge over which **Carve Terrain** slopes the banks up to the ground around. |
+| **Bed Layer** | `None` | River only, under Ground. The terrain layer **Carve Terrain** paints on the river's bed. |
+| **Bank Layer** | `None` | River only, under Ground. The terrain layer **Carve Terrain** paints on its banks. |
+| **Clear Foliage** | on | River only, under Ground. **Carve Terrain** also clears grass and placed foliage (trees, rocks) from the water. |
 | **Preset** | `Lake` | Fills in the settings below with the look of a kind of water (see [Presets](#presets)). Changing any of them makes it `Custom`. |
 | **Water Color** | blue-green | The color the water takes where it is deep. It is the color the water scatters, lit by the scene's light (like fog), not a light of its own. |
 | **Clarity** | `6` | How far you can see into the water, in meters, before it is mostly its own color. Red fades first, then green, then blue, so shallow water is clear and deep water takes its color. |
@@ -204,6 +323,9 @@ public class Bob : Component
 | `Water.Find(point)` | The water a point is in, across every loaded scene of the playing world (from a component's code), or null. Where waters overlap, the one whose surface is highest there. `Water.Find(world, point)` asks a given world. |
 | `Height` | The surface's height at rest (the object's height). |
 | `WaveTime` | The waves' clock: the game's time while playing, `Water.PreviewTime` otherwise. |
+| `SetRiver(curves)` | Makes the water a River along these curves (each a list of `SplinePoint`s, source to mouth), replacing the Spline's curves (adding a Spline if there is none), in one call. Returns the Spline. See [Rivers from a generator](#rivers-from-a-generator). |
+| `FitToTerrain(groundHeight)` | What **Fit to Terrain** does. With no arguments it reads the scene's terrains; or pass your own `groundHeight(x, z)`. Returns a `WaterTerrainFit`: `Moved` (points put on the ground), `NoGround` (points with no ground under them, left as they were) and `Problem` (why nothing ran, or null). |
+| `CarveTerrain(terrain, beforeChange)` | What **Carve Terrain** does, on one terrain or (with none) every terrain in the water's scenes. `beforeChange` is called with each terrain tile just before it first changes (to keep a copy). Returns the tiles it changed. |
 | `FitToShore(groundHeight, maxSize)` | What **Fit to Shore** does. With no arguments it reads the scene's terrains; pass your own `groundHeight(x, z)` (world meters, null for no ground there) to fit to anything else. `maxSize` caps the area searched (4000 m). Returns a `WaterShoreFit`: `Fitted`, `Spills`, `Islands` (how many) and `Problem` (why nothing changed, or null). |
 | `OpenOutlineCurves` | Outline only: how many of the spline's curves are open and so make no water. |
 | `HasRiverCurves` | River only: whether its spline has a curve of two points or more, so there is water to draw. |

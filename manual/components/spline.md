@@ -61,7 +61,8 @@ You can't edit a spline while the game is playing.
 Under the properties, the Spline's section says how many curves and points it has and how long they are. While you
 edit it, it also shows:
 
-- the **selected points**' Position, Width, Depth, Speed and Corner, to type exact values (when several points are
+- the **selected points**' Position, Width, Depth, Speed, Corner and Locked (keep the height when a river is fitted to
+  the terrain), to type exact values (when several points are
   selected, a value that differs between them is shown blank, and typing one sets it on all of them);
 - **Close Curve** / **Open Curve** (a closed curve needs at least 3 points), **Reverse** (turns the curve the other way,
   which for a river is the way it flows), **New Curve** (the next Ctrl+click starts a new curve) and **Delete
@@ -145,6 +146,7 @@ int stream = river.AddCurve(new[]
 | `Depth` | `float` | `1` | A depth at this point, in meters. |
 | `Speed` | `float` | `1` | A speed multiple at this point. |
 | `Corner` | `bool` | `false` | True: the curve turns sharply here. False: it passes through smoothly. |
+| `Locked` | `bool` | `false` | True: tools that place the points keep this one's height (a River's Fit to Terrain). |
 
 ### SplineSample
 
