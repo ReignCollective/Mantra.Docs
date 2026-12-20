@@ -15,11 +15,36 @@ Foliage is grouped in **layers**. Each layer is either:
 A layer scatters one or more **prefabs**, each with a weight that says how often it is picked. Mix a few of them for
 variety: short grass with some tall grass and a few flowers, pines with the odd broadleaf tree.
 
+## Foliage layers
+
+A terrain's foliage layers are in the **Foliage** foldout of its Terrain component in the Properties panel.
+
+1. Select the terrain and open **Foliage** in Properties.
+2. Press **Add Grass** or **Add Trees** (up to 16 layers per terrain). The new layer starts with the built-in grass, or
+   with built-in pine and broadleaf trees, opens so you can set it up, and is the layer the Foliage tool paints next.
+
+Each layer is a foldout of its own, named after the layer. Every change is one step of Edit > Undo.
+
+| Setting | Default (grass / objects) | What it does |
+| --- | --- | --- |
+| **Name** | Grass / Trees | The layer's name (press Enter to apply). |
+| **Prefabs** | | What the layer scatters. Drag a prefab from the Assets panel onto a slot, or click the slot to pick a built-in or one of the project's prefabs. The number beside it is its weight. **Add Prefab** adds another; **x** takes one out. |
+| **Density** (grass) | 4 | Plants per square meter where the paint is full. |
+| **Spacing** (objects) | 6 m | The closest two objects of the layer may stand, in meters. |
+| **Scale** | 0.8 to 1.2 / 0.75 to 1.3 | Each plant's size is picked between these (1 is the prefab's own size). |
+| **Draw Distance** | 80 m / 1,500 m | How far away the layer is drawn. Grass thins out with distance, the plants left drawn a little wider so the field looks as full, and shrinks away over the last part, so nothing pops. |
+| **Card Distance** (objects) | 0 m | How far the last level of a prefab with levels of detail (usually its card) still draws. Past **Draw Distance** only that level draws, out to this distance. 0 draws nothing past **Draw Distance**. See [Far forests with cards](#far-forests-with-cards). |
+| **Wind** | 1 / 0.25 | How much it sways. Gusts roll across the field as waves; each plant also flutters on its own. |
+| **Translucency** (grass) | 0.5 | How much sunlight shines through the blades when you look toward the sun. |
+| **Color Variety** | 0.35 / 0.25 | Patches of drier and greener plants across the field. |
+| **Follow Slope** | 0.6 / 0 | 0 stands every plant straight up, 1 leans it with the slope. |
+| **Cast Shadows** | off / on | Draws the layer into the sun's shadows. Trees should; dense grass costs more for little gain. |
+| **Remove Layer** | | Deletes the layer and everything painted with it (undoable). |
+
 ## Painting foliage
 
 1. Select a terrain and pick **Foliage** in the **Terrain Tools** panel's tool list.
-2. Press **+ Grass** or **+ Trees** to add a layer. It starts with the built-in grass, or with built-in pine and
-   broadleaf trees.
+2. Pick the layer to paint in the panel's **Layer** list.
 3. Paint on the ground. Ctrl (or Shift) while painting erases.
 
 The brush uses the panel's **Size**, **Strength** and **Soft** as the sculpting brushes do, and the **Slope** and
@@ -28,28 +53,11 @@ line. Every stroke is one step of Edit > Undo.
 
 | Setting | What it does |
 | --- | --- |
-| **Layer** | The layer the brush paints. **+ Grass** and **+ Trees** add one (up to 16 per terrain); **Remove** deletes the layer and everything painted with it (undoable). |
-| **Name** | The layer's name (press Enter to apply). |
-| **Prefabs** | What the layer scatters. Drag a prefab from the Assets panel onto a slot, or click the slot to pick a built-in or one of the project's prefabs. The number beside it is its weight. **Add Prefab** adds another; **x** takes one out. |
-| **Density** (grass) | Plants per square meter where the paint is full. |
-| **Fill** (grass) | How full the brush paints, 0 to 1 of the density. Paint at 0.3 for a sparse patch. |
-| **Spacing** (objects) | The closest two objects of the layer may stand, in meters. |
+| **Layer** | The layer the brush paints. Add and set up layers in the Terrain component's **Foliage** foldout (see above). |
+| **Fill** (grass) | How full the brush paints, 0 to 1 of the layer's density. Paint at 0.3 for a sparse patch. |
 | **Follow** (grass) | Sets the grass everywhere from one of the terrain's paint layers: full grass where that layer is fully painted, none where it is not. The quick way to grass a generated terrain, whose grass layer already marks the meadows. |
 | **Clear Layer** | Erases the layer from the whole terrain; the layer and its settings stay. |
 | **Paint All** | Spreads the layer over the whole terrain, wherever the slope and height filters allow. |
-
-**Layer Settings** opens the rest:
-
-| Setting | Default (grass / objects) | What it does |
-| --- | --- | --- |
-| **Scale** | 0.8 to 1.2 / 0.75 to 1.3 | Each plant's size is picked between these (1 is the prefab's own size). |
-| **Distance** | 80 m / 1,500 m | How far away the layer is drawn. Grass thins out with distance, the plants left drawn a little wider so the field looks as full, and shrinks away over the last part, so nothing pops. |
-| **Cards** (objects) | 0 m | How far the last level of a prefab with levels of detail (usually its card) still draws. Past **Distance** only that level draws, out to this distance. 0 draws nothing past **Distance**. See [Far forests with cards](#far-forests-with-cards). |
-| **Wind** | 1 / 0.25 | How much it sways. Gusts roll across the field as waves; each plant also flutters on its own. |
-| **Glow** (grass) | 0.5 | How much sunlight shines through the blades when you look toward the sun. |
-| **Variety** | 0.35 / 0.25 | Patches of drier and greener plants across the field. |
-| **Align** | 0.6 / 0 | 0 stands every plant straight up, 1 leans it with the slope. |
-| **Cast shadows** | off / on | Draws the layer into the sun's shadows. Trees should; dense grass costs more for little gain. |
 
 ## Built-in foliage
 
@@ -91,11 +99,11 @@ The Scene view's **LOD Levels** draw mode colors painted plants by the level the
 
 ### Far forests with cards
 
-A forest that should cover the far ridges needs a long **Distance**, but its mesh levels don't need to go that far:
-from a kilometer away every tree is a card anyway. Set **Distance** to where the mesh levels should stop and
-**Cards** to how far the forest should reach, for example 1,500 m and 6,000 m. Inside **Distance** the levels are
-picked by size on screen as usual; past it only the last level draws, and it shrinks away over the last tenth of
-**Cards**. Prefabs without levels stop at **Distance**.
+A forest that should cover the far ridges needs a long **Draw Distance**, but its mesh levels don't need to go that
+far: from a kilometer away every tree is a card anyway. Set **Draw Distance** to where the mesh levels should stop and
+**Card Distance** to how far the forest should reach, for example 1,500 m and 6,000 m. Inside **Draw Distance** the
+levels are picked by size on screen as usual; past it only the last level draws, and it shrinks away over the last
+tenth of **Card Distance**. Prefabs without levels stop at **Draw Distance**.
 
 A baked card has no size of its own in the LOD Group, so it is never culled for being small. Give it a size to thin
 out the farthest trees: a tree smaller on screen than its last level's size isn't drawn, near or far.
@@ -108,7 +116,7 @@ is a fraction of a millisecond.
 
 - Past about 14 m (18 m for tall grass) the built-in grass switches to a cheaper version with fewer, wider blades. It
   looks the same at that distance and has about a third of the triangles. Shadows always use the cheap version.
-- **Density** and **Distance** are what decide the cost of grass: the plants drawn grow with density times distance
+- **Density** and **Draw Distance** are what decide the cost of grass: the plants drawn grow with density times distance
   squared. The defaults are a good balance; check the profiler's **Foliage.Instances** and **Foliage.Triangles**
   counters, and the GPU passes **GPU.Foliage.Scatter**, **Prepass**, **Forward** and **Shadows**, as you change them.
 - Grass shadows are off by default. Turning them on for a dense layer can cost as much as drawing the grass again.
