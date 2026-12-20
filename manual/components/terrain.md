@@ -394,9 +394,17 @@ flat ground, snow (layer 4) above the snow line. The same seed and settings alwa
 | `Ridges` | `0.6` | 0: only rolling hills; 1: only sharp ridged mountains. |
 | `Warp` | `0.35` | How much shapes are bent into natural curves. |
 | `SnowLine` | `300` | Height above which snow is painted. |
+| `Snow` | `true` | Whether snow is painted at all. Off: none anywhere, whatever the snow line. |
+| `DirtHeight` | `null` | Flat ground below this height (meters) is dirt, fading in from a quarter of it; 0 or less: no dirt. `null`: a fifth of the snow line. |
+| `RockSlope` | `null` | Slopes steeper than about this many degrees are rock. `null`: about 35. |
 | `Erosion` | `0` | How weathered the land is, 0..1: up to 10 passes of water erosion over everything before painting. |
 
-`TerrainGenerator.Paint(data, snowLine)` repaints from the heights alone, and `TerrainGenerator.Pack(a, b, c, d)` turns
+The dialog has these too (**Snow**, **Dirt below**, **Rock above**). For a map without snow, turn **Snow** off and set
+**Dirt below** yourself: left at its default, dirt follows the snow line, so a very high snow line would make all the
+flat ground dirt.
+
+`TerrainGenerator.Paint(data, settings)` repaints from the heights alone with those paint settings
+(`Paint(data, snowLine)` with the defaults), and `TerrainGenerator.Pack(a, b, c, d)` turns
 four layer weights into the value a `Paint` sample holds.
 
 ## Heightmaps
