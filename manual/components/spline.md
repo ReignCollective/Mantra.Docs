@@ -1,7 +1,8 @@
 # Spline
 
 Smooth curves through points placed in the scene, for anything that needs a line through the world: a river, a road,
-a fence, a rail. Other components read a Spline to build along it (rivers will be the first); on its own it draws its
+a fence, a rail. Other components read a Spline to build along it (a [Water](water.md#water-of-any-shape) set to **Outline** fills its
+closed curves; rivers will come next); on its own it draws its
 curves in the Scene view and answers questions from scripts, such as "where is the curve 40 m along?" or "which point
 of the curve is nearest to the player?".
 

@@ -1,7 +1,7 @@
 # Water
 
-A **Water** component draws a water surface at its object's height: a lake, a pond or a pool (**Rectangle**), or a
-sea that reaches the horizon wherever the camera goes (**Ocean**). It moves with waves made from the wind, shows what is
+A **Water** component draws a water surface at its object's height: a pool or a pond (**Rectangle**), water of any
+shape with islands in it (**Outline**), or a sea that reaches the horizon wherever the camera goes (**Ocean**). It moves with waves made from the wind, shows what is
 under it bent and colored by the water, reflects what is above it, and foams along shores and on steep crests. It is
 lit like everything else, so with no light it is black.
 
@@ -16,16 +16,48 @@ In the Hierarchy, right-click and pick **Create Water**, then:
 | **Ocean** | Endless Ocean water with the Ocean look. |
 
 Or add it to any object with **Add Component > Environment > Water**. Move the object to set the water's height. A
-Rectangle also turns and scales with its object; when it is selected, the Scene view outlines its surface and the box
-of its Depth.
+Rectangle or an Outline also turns and scales with its object; when a Rectangle is selected, the Scene view outlines
+its surface and the box of its Depth.
+
+When a water is selected, the Scene view also draws a thin white line where it meets the ground (terrains and
+meshes), so you can see where its shore is from above.
+
+## Water of any shape
+
+With **Shape** set to **Outline**, the water fills the closed curves of a [Spline](spline.md) on the same object, at the
+object's height. Choosing Outline in the Properties panel adds a Spline with a square curve the size of the rectangle
+if the object has none (or press **Add Outline**); then press **Edit Spline** (or `P`) and move, add and delete points
+like any other spline. Points marked **Corner** make sharp corners, for a quay or a canal.
+
+- **Islands**: a closed curve inside another is dry land, one inside that is water again, and so on.
+- **Open curves** make no water. The Properties panel says how many are left out, so you can close them.
+- Only the curves' shape seen from above counts: the points' heights, widths and depths are not used.
+
+### Fit to Shore
+
+Instead of drawing the outline by hand, put the object over the place the water should fill, at the height of its
+surface, and press **Fit to Shore**. The outline becomes the area water poured in there would cover, held in by higher
+ground (terrains and meshes, including those with no collider), with dry land inside it as islands. Press it again
+after the ground or the water's height changes. It is one undo step.
+
+- **Edge Overlap** pushes the edge this many meters out under the banks, so it ends where the ground hides it (1 by
+  default).
+- If the ground does not hold the water in all round, the outline stops where the search stopped (up to 4 km across)
+  and the button says it spills: raise the banks or lower the water.
+- Where the ground at the object is above the water, nothing changes and the button says why.
+
+The fitted outline is a Spline like any other, so you can edit it afterwards. Fit to Shore also works on a Rectangle:
+it turns it into an Outline.
 
 ## Settings
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| **Shape** | `Rectangle` | `Rectangle`: a rectangle of **Size** at the object's height. `Ocean`: endless water at the object's height, out to the camera's far clip. |
+| **Shape** | `Rectangle` | `Rectangle`: a rectangle of **Size** at the object's height. `Outline`: the closed curves of a Spline on the same object (see [Water of any shape](#water-of-any-shape)). `Ocean`: endless water at the object's height, out to the camera's far clip. |
 | **Size** | `20, 20` | Rectangle only. Meters along the object's X and Z (times its scale). |
-| **Depth** | `10` | Rectangle only. How deep the body of water is, in meters. Where nothing solid is under the surface (a pool floating in the air), the water is this deep. |
+| **Depth** | `10` | Rectangle and Outline. How deep the body of water is, in meters. Where nothing solid is under the surface (a pool floating in the air), the water is this deep. |
+| **Edge Foam** | `0` | Outline only. Meters. A band of foam along the outline's edge, for water against a wall or a quay where there is no shallow shore to foam. 0 is none. |
+| **Edge Overlap** | `1` | Outline only. Meters. How far **Fit to Shore** pushes the edge out under the banks. |
 | **Preset** | `Lake` | Fills in the settings below with the look of a kind of water (see [Presets](#presets)). Changing any of them makes it `Custom`. |
 | **Water Color** | blue-green | The color the water takes where it is deep. It is the color the water scatters, lit by the scene's light (like fog), not a light of its own. |
 | **Clarity** | `6` | How far you can see into the water, in meters, before it is mostly its own color. Red fades first, then green, then blue, so shallow water is clear and deep water takes its color. |
@@ -126,10 +158,31 @@ public class Bob : Component
 | --- | --- |
 | `SampleHeight(x, z)`, `SampleHeight(point)` | The surface's height there, in meters (the object's height plus the waves). |
 | `SampleNormal(x, z)` | The surface's normal there. |
-| `Contains(point)` | Whether a world point is in this water: under its surface (waves included) and, for a Rectangle, inside it and no deeper than its **Depth**. An Ocean reaches all the way down. |
+| `Contains(point)` | Whether a world point is in this water: under its surface (waves included) and, for a Rectangle or an Outline, inside it and no deeper than its **Depth**. An Ocean reaches all the way down. |
 | `Water.Find(point)` | The water a point is in, across every loaded scene of the playing world (from a component's code), or null. Where waters overlap, the one whose surface is highest there. `Water.Find(world, point)` asks a given world. |
 | `Height` | The surface's height at rest (the object's height). |
 | `WaveTime` | The waves' clock: the game's time while playing, `Water.PreviewTime` otherwise. |
+| `FitToShore(groundHeight, maxSize)` | What **Fit to Shore** does. With no arguments it reads the scene's terrains; pass your own `groundHeight(x, z)` (world meters, null for no ground there) to fit to anything else. `maxSize` caps the area searched (4000 m). Returns a `WaterShoreFit`: `Fitted`, `Spills`, `Islands` (how many) and `Problem` (why nothing changed, or null). |
+| `OpenOutlineCurves` | Outline only: how many of the spline's curves are open and so make no water. |
+
+`WaterShore.Shoreline(water, groundHeight)` gives the line where a water meets the ground as world-space segments
+(what the Scene view draws), and `WaterShore.TerrainGround(world)` the ground height of a world's terrains, to pass to
+either.
+
+```csharp
+using Mantra.Engine;
+
+// Fits this object's water to the terrain when the level loads (after the terrain is made).
+public class FitLake : Component
+{
+    protected override void Start()
+    {
+        WaterShoreFit fit = GetComponent<Water>()!.FitToShore();
+        if (fit.Problem is { } problem)
+            Debug.Log(problem);
+    }
+}
+```
 
 ## How it looks
 
@@ -142,7 +195,9 @@ Each point of the water shows:
   water hides of what is behind it.
 - **Reflections**, more of them the flatter you look across the water (Fresnel), and the sun's highlight.
 - **Foam** along shores and on crests, a rough white surface lit like the rest.
-- **A soft edge**: the water fades out over the last few centimeters, so there is no hard line on the shore.
+- **A soft edge**: the water fades out over the last few centimeters, so there is no hard line on the shore. An
+  Outline's own edge is smooth too, a pixel wide wherever it shows (against a wall, or over a drop), and **Edge Foam**
+  can add foam along it.
 - **Fog**, like every other surface.
 
 Under the water, things get less light the deeper they are: the water absorbs the sun's light and the ambient light on
@@ -232,3 +287,4 @@ with.
   waves), and light shafts in the water are not drawn.
 - The waves push nothing sideways: floating things bob and tip with them but do not drift.
 - Water is flat at rest: no rivers running downhill or waterfalls yet.
+- An Outline is flat: water at different heights (stepped terraces) needs one Water per height.
