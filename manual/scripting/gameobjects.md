@@ -355,6 +355,34 @@ Every Transform can have a parent and children: move the parent and the children
 | `Name` | The name shown in the Hierarchy. Settable. |
 | `Layer` | 0 to 31. Physics uses layers to decide what collides with what and to filter raycasts. See [Collisions, triggers and raycasts](physics.md#layers). |
 | `IsStatic` | Marks an object that never moves (the **Static** checkbox in the Properties panel). Only static objects are seen by the light bake ([Probe Volume and Reflection Probe](../components/probes.md)), and the renderer keeps them in a tree so big scenes draw faster. A static object can still be moved, but each move while playing costs extra and the Console warns once per object. Changing `IsStatic` makes every view rebuild its list of draws, so don't change it every frame. See [Big scenes and performance](../editor/big-scenes.md#static). |
+| `DontSave` | Leaves the object and everything under it out when the scene or a prefab is saved (see below). Not saved itself. |
 | `Id` | A `Guid` saved with the scene; stays the same across saves, loads and Play. |
 | `InstanceId` | A small number, unique in the scene for this session only. |
 | `Scene` | The scene the object is in. |
+
+### Objects a script makes: DontSave
+
+A component that builds objects as it runs, such as a generator that makes a tree's branches in `Start`, should mark
+them `DontSave`. Otherwise saving the scene in the editor writes them into the file, without the meshes the script
+made for them, and every Play and save adds more. Marked objects show in grey in the Hierarchy. Pressing **Play**
+starts from the scene as it would be saved, so the script makes them again there.
+
+```csharp
+using Mantra.Engine;
+
+public class BranchMaker : Component
+{
+    public int Branches { get; set; } = 6;
+
+    protected override void Start()
+    {
+        for (int i = 0; i < Branches; i++)
+        {
+            GameObject branch = Scene.CreateGameObject("Branch " + (i + 1), Transform);
+            branch.DontSave = true;   // made again every time the scene starts
+        }
+    }
+}
+```
+
+Everything else treats them like any other object: Duplicate, `Instantiate` and undo copy them.
