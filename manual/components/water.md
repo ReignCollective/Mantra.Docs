@@ -1,7 +1,7 @@
 # Water
 
 A **Water** component draws a water surface at its object's height: a pool or a pond (**Rectangle**), water of any
-shape with islands in it (**Outline**), or a sea that reaches the horizon wherever the camera goes (**Ocean**). It moves with waves made from the wind, shows what is
+shape with islands in it (**Outline**), a river or stream that runs downhill along a curve (**River**), or a sea that reaches the horizon wherever the camera goes (**Ocean**). It moves with waves made from the wind, shows what is
 under it bent and colored by the water, reflects what is above it, and foams along shores and on steep crests. It is
 lit like everything else, so with no light it is black.
 
@@ -14,6 +14,7 @@ In the Hierarchy, right-click and pick **Create Water**, then:
 | **Lake** | A 20 x 20 m Rectangle with the Lake look. |
 | **Pool** | An 8 x 4 m Rectangle, 2 m deep, with the Pool look (clear, nearly still, no foam). |
 | **Ocean** | Endless Ocean water with the Ocean look. |
+| **River** | A River with the River look along a short, gently bent 40 m curve, 8 m wide and 1.5 m deep. Move its points with **Edit Spline**. |
 
 Or add it to any object with **Add Component > Environment > Water**. Move the object to set the water's height. A
 Rectangle or an Outline also turns and scales with its object; when a Rectangle is selected, the Scene view outlines
@@ -49,15 +50,40 @@ after the ground or the water's height changes. It is one undo step.
 The fitted outline is a Spline like any other, so you can edit it afterwards. Fit to Shore also works on a Rectangle:
 it turns it into an Outline.
 
+## Rivers
+
+With **Shape** set to **River**, the water runs along the curves of a [Spline](spline.md) on the same object, from each
+curve's first point to its last. Choosing River in the Properties panel adds a Spline with a short curve if the object
+has none (or press **Add River Curve**); then press **Edit Spline** (or `P`) and move, add and delete points.
+
+- **Height**: the surface is at each point's height (with the object's), blended smoothly between points, so a river
+  runs downhill wherever its points do. Put each point at the height the water should be there.
+- **Width, Depth and Speed** come from the points too: a river can be a narrow, quick stream in the hills and widen,
+  deepen and slow down toward a lake. Turn on the Spline's **Show Widths** to see and drag the widths. The water's own
+  **Depth** is not used.
+- **It flows**: ripples, foam and caustics move downstream at **Flow Speed** times each point's Speed. It runs faster
+  where the river drops (**Speed From Slope**) and slower near its banks than in the middle.
+- **Rapids**: where the surface drops steeply (more than **Rapids Slope**), it foams white (**Rapids Foam**).
+- **Edge Overlap** pushes the water out this many meters past each point's width, under the banks, so its edge ends
+  where the ground hides it. On the inside of a tight bend it stops short, so the two sides never cross.
+- **Several curves** make several rivers in one object (a river and its tributaries). Each curve's open ends fade out
+  over about its width, so a stream that ends inside a bigger river blends into it.
+
+The thin white shoreline line the Scene view draws for a selected water follows a river's banks too.
+
 ## Settings
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| **Shape** | `Rectangle` | `Rectangle`: a rectangle of **Size** at the object's height. `Outline`: the closed curves of a Spline on the same object (see [Water of any shape](#water-of-any-shape)). `Ocean`: endless water at the object's height, out to the camera's far clip. |
+| **Shape** | `Rectangle` | `Rectangle`: a rectangle of **Size** at the object's height. `Outline`: the closed curves of a Spline on the same object (see [Water of any shape](#water-of-any-shape)). `River`: water along the curves of a Spline on the same object, at its points' heights, widths and depths (see [Rivers](#rivers)). `Ocean`: endless water at the object's height, out to the camera's far clip. |
 | **Size** | `20, 20` | Rectangle only. Meters along the object's X and Z (times its scale). |
 | **Depth** | `10` | Rectangle and Outline. How deep the body of water is, in meters. Where nothing solid is under the surface (a pool floating in the air), the water is this deep. |
 | **Edge Foam** | `0` | Outline only. Meters. A band of foam along the outline's edge, for water against a wall or a quay where there is no shallow shore to foam. 0 is none. |
-| **Edge Overlap** | `1` | Outline only. Meters. How far **Fit to Shore** pushes the edge out under the banks. |
+| **Edge Overlap** | `1` | Outline and River. Meters. How far **Fit to Shore** pushes an Outline's edge out under the banks, and how far a River reaches past its points' widths. |
+| **Flow Speed** | `1.5` | River only. Meters per second the surface moves downstream (times each point's Speed). 0 is still. |
+| **Speed From Slope** | `0.5` | River only. How much faster it runs where it drops: 0 the same everywhere, 1 up to five times as fast (where it drops 5 cm or more for every meter along). |
+| **Rapids Foam** | `0.5` | River only. How white the water gets where it drops steeply: 0 to 1. |
+| **Rapids Slope** | `0.05` | River only. How steep a drop starts to foam, in meters down for every meter along (0.05 is 5%); it is all white water from about twice that. |
 | **Preset** | `Lake` | Fills in the settings below with the look of a kind of water (see [Presets](#presets)). Changing any of them makes it `Custom`. |
 | **Water Color** | blue-green | The color the water takes where it is deep. It is the color the water scatters, lit by the scene's light (like fog), not a light of its own. |
 | **Clarity** | `6` | How far you can see into the water, in meters, before it is mostly its own color. Red fades first, then green, then blue, so shallow water is clear and deep water takes its color. |
@@ -90,6 +116,12 @@ it turns it into an Outline.
 | `Swamp` | Murky green-brown water you cannot see into, still and a little dull. |
 | `Tropical` | Turquoise water clear for meters, gentle waves, bright foam on the beach. |
 | `Stylized` | Saturated blue, sharp crests and plenty of foam, for a cartoon look. |
+| `Stream` | A clear, quick mountain stream: you see the stones on its bed, and it foams where it drops. |
+| `River` | A green-blue river a few meters clear, running steadily, some foam at the banks and over drops. |
+| `Muddy River` | Brown water you cannot see into, slow and heavy, little foam. |
+| `Canal` | Still, dark green water that barely moves, no rapids. |
+
+The river presets also set **Flow Speed** and **Rapids Foam**; the others leave them as they are.
 
 To share one look between scenes, make a prefab of a Water object.
 
@@ -156,14 +188,15 @@ public class Bob : Component
 
 | Member of `Water` | What it is |
 | --- | --- |
-| `SampleHeight(x, z)`, `SampleHeight(point)` | The surface's height there, in meters (the object's height plus the waves). |
+| `SampleHeight(x, z)`, `SampleHeight(point)` | The surface's height there, in meters (the object's height plus the waves; for a River, its surface there, or the object's height away from it). |
 | `SampleNormal(x, z)` | The surface's normal there. |
-| `Contains(point)` | Whether a world point is in this water: under its surface (waves included) and, for a Rectangle or an Outline, inside it and no deeper than its **Depth**. An Ocean reaches all the way down. |
+| `Contains(point)` | Whether a world point is in this water: under its surface (waves included) and, for a Rectangle or an Outline, inside it and no deeper than its **Depth**; for a River, inside its width (with **Edge Overlap**) and no deeper than its points' depth there. An Ocean reaches all the way down. |
 | `Water.Find(point)` | The water a point is in, across every loaded scene of the playing world (from a component's code), or null. Where waters overlap, the one whose surface is highest there. `Water.Find(world, point)` asks a given world. |
 | `Height` | The surface's height at rest (the object's height). |
 | `WaveTime` | The waves' clock: the game's time while playing, `Water.PreviewTime` otherwise. |
 | `FitToShore(groundHeight, maxSize)` | What **Fit to Shore** does. With no arguments it reads the scene's terrains; pass your own `groundHeight(x, z)` (world meters, null for no ground there) to fit to anything else. `maxSize` caps the area searched (4000 m). Returns a `WaterShoreFit`: `Fitted`, `Spills`, `Islands` (how many) and `Problem` (why nothing changed, or null). |
 | `OpenOutlineCurves` | Outline only: how many of the spline's curves are open and so make no water. |
+| `HasRiverCurves` | River only: whether its spline has a curve of two points or more, so there is water to draw. |
 
 `WaterShore.Shoreline(water, groundHeight)` gives the line where a water meets the ground as world-space segments
 (what the Scene view draws), and `WaterShore.TerrainGround(world)` the ground height of a world's terrains, to pass to
@@ -264,6 +297,10 @@ on the CPU), and the water's own drawing under `GPU.Water`. `Render.PlanarReflec
 mirrored views drew, and with `--profile-gpu-work` their work is counted in two parts: `PlanarReflection.Shadows` (the
 mirrored view's own shadow maps, now only those of point and spot lights) and `PlanarReflection.Scene` (the rest of it). See [Counting GPU work](../tools/gpu-work.md).
 
+A **River** with **Planar** reflections is mirrored at the height of its reach nearest the camera. Further up or
+down a river that runs downhill that mirror no longer matches, so there its reflections fade to the reflection probes
+and the sky. Reaches at very different heights in view at once (a river seen from high above) mostly reflect the sky.
+
 `Graphics.WaterReflections` caps every water's reflections for the whole game, for a quality option in a settings menu:
 each water reflects as its own **Reflections** asks, but no better than the cap. From the best to the cheapest:
 `Planar`, `RayTraced`, `ScreenSpace`, `ProbesAndSky`. See
@@ -286,5 +323,7 @@ with.
 - Under the water the surface is flat as far as the water's haze goes (only the surface itself, seen from below, has
   waves), and light shafts in the water are not drawn.
 - The waves push nothing sideways: floating things bob and tip with them but do not drift.
-- Water is flat at rest: no rivers running downhill or waterfalls yet.
+- No waterfalls yet: a river runs down slopes, but a sheer drop needs a waterfall, which is still to come.
 - An Outline is flat: water at different heights (stepped terraces) needs one Water per height.
+- Where a stream joins a river, or a river ends in a lake, the two waters both draw over the overlap; Edge Overlap and
+  the fading open ends hide most of it, but the meeting can still show a seam.
