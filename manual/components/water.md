@@ -97,7 +97,7 @@ toward the bottom. Below it, the pool churns white and settles downstream.
 - **Carve Terrain** digs a fall's channel down to the straight line from its top to its bottom, so the rock never
   shows through the curved sheet.
 - **Spray and sound**: while the game plays, each fall gets a child object, **Waterfall 1**, **Waterfall 2** and so on,
-  never saved, with a [Particle System](particles.md) of fine spray rising where the water lands (more for wider and
+  never saved, with a [Particle System](particle-system.md) of fine spray rising where the water lands (more for wider and
   taller falls) and a looping [Audio Source](audio.md) of **Fall Sound**, louder and heard farther for taller falls.
   Turn **Spray** off, or clear Fall Sound, for neither. `FallEffects` lists them from a script, to change their
   settings.
