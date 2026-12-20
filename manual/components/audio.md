@@ -29,8 +29,9 @@ Import settings are saved in the file's `.meta` file. Files with more than two c
 
 The engine also has a few built-in clips, made when first used, for prototypes and tests: `BuiltinAudioClips.Tone`,
 `BuiltinAudioClips.Noise`, `BuiltinAudioClips.Blip`, `BuiltinAudioClips.Music` (a 4 second plucked tune that loops),
-`BuiltinAudioClips.Birds` (8 seconds of breeze and birdsong that loops) and `BuiltinAudioClips.River` (6 seconds of
-rushing, bubbling water that loops). They are made in code, so they are free to use anywhere.
+`BuiltinAudioClips.Birds` (8 seconds of breeze and birdsong that loops), `BuiltinAudioClips.River` (6 seconds of
+rushing, bubbling water that loops) and `BuiltinAudioClips.Waterfall` (6 seconds of a waterfall's deep roar that
+loops). They are made in code, so they are free to use anywhere.
 
 ## Audio Source
 

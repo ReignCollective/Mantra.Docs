@@ -74,10 +74,58 @@ has none (or press **Add River Curve**); then press **Edit Spline** (or `P`) and
   width where it is, for a river that runs out of sight or into the ground. `Into Water`: where an end lies in another
   water (a lake, the sea, another River object), it comes down to that water's level and fades out across it, the same
   way a tributary joins. Put the last point in the lake; the river follows the lake if the lake moves or its level
-  changes.
+  changes. `Waterfall`: the same where an end lies in another water; anywhere else it pours over the edge where it
+  ends and falls to the ground or the water below (see [Waterfalls](#waterfalls)).
 - **Reverse** flows the other way, from each curve's last point to its first, without moving any points.
 
 The thin white shoreline line the Scene view draws for a selected water follows a river's banks too.
+
+### Waterfalls
+
+Where a river drops at least **Fall Height** (2 m by default) steeply (more than 0.7 m down for every meter along), it
+becomes a waterfall: the water leaves the top level, curves over the edge and falls faster and faster to the bottom.
+The falling sheet is white, streaked water that pours down at the speed water falls; a tall fall thins and breaks up
+toward the bottom. Below it, the pool churns white and settles downstream.
+
+- **Making one**: put two points close together across the drop, one at the top and one at the bottom, a few meters
+  apart along the river. A drop lower than Fall Height (or every drop, with Fall Height 0) stays rapids.
+- **A river that ends at a cliff**: set **Ends** to `Waterfall`. Where the last point is not in another water, the
+  river carries on past it the way it runs, thrown off the edge at its flow speed, and falls until it reaches the
+  ground or a water below (a lake, the sea, another river). If it is too slow to clear the cliff it runs down the
+  face instead. Ground higher than the water at the end (the bank around a channel that stops short of the edge)
+  doesn't stop it, so the last point can be a little way back from the edge.
+- **Carve Terrain** digs a fall's channel down to the straight line from its top to its bottom, so the rock never
+  shows through the curved sheet.
+- **Spray and sound**: while the game plays, each fall gets a child object, **Waterfall 1**, **Waterfall 2** and so on,
+  never saved, with a [Particle System](particles.md) of fine spray rising where the water lands (more for wider and
+  taller falls) and a looping [Audio Source](audio.md) of **Fall Sound**, louder and heard farther for taller falls.
+  Turn **Spray** off, or clear Fall Sound, for neither. `FallEffects` lists them from a script, to change their
+  settings.
+
+```csharp
+using Mantra.Engine;
+
+// Quieter, smaller waterfalls: turn down each one's spray and sound once the game is running.
+public class QuietFalls : Component
+{
+    private bool _done;
+
+    protected override void Update()
+    {
+        Water water = GameObject.GetComponent<Water>()!;
+        if (_done || water.FallEffects.Count == 0)
+            return;
+        foreach (GameObject fall in water.FallEffects)
+        {
+            fall.GetComponent<ParticleSystem>()!.Rate *= 0.5f;
+            fall.GetComponent<AudioSource>()!.Volume *= 0.5f;
+        }
+        _done = true;
+    }
+}
+```
+
+The falls are made again whenever the river or these settings change, so changes made from a script last until then.
 
 ### Currents
 
@@ -255,8 +303,11 @@ rivers into a few objects if you want to carve or edit regions apart.
 | **Speed From Slope** | `0.5` | River only. How much faster it runs where it drops: 0 the same everywhere, 1 up to five times as fast (where it drops 5 cm or more for every meter along). |
 | **Rapids Foam** | `0.5` | River only. How white the water gets where it drops steeply: 0 to 1. |
 | **Rapids Slope** | `0.05` | River only. How steep a drop starts to foam, in meters down for every meter along (0.05 is 5%); it is all white water from about twice that. |
-| **Ends** | `Fade` | River only. `Fade`: open ends fade out over about the river's width. `Into Water`: an end that lies in another water comes down to its level and fades out across it (see [Rivers](#rivers)). |
+| **Ends** | `Fade` | River only. `Fade`: open ends fade out over about the river's width. `Into Water`: an end that lies in another water comes down to its level and fades out across it (see [Rivers](#rivers)). `Waterfall`: the same in another water; anywhere else it pours over the edge and falls to the ground or water below (see [Waterfalls](#waterfalls)). |
 | **Reverse** | off | River only. Flows from each curve's last point to its first. |
+| **Fall Height** | `2` | River only, under Waterfalls. Meters. A steep drop at least this high is a waterfall; lower ones stay rapids. 0 is no waterfalls. |
+| **Spray** | on | River only, under Waterfalls. While playing, spray rises where each waterfall lands. |
+| **Fall Sound** | `Waterfall` (built in) | River only, under Waterfalls. The looping sound each waterfall plays while playing. Clear it for none. |
 | **Bank Width** | `4` | River only, under Ground. Meters from the water's edge over which **Carve Terrain** slopes the banks up to the ground around. |
 | **Bed Layer** | `None` | River only, under Ground. The terrain layer **Carve Terrain** paints on the river's bed. |
 | **Bank Layer** | `None` | River only, under Ground. The terrain layer **Carve Terrain** paints on its banks. |
@@ -514,5 +565,6 @@ with.
 - Under the water the surface is flat as far as the water's haze goes (only the surface itself, seen from below, has
   waves), and light shafts in the water are not drawn.
 - The waves push nothing sideways: floating things bob and tip with them, and drift only with a current or a river.
-- No waterfalls yet: a river runs down slopes, but a sheer drop needs a waterfall, which is still to come.
+- A waterfall's sheet is one surface: no water behind it, and it never splits around rocks. It falls along the
+  river, so a fall that overhangs much (water thrown far out) needs its bottom point far enough out to match.
 - An Outline is flat: water at different heights (stepped terraces) needs one Water per height.
