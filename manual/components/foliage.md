@@ -34,6 +34,8 @@ Each layer is a foldout of its own, named after the layer. Every change is one s
 | **Scale** | 0.8 to 1.2 / 0.75 to 1.3 | Each plant's size is picked between these (1 is the prefab's own size). |
 | **Draw Distance** | 80 m / 1,500 m | How far away the layer is drawn. Grass thins out with distance, the plants left drawn a little wider so the field looks as full, and shrinks away over the last part, so nothing pops. |
 | **Card Distance** (objects) | 0 m | How far the last level of a prefab with levels of detail (usually its card) still draws. Past **Draw Distance** only that level draws, out to this distance. 0 draws nothing past **Draw Distance**. See [Far forests with cards](#far-forests-with-cards). |
+| **Canopy Tint** (objects) | 0 | Colors the ground like treetops where the layer is too far away to draw. 1 suits most forests, up to 4 colors thinner woods more, 0 is off. See [Woods past the draw distance](#woods-past-the-draw-distance). |
+| **Canopy Color** (objects) | leaf green | The color for **Canopy Tint**: how the layer looks from far away. |
 | **Wind** | 1 / 0.25 | How much it sways. Gusts roll across the field as waves; each plant also flutters on its own. |
 | **Translucency** (grass) | 0.5 | How much sunlight shines through the blades when you look toward the sun. |
 | **Color Variety** | 0.35 / 0.25 | Patches of drier and greener plants across the field. |
@@ -112,6 +114,23 @@ tenth of **Card Distance**. Prefabs without levels stop at **Draw Distance**.
 A baked card has no size of its own in the LOD Group, so it is never culled for being small. Give it a size to thin
 out the farthest trees: a tree smaller on screen than its last level's size isn't drawn, near or far.
 
+### Woods past the draw distance
+
+Past the distance a forest draws to, the terrain shows its bare ground, so distant wooded hills turn the color of leaf
+litter or dirt. **Canopy Tint** keeps them the color of the forest without drawing a tree: the ground takes the layer's
+**Canopy Color** where its trees stand.
+
+- It fades in over the distances the trees fade out (**Draw Distance**, or **Card Distance** for prefabs with levels),
+  so there is no line where one takes over from the other. Nearer ground is never tinted.
+- It follows how densely the layer is planted. At 1 the ground is wholly the canopy's color where crowns cover half of
+  it or more, since seen from afar trees hide the ground behind them. Fields, clearings and lone trees keep their
+  shape. Raise it to color thinner woods more.
+- Ground a [Terrain Modifier](terrain-modifiers.md#trees-and-grass) clears of trees, such as a road, isn't tinted.
+- Several layers can tint the same ground; their colors mix.
+
+To match the color, stand where you can see trees near their draw distance and the hills behind them, and change
+**Canopy Color** until the two agree. The default suits green broadleaf woods.
+
 ### Shadows
 
 Each of the sun's four shadow cascades picks the levels its plants cast on its own, so a far tree's shadow costs less
@@ -180,6 +199,7 @@ changing what is stored: turn the modifier off and everything is back.
 | `TerrainData.FoliageLayers`, `GetFoliageLayer(id)` | The layers. |
 | `TerrainData.MarkFoliageLayersChanged()` | Call after changing a layer's settings. |
 | `FoliageLayer.DrawDistance`, `CardDistance` | How far the layer draws, and how far its prefabs' last level draws past that (0: no further). |
+| `FoliageLayer.CanopyTint`, `CanopyColor` | How strongly the ground is colored where the layer's objects are too far away to draw (0: off), and the color (linear). |
 | `FoliageLayer.ShadowLodOffset` | **Far Shadow LOD**: how many levels cheaper the far cascades cast (default 1), or `FoliageLayer.ShadowCard` for always the last level. |
 | `TerrainData.GetDensity(layer, x, z)`, `SetDensity(layer, x, z, value)` | A grass layer's density (0 to 1) at a point, in the terrain's own space. |
 | `TerrainData.FillDensityFromPaint(layer, paintLayer, threshold)` | Grass everywhere from a paint layer (the **Follow** button). |
