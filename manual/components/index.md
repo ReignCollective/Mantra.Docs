@@ -31,6 +31,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Joints](joints.md) | Fixed, Ball, Hinge, Slider and Distance joints between Rigidbodies. |
 | [Motion Path](motion-path.md) | Moves an object along a smooth path of nodes; camera fly-throughs. Includes Path Node. |
 | [Spline](spline.md) | Smooth curves through points drawn in the Scene view, with a width, depth and speed at each point: rivers, roads, fences. |
+| [Spline Mesh](spline-mesh.md) | A road, curb, wall or your own cross-section swept along a spline, or a mesh repeated and bent along it: fences, guardrails. |
 | [Probe Volume and Reflection Probe](probes.md) | Baked bounce light and reflections. |
 | [Audio Source and Audio Listener](audio.md) | Sound: clips (WAV, Ogg, MP3), positioned and flat sources, mixer groups, the listener. |
 | [Acoustics](acoustics.md) | Optional: sound traced through colliders, muffled behind walls by each collider's acoustic material. |
