@@ -1,7 +1,7 @@
 # Terrain Modifiers
 
 A **Terrain Modifier** changes the ground in one place without changing the saved terrain: it flattens a pad for a
-house, cuts a road into a hillside, paints a parking lot. Turn the modifier off, or delete it, and the ground is
+house, cuts a road into a hillside, paints a parking lot, clears the trees and grass off it. Turn the modifier off, or delete it, and the ground is
 exactly as it was. Move it, resize it or bend its spline, and the ground follows at once.
 
 Use modifiers for anything that sits on the land and might move: buildings, roads, yards, ramps, quarries. Use the
@@ -39,6 +39,8 @@ spline, blends it back into the land around, and can paint it with one of the te
 4. Set **Falloff** to how far the ground slopes back to its own shape past the edge (a bank).
 5. Optional: set **Paint Layer** to a layer (say your dirt or gravel) to paint the pad.
 
+Trees, rocks and bushes standing on the pad are hidden, and no grass grows on it (see [Trees and grass](#trees-and-grass)).
+
 While the object is selected, the Scene view draws the pad's rectangle in orange at its height, the edge of the
 falloff faintly around it, and a faint box around all the ground it can change.
 
@@ -63,7 +65,20 @@ Every edit of the spline reshapes the ground as you drag, and each is one step o
 | `Mode` | `TerrainFlattenMode` | `Flatten` | **Flatten**: up or down. **Raise Only**: fills hollows and leaves higher ground alone. **Lower Only**: cuts into higher ground and leaves hollows alone. |
 | `PaintLayer` | `int` | `0` | The terrain layer (1 to 4) painted inside the shape, or 0 to leave the paint alone. |
 | `PaintFalloff` | `float` | `1` | Meters past the edge over which the paint fades out. |
+| `HideObjects` | `bool` | `true` | Hides the placed objects (trees, rocks, bushes) standing inside the shape and the inner half of the falloff. |
+| `GrassAmount` | `float` | `0` | How much grass grows inside the shape: 0 none, 1 all of it. It grows back over the falloff. |
 | `Order` | `int` | `0` | Where this modifier comes among others over the same ground: lower first. See below. |
+
+## Trees and grass
+
+A modifier can also say what grows on its ground: it can hide the [placed objects](foliage.md) (trees, rocks, bushes)
+standing there and thin the grass. Like the ground, the terrain's saved foliage is never changed: turn the modifier
+off, or **Hide Objects**, and the trees are back where they were. Painting foliage still changes the saved foliage,
+and the brush places no objects where a modifier hides them.
+
+Objects are hidden even far away, on parts of a [big terrain](terrain-streaming.md) that aren't in memory, so a road
+cut through a forest stays clear when you see it from a distant hill. Working that out for parts not in memory
+happens in the background, so after opening a scene or moving a modifier the far trees can take a moment to go.
 
 ## Several modifiers over the same ground
 
@@ -101,6 +116,9 @@ public class RoundPond : TerrainModifier
 {
     public float Radius = 6f;   // meters
     public float Depth = 1.5f;  // meters below the rim at the middle
+
+    // It only reshapes the ground: no need to look at trees far away.
+    protected override bool MayHideObjects => false;
 
     protected override void GetAreas(List<Bounds> areas)
     {
@@ -152,6 +170,7 @@ public class RoundPond : TerrainModifier
 | `MarkChanged()` | Says that the work or areas changed: the ground under the old and new areas is worked out again at the next frame. Cheap; call it as often as you like. |
 | `GetAreas(List<Bounds> areas)` | Override: adds the world-space boxes the modifier may change. |
 | `Prepare()` | Override: returns the work for each tile under the areas, or `null` to change nothing. Runs on the main thread; the work runs on workers. |
+| `MayHideObjects` | Override and return false when the work never hides objects (never writes `Objects`), so the parts of a big terrain that aren't in memory aren't read to find out. `true` by default. |
 | `InputVersion` | Override when the work reads something from elsewhere: a number that changes whenever that does (a Terrain Flatten returns its spline's `Version`). The modifier is prepared again when it changes. |
 | `Areas` | The world-space boxes the modifier reached when it was last worked out. |
 
@@ -167,6 +186,10 @@ the height of its object; `ToHeight` and `ToWorldY` convert.
 | --- | --- |
 | `Heights`, `Holes`, `Paint` | The ground as drawn, to change. They already hold what the modifiers before this one made. A hole flag of 1 opens every square touching the sample. |
 | `BaseHeights`, `BaseHoles`, `BasePaint` | The saved ground, to read. |
+| `Objects` | Which placed objects stay, one byte per square of ground (256 x 256 squares, index `z * 256 + x`): 255 keeps the objects standing in a square, below 128 hides them. Starts at 255. |
+| `Grass` | How much grass grows, one byte per square: every grass layer's density times this / 255. Starts at 255. |
+| `QuadIndex(x, z)`, `QuadX(x)`, `QuadZ(z)` | A square's index, and the world position of its middle. |
+| `OverlapQuads(minX, minZ, maxX, maxZ, out x0, out z0, out x1, out z1)` | The squares whose middles are inside a world rectangle, kept within `Region`. |
 | `Region` | The samples to work on, inclusive. Only change samples inside it; the rest may not be worked out again this time. |
 | `Overlap(Bounds area, out x0, out z0, out x1, out z1)` | The samples inside a world-space box seen from above, kept within `Region`. False when there are none. Also takes a rectangle as `minX, minZ, maxX, maxZ`. |
 | `WorldX(x)`, `WorldZ(z)` | The world position of a sample column and row. |
@@ -174,7 +197,7 @@ the height of its object; `ToHeight` and `ToWorldY` convert.
 | `Index(x, z)` | The index of a sample. |
 | `PaintToward(paint, layer, amount)` | Paint weights moved toward one layer (0 to 3 for layers 1 to 4), as the paint brush does. |
 | `Spacing` | Meters between samples. |
-| `Level` | 0 for a tile. Above 0, the grid is a coarse page of the far terrain, every 2^Level-th sample over 2^Level x 2^Level tiles; the same work runs on it at that spacing. |
+| `Level` | 0 for a tile. Above 0, the grid is a coarse page of the far terrain, every 2^Level-th sample over 2^Level x 2^Level tiles; the same work runs on it at that spacing. `Objects` and `Grass` aren't used on a page: skip them there. |
 | `Terrain`, `X`, `Z`, `Origin` | The terrain, the tile's place in its grid, and the world position of sample (0, 0). |
 
 ## Reading the ground from code
@@ -216,5 +239,7 @@ public class HouseLots : Component
 A modifier whose work reads the saved ground far from the samples it changes (a road whose grade follows the land
 along its whole length) can listen to `TerrainData.BaseChanged`, raised after a brush, `SetHeights` or an undo changes
 a tile's saved ground, and call `MarkChanged()` from it.
+
+`TerrainData.IsObjectHidden(x, z)` says whether a modifier hides the placed objects standing at a point.
 
 `TerrainData.ShownCopies` says how many tiles hold a copy of the ground as drawn, and how many bytes those copies take.
