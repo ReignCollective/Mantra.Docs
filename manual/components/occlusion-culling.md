@@ -68,7 +68,14 @@ The Scene view's toolbar has an **Occlusion** menu:
 - **On** (the default): the Scene view leaves out what is hidden, like the game.
 - **Off**: everything in view is drawn.
 - **Frozen**: keeps what the view saw when you picked it. Fly the view somewhere else, over the hill or around it,
-  and what was hidden stays missing, so you can see what occlusion culling left out.
+  and what was hidden stays missing, so you can see what occlusion culling left out. The objects left out are outlined
+  in red.
+- **Show Hidden**: culls as usual and outlines in red the box of every object it left out (painted plants and grass
+  are only counted, there are too many to outline). The outlines show through whatever hides them.
+- **Show Depth**: shows what the objects were checked against instead of the picture: the depth of what was drawn
+  first (the terrain and what was visible the frame before), in blocks of 8 by 8 pixels, brighter where it is nearer,
+  dark blue where nothing was drawn. An object is left out when the blocks under it are all nearer than it. The objects
+  left out are outlined in red too.
 
 ## Seeing what it saves
 
