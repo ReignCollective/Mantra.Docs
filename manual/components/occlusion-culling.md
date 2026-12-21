@@ -14,9 +14,16 @@ Mantra builds occlusion culling in steps. Today:
 - **The terrain hides painted foliage.** Trees, bushes, rocks and grass from [foliage layers](foliage.md) that are
   wholly behind a hill, a ridge or a mountain are not drawn. This is where it helps most: a forest behind a mountain
   can be thousands of trees, each with thousands of triangles.
+- **The terrain hides objects.** Mesh Renderers (houses, props, rocks you placed), the levels of
+  [LOD Groups](level-of-detail.md), [hull outlines](hull-outlines.md) and see-through objects behind the terrain are
+  not drawn either. A hull outline counts its width, so one peeking over a hill is kept.
 
-Not yet: Mesh Renderers and other objects, and things hidden behind something other than the terrain (a building, a
-wall, a big rock). Those are drawn as before.
+Not yet: things hidden behind something other than the terrain (a building, a wall, a big rock). Those are drawn as
+before.
+
+Objects whose material's shader moves its vertices (a [custom shader](custom-shaders.md) or
+[shader graph](shader-graphs.md) with a Vertex Offset) are never left out: they can reach outside the box Mantra
+checks.
 
 Shadows are not affected. A tree hidden behind a hill can still throw a shadow onto the slope you see, so every shadow
 caster is kept.
@@ -25,9 +32,11 @@ caster is kept.
 
 Each frame the camera draws the terrain first, on its own, into the depth buffer (how far away each pixel is). From
 that, the GPU builds smaller and smaller copies of the depth, each pixel holding the farthest of the four below it.
-Before foliage is drawn, each plant's box is checked against the copy where the box covers only a few pixels: when the
-terrain in all of them is nearer than the nearest point of the box, nothing of the plant can show, and it is left out.
-The rest of the frame (the other objects, then the foliage that passed) is drawn on top of that terrain.
+Before anything else is drawn, each plant's and each object's box is checked against the copy where the box covers
+only a few pixels: when the terrain in all of them is nearer than the nearest point of the box, nothing of it can
+show, and it is left out. The rest of the frame (the objects and the foliage that passed) is drawn on top of that
+terrain. The checks all run on the GPU, so the CPU does no more work than before, and the number of draw calls stays
+the same.
 
 The check is careful on purpose: a plant is kept when any of it might show, so nothing pops in at the crest of a hill.
 A plant's box includes how far its top can sway in the wind.
@@ -54,12 +63,16 @@ The Scene view's toolbar has an **Occlusion** menu:
 
 ## Seeing what it saves
 
-The [profiler](../editor/big-scenes.md#reading-the-profiler) shows it in the counters **Occlusion.Plants** (painted plants left out) and
-**Occlusion.Grass** (grass plants left out), and in the GPU pass **GPU.Occlusion.Pyramid** (building the depth
-copies). Compare **Foliage.Instances** and **Foliage.Triangles** with Occlusion Culling on and off.
+The Game view's **Stats** show a **Hidden** line while it is on: the objects, plants and grass it left out in the
+last frame.
+
+The [profiler](../editor/big-scenes.md#reading-the-profiler) shows it in the counters **Occlusion.Objects** (object
+draws left out), **Occlusion.Plants** (painted plants left out) and **Occlusion.Grass** (grass plants left out), and
+in the GPU passes **GPU.Occlusion.Pyramid** (building the depth copies) and **GPU.Occlusion.Meshes** (checking the
+objects). Compare **Foliage.Instances** and **Foliage.Triangles** with Occlusion Culling on and off.
 
 The built-in `occlusion` [test scene](../tools/test-scenes.md) (**Debug > New Occlusion Test** in the editor) stands
-the camera in a meadow before a ridge with a forested valley behind it. [mrender](../tools/render.md) can render any
+the camera in a meadow before a ridge with a forested valley behind it, with props on both sides. [mrender](../tools/render.md) can render any
 scene with `--occlusion off`, or `--occlusion count` to draw everything but still count what would be left out:
 
     mrender occlusion --occlusion count
