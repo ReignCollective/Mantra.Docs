@@ -44,7 +44,7 @@ function only has to say how much of the light the surface takes, and in what co
   the scene's ambient light, baked light from probe volumes, and reflections. Without one, Mantra adds its own
   (`StandardIndirect` below), so a shader that only has `Light` still gets its ambient light and reflections.
 - **Mantra keeps the rest:** which lights reach the pixel, every shadow method (cascades, soft, ray-traced and contact
-  shadows), light under water, emission (`o.emission` and the Mesh Renderer's), exposure, [Ink
+  shadows; on a [Toon](toon-shading.md) surface the sun's is the steady one Toon cuts), light under water, emission (`o.emission` and the Mesh Renderer's), exposure, [Ink
   outlines](ink-outlines.md), fog and the Scene view's lighting modes.
 - **Light is never made up.** With no lights and no ambient light, every input is 0, so the surface stays black, as
   everything in Mantra does, unless the shader adds a constant of its own on purpose. A negative result counts as 0.
