@@ -1,25 +1,24 @@
 # Occlusion culling
 
 A camera only needs to draw what it can see. Things outside its view are already left out, but a forest on the far
-side of a hill is inside the view and still costs every tree, even though the hill hides all of it. **Occlusion
-culling** finds what is wholly hidden behind something else and leaves it out before it is drawn.
+side of a hill, or the furniture of the rooms behind a wall, is inside the view and still costs every triangle, even
+though nothing of it shows. **Occlusion culling** finds what is wholly hidden behind something else and leaves it out
+before it is drawn.
 
 It is on for every camera, with nothing to set up. Turning it off never changes the picture: only what could not be
 seen is left out, so the only difference is how long a frame takes.
 
 ## What it covers
 
-Mantra builds occlusion culling in steps. Today:
+- **What can hide things:** the terrain, and every opaque or cut-out object: Mesh Renderers, the levels of
+  [LOD Groups](level-of-detail.md), buildings, walls, big rocks. A hill hides a forest, a house hides the yard behind
+  it, a wall hides the next room.
+- **What can be hidden:** painted trees, bushes, rocks and grass from [foliage layers](foliage.md), Mesh Renderers,
+  LOD Group levels, [hull outlines](hull-outlines.md) and see-through objects. A hull outline counts its width, so one
+  peeking over a hill is kept.
 
-- **The terrain hides painted foliage.** Trees, bushes, rocks and grass from [foliage layers](foliage.md) that are
-  wholly behind a hill, a ridge or a mountain are not drawn. This is where it helps most: a forest behind a mountain
-  can be thousands of trees, each with thousands of triangles.
-- **The terrain hides objects.** Mesh Renderers (houses, props, rocks you placed), the levels of
-  [LOD Groups](level-of-detail.md), [hull outlines](hull-outlines.md) and see-through objects behind the terrain are
-  not drawn either. A hull outline counts its width, so one peeking over a hill is kept.
-
-Not yet: things hidden behind something other than the terrain (a building, a wall, a big rock). Those are drawn as
-before.
+Painted foliage never hides anything: leaves are full of small gaps, so a tree rarely covers what is behind it
+completely. See-through objects never hide anything either.
 
 Objects whose material's shader moves its vertices (a [custom shader](custom-shaders.md) or
 [shader graph](shader-graphs.md) with a Vertex Offset) are never left out: they can reach outside the box Mantra
@@ -30,23 +29,27 @@ caster is kept.
 
 ## How it works
 
-Each frame the camera draws the terrain first, on its own, into the depth buffer (how far away each pixel is). From
-that, the GPU builds smaller and smaller copies of the depth, each pixel holding the farthest of the four below it.
-Before anything else is drawn, each plant's and each object's box is checked against the copy where the box covers
-only a few pixels: when the terrain in all of them is nearer than the nearest point of the box, nothing of it can
-show, and it is left out. The rest of the frame (the objects and the foliage that passed) is drawn on top of that
-terrain. The checks all run on the GPU, so the CPU does no more work than before, and the number of draw calls stays
-the same.
+Each frame starts with what hides the most: the terrain, and the objects that were visible in the frame before. They
+are drawn into the depth buffer (how far away each pixel is), and from it the GPU builds smaller and smaller copies of
+the depth, each pixel holding the farthest of the four below it. Then every plant and every object in view is checked
+against the copy where its box covers only a few pixels: when what was drawn there is nearer than the nearest point
+of the box everywhere, nothing of it can show, and it is left out. What passes and was not drawn yet is drawn next,
+and the frame goes on as usual. Each object's result is kept for the next frame.
 
-The check is careful on purpose: a plant is kept when any of it might show, so nothing pops in at the crest of a hill.
-A plant's box includes how far its top can sway in the wind.
+Because every object is checked in the frame itself, nothing pops in: something that comes into view (you turn round
+a corner, the camera cuts to another place, a door opens) is drawn in the same frame. The first frame after a cut
+only takes a little longer, since nothing from the frame before helps.
+
+The check is careful on purpose: something is kept when any of it might show, so nothing flickers at the edge of a
+wall or the crest of a hill. A plant's box includes how far its top can sway in the wind. The checks all run on the
+GPU, so the CPU does no more work than before, and the number of draw calls stays about the same.
 
 ## The camera setting
 
 The Camera's **Occlusion Culling** box turns it on or off for that camera (on by default, also in scenes saved before
-it existed). There is little reason to turn it off: its cost is building the depth copies, about the cost of a screen
-effect, and in a scene with no terrain it does nothing at all. Turn it off to compare speeds, or if you suspect it of
-leaving out something it should not.
+it existed). There is little reason to turn it off: its cost is building the depth copies and checking the boxes,
+about the cost of a screen effect. Turn it off to compare speeds, or if you suspect it of leaving out something it
+should not.
 
 Scripts set it like any other camera property; see [the example](#turning-it-off-to-compare) below.
 
@@ -72,7 +75,8 @@ in the GPU passes **GPU.Occlusion.Pyramid** (building the depth copies) and **GP
 objects). Compare **Foliage.Instances** and **Foliage.Triangles** with Occlusion Culling on and off.
 
 The built-in `occlusion` [test scene](../tools/test-scenes.md) (**Debug > New Occlusion Test** in the editor) stands
-the camera in a meadow before a ridge with a forested valley behind it, with props on both sides. [mrender](../tools/render.md) can render any
+the camera in a meadow before a ridge with a forested valley behind it, with props on both sides, and huts in the
+meadow that hide what stands behind them. [mrender](../tools/render.md) can render any
 scene with `--occlusion off`, or `--occlusion count` to draw everything but still count what would be left out:
 
     mrender occlusion --occlusion count
