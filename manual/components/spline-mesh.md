@@ -44,8 +44,9 @@ when the scene opens. Clicking one in the Scene view selects the Spline Mesh's o
 Spline Mesh or its spline instead.
 
 Straight, even stretches cost almost nothing: rings are only kept where the curve bends, climbs, banks or changes width.
-While you drag a point, only the full detail is made; the levels of detail follow when the spline has been still for a
-moment.
+While you drag a point, only the full detail is made; the levels of detail follow when you let go (see
+[Following a spline while it is dragged](spline.md#following-a-spline-while-it-is-dragged)), or, for changes from
+Properties or code, when the spline has been still for a moment.
 
 ## Repeating a mesh
 
