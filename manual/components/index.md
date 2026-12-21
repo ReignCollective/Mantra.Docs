@@ -23,6 +23,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Auto exposure](auto-exposure.md) | The camera adapting to light like an eye: speeds, amount, metering. |
 | [Light](light.md) | Directional, point and spot lights in physical units, with hard or soft shadows. |
 | [Terrain and Terrain Collider](terrain.md) | Large or small ground from a height map: painted layers, holes for caves, generated hills, solid to physics. |
+| [Terrain Modifiers](terrain-modifiers.md) | Flatten and paint ground for buildings and roads without changing the saved terrain: Terrain Flatten, or your own. |
 | [Foliage](foliage.md) | Grass and trees painted onto a terrain, drawn by the GPU: wind, light through the blades, built-in plants. |
 | [Rigidbody](rigidbody.md) | Makes an object a physics body: dynamic or kinematic. |
 | [Colliders](colliders.md) | Box, Sphere, Capsule, Cylinder and Mesh colliders, triggers and physics materials. |

@@ -58,6 +58,8 @@
   href: hull-outlines.md
 - name: Terrain and Terrain Collider
   href: terrain.md
+- name: Terrain Modifiers
+  href: terrain-modifiers.md
 - name: Big terrains (streaming)
   href: terrain-streaming.md
 - name: Floating Origin
