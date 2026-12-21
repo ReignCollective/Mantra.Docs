@@ -52,6 +52,9 @@ The brush uses the panel's **Size**, **Strength** and **Soft** as the sculpting 
 **Only between heights** filters under it: grass only on ground flatter than 30 degrees, trees only below the tree
 line. Every stroke is one step of Edit > Undo.
 
+The brush places no objects where a [Terrain Modifier](terrain-modifiers.md#trees-and-grass) hides them (a road through
+a forest, a building pad): they wouldn't show there.
+
 | Setting | What it does |
 | --- | --- |
 | **Layer** | The layer the brush paints. Add and set up layers in the Terrain component's **Foliage** foldout (see above). |
@@ -162,6 +165,9 @@ In the terrain's file, per tile:
 - each **object**: where it stands on the tile, its size, its turn, its layer and which of the layer's prefabs it is
   (16 bytes). Its height comes from the ground when it is drawn.
 
+[Terrain Modifiers](terrain-modifiers.md#trees-and-grass) can hide objects and thin grass where they reach, without
+changing what is stored: turn the modifier off and everything is back.
+
 ## Scripting
 
 `TerrainData` holds the layers and what is painted; `FoliageBrush` paints like the editor's brush.
@@ -178,7 +184,8 @@ In the terrain's file, per tile:
 | `TerrainData.GetDensity(layer, x, z)`, `SetDensity(layer, x, z, value)` | A grass layer's density (0 to 1) at a point, in the terrain's own space. |
 | `TerrainData.FillDensityFromPaint(layer, paintLayer, threshold)` | Grass everywhere from a paint layer (the **Follow** button). |
 | `TerrainData.AddInstance(layer, prefab, x, z, scale, yaw)` | Places one object. |
-| `TerrainData.CountInstances(layer)` | How many objects a layer has. |
+| `TerrainData.CountInstances(layer)` | How many objects a layer has (hidden ones included). |
+| `TerrainData.IsObjectHidden(x, z)` | Whether a [Terrain Modifier](terrain-modifiers.md#trees-and-grass) hides the objects standing at a point. |
 | `FoliageBrush.Apply(data, x, z)` | One dab of the brush, as in the editor: `Layer`, `Radius`, `Strength`, `Falloff`, `Density`, `Erase` and the slope and height filters. |
 | `FoliageBrush.ApplyEverywhere(data)` | The brush over the whole terrain (**Paint All**). |
 
