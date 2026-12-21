@@ -19,6 +19,13 @@ seen is left out, so the only difference is how long a frame takes.
 - **Hidden lamps:** a point or spot light whose whole reach is behind something (a lamp in the next room, a street
   lamp on the far side of a block) lights nothing you can see, so the lit pass skips it. While it stays hidden, its
   shadow is not redrawn either, even if something moves near it, and other lamps get shadow map room first.
+- **Hidden ground:** the terrain is always drawn into the depth buffer first (it is what hides the most), but the part
+  of it behind a ridge is then left out of the lit pass, which shades the picture. The far side of a hill costs almost
+  nothing.
+- **Trees in a ridge's shadow:** a painted tree or rock that stands wholly in the sun's shadow of the terrain, or of
+  objects that stand still, is left out of the sun's shadow maps. Its own shadow could only fall where it is dark
+  already, so the shadows look exactly the same. This saves the most at sunrise and sunset in hilly worlds, when long
+  shadows cover whole valleys.
 
 Painted foliage never hides anything: leaves are full of small gaps, so a tree rarely covers what is behind it
 completely. See-through objects never hide anything either.
@@ -27,8 +34,11 @@ Objects whose material's shader moves its vertices (a [custom shader](custom-sha
 [shader graph](shader-graphs.md) with a Vertex Offset) are never left out: they can reach outside the box Mantra
 checks.
 
-Shadows are not affected. A tree hidden behind a hill can still throw a shadow onto the slope you see, so every shadow
-caster is kept.
+Being hidden from the camera never removes a shadow. A tree hidden behind a hill can still throw a shadow onto the slope
+you see, so it keeps its shadow. A tree is only left out of a shadow map when it stands in the shadow of something
+that never moves, as seen from the sun. That check needs the shadow map to keep its unmoving part from an earlier frame,
+so it starts a frame after the camera or the sun stops moving enough to redraw that part. Objects other than painted
+plants keep their shadows.
 
 A hidden lamp's light comes back in the very frame it shows. Its shadow is found out a frame or two later, so if
 something near it moved while it was hidden, the shadow can lag that long when it comes into view.
@@ -79,13 +89,17 @@ The Scene view's toolbar has an **Occlusion** menu:
 
 ## Seeing what it saves
 
-The Game view's **Stats** show a **Hidden** line while it is on: the objects, plants, grass and lights it left out in
-the last frame.
+The Game view's **Stats** show a **Hidden** line while it is on: the objects, plants, grass, lights, ground patches and
+plant shadows it left out in the last frame.
 
 The [profiler](../editor/big-scenes.md#reading-the-profiler) shows it in the counters **Occlusion.Objects** (object
 draws left out), **Occlusion.Plants** (painted plants left out) and **Occlusion.Grass** (grass plants left out) and
-**Occlusion.Lights** (point and spot lights left out), and in the GPU passes **GPU.Occlusion.Pyramid** (building the
-depth copies), **GPU.Occlusion.Meshes** (checking the objects) and **GPU.Occlusion.Lights** (checking the lights). Compare **Foliage.Instances** and **Foliage.Triangles** with Occlusion Culling on and off.
+**Occlusion.Lights** (point and spot lights left out), **Occlusion.TerrainPatches** (pieces of ground, 32 by 32 squares
+each, left out of the lit pass) and **Occlusion.ShadowPlants** (painted plants left out of the sun's shadow maps, once per
+plant and shadow map). The GPU passes are **GPU.Occlusion.Pyramid** (building the depth copies),
+**GPU.Occlusion.Meshes** (checking the objects), **GPU.Occlusion.Lights** (checking the lights) and
+**GPU.Occlusion.Terrain** (checking the ground). Compare **Foliage.Instances**, **Foliage.Triangles**,
+**Foliage.ShadowTriangles** and **GPU.Terrain.Forward** with Occlusion Culling on and off.
 
 The built-in `occlusion` [test scene](../tools/test-scenes.md) (**Debug > New Occlusion Test** in the editor) stands
 the camera in a meadow before a ridge with a forested valley behind it, with props on both sides, and huts in the
