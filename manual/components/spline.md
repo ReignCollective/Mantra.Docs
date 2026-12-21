@@ -2,7 +2,7 @@
 
 Smooth curves through points placed in the scene, for anything that needs a line through the world: a river, a road,
 a fence, a rail. Other components read a Spline to build along it (a [Water](water.md#water-of-any-shape) set to **Outline** fills its
-closed curves; rivers will come next); on its own it draws its
+closed curves, a [Spline Mesh](spline-mesh.md) lays a road or a fence along it); on its own it draws its
 curves in the Scene view and answers questions from scripts, such as "where is the curve 40 m along?" or "which point
 of the curve is nearest to the player?".
 
@@ -10,9 +10,10 @@ A Spline holds **one or more curves**. Each curve passes through its points in o
 which never loops or overshoots between points that are close together), turns sharply at points marked **Corner**,
 and can be **closed** into a loop. A river and its side streams can be curves of one Spline.
 
-Each point also carries a **Width**, a **Depth** and a **Speed**, blended smoothly from point to point along the curve.
-What they mean is up to whatever uses the spline: a river reads all three (how wide and deep it is there, and how fast
-it flows against its own speed), a road might read only Width. They are kept either way.
+Each point also carries a **Width**, a **Depth**, a **Speed** and a **Roll**, blended smoothly from point to point along
+the curve. What they mean is up to whatever uses the spline: a river reads Width, Depth and Speed (how wide and deep it
+is there, and how fast it flows against its own speed), a [Spline Mesh](spline-mesh.md#banking) reads Width and Roll
+(how wide the road is, and how far it banks). They are kept either way.
 
 The points are stored inside the component, in the object's own space, so one Spline can hold thousands of them (up to
 100,000). Moving, turning or scaling the object moves the whole spline; widths and depths grow with the larger of its
@@ -61,8 +62,8 @@ You can't edit a spline while the game is playing.
 Under the properties, the Spline's section says how many curves and points it has and how long they are. While you
 edit it, it also shows:
 
-- the **selected points**' Position, Width, Depth, Speed, Corner and Locked (keep the height when a river is fitted to
-  the terrain), to type exact values (when several points are
+- the **selected points**' Position, Width, Depth, Speed, Roll (degrees of banking, positive raises the left side),
+  Corner and Locked (keep the height when a river is fitted to the terrain), to type exact values (when several points are
   selected, a value that differs between them is shown blank, and typing one sets it on all of them);
 - **Close Curve** / **Open Curve** (a closed curve needs at least 3 points), **Reverse** (turns the curve the other way,
   which for a river is the way it flows), **New Curve** (the next Ctrl+click starts a new curve) and **Delete
@@ -147,12 +148,13 @@ int stream = river.AddCurve(new[]
 | `Speed` | `float` | `1` | A speed multiple at this point. |
 | `Corner` | `bool` | `false` | True: the curve turns sharply here. False: it passes through smoothly. |
 | `Locked` | `bool` | `false` | True: tools that place the points keep this one's height (a River's Fit to Terrain). |
+| `Roll` | `float` | `0` | How far the spline banks here, in degrees, turning around the way it runs. Positive raises its left side. Between -180 and 180. |
 
 ### SplineSample
 
 A place on a curve, in world space: `Position`, `Direction` (unit length, toward the curve's last point), `Distance`
-(meters from the curve's first point), and `Width`, `Depth` and `Speed` blended to there (Width and Depth times the
-object's scale).
+(meters from the curve's first point), and `Width`, `Depth`, `Speed` and `Roll` blended to there (Width and Depth times
+the object's scale).
 
 ### Methods and properties
 
