@@ -45,6 +45,8 @@ another object leaves it too.
 | Insert a point into a curve | **Ctrl**+click on the curve itself. The new point goes there, with the width, depth and speed of the points either side. |
 | Draw a curve | **Shift**+drag on the ground. Your line becomes a new curve, thinned to the fewest points that keep its shape. Start the drag on the first or last point of a curve to extend that curve instead. |
 | Change a width | Turn on **Show Widths**, then drag one of the small dots either side of a point. |
+| Join another spline | Turn on **Snap** (beside Edit Spline, or press **N**), then drag a point's dot over another spline: it snaps onto that spline's nearest point within a few pixels of the pointer, else onto its curve, and takes its height there. A green frame shows where. The edited spline's other curves count too. Hold **Alt** while dragging to do the opposite of the Snap button for that moment. |
+| Lock points' heights | Select them and press **L** (again to unlock). A locked point shows a frame around its dot, and tools that place the points for you keep its height (a River's Fit to Terrain). |
 | Delete points | Select them and press **Delete** (or **Delete Points** in Properties). A curve left with no points is removed. |
 | Cancel a drag | Press **Escape** before letting go. |
 
@@ -173,6 +175,59 @@ the object's scale).
 | `FindNearest(position, out curve)` | The place on any curve nearest a world position, and which curve. |
 | `GetSamples(curve, list, spacing)` | Places evenly along a curve, about `spacing` meters apart, both ends included. |
 | `Version`, `Changed` | `Version` goes up whenever the curves change (a script, the editor, an undo, the object moving). `Changed` is raised after a script or the editor changes the points. |
+| `EditStarted`, `EditEnded`, `IsBeingEdited` | An edit made of many changes begins and ends: see below. |
+| `BeginEdit()`, `EndEdit()` | Announce such an edit from your own tool (calls nest; only the outermost pair raises the events). |
+| `Spline.Snap(scene, position, radius, except)` | The nearest point of any spline in the scene within `radius` meters, else the nearest place on a curve within it, as a `SplineSnap` (or null). Also takes a list of splines instead of a scene. |
+
+### Following a spline while it is dragged
+
+`Changed` comes with every change, which during a drag in the Scene view is every frame. Something slow to follow a
+spline, such as a road that reshapes the ground or rebuilds a long mesh, can do a cheap pass while the spline is being
+dragged and the full one when the drag ends. Edit Spline raises `EditStarted` as a drag of points, widths or the move
+handle begins (and around drawing a curve, adding, deleting or locking points), and `EditEnded` after its last change,
+also when the drag was cancelled with Escape. A [Spline Mesh](spline-mesh.md) works this way.
+
+```csharp
+using Mantra.Engine;
+
+// Follows its spline cheaply while it is dragged, and in full once the drag is over.
+public class RoadBuilder : Component
+{
+    private Spline? _spline;
+
+    protected override void Start()
+    {
+        _spline = GameObject.GetComponent<Spline>();
+        if (_spline is null)
+            return;
+        _spline.Changed += spline => Build(quick: spline.IsBeingEdited);
+        _spline.EditEnded += _ => Build(quick: false);
+    }
+
+    private void Build(bool quick)
+    {
+        Debug.Log(quick ? "Quick pass while dragging" : "Full pass");
+    }
+}
+```
+
+Code that moves points itself, a frame at a time, can raise the same events with `BeginEdit()` and `EndEdit()`.
+
+### Snapping from code
+
+`Spline.Snap` finds where a position would join the splines of a scene: a driveway's end meeting a road, say. The
+result names the spline, the curve, the point (-1 when the place is on the curve between points), the distance along
+the curve and the world position.
+
+<!-- fragment -->
+```csharp
+Vector3 end = driveway.GetWorldPosition(0, 0);
+if (Spline.Snap(Scene, end, radius: 5f, except: driveway) is { } join)
+{
+    Vector3 local = driveway.Transform.InverseTransformPoint(join.Position);
+    driveway.SetPoint(0, 0, driveway.GetPoint(0, 0) with { Position = local, Locked = true });
+}
+```
 
 A point with values out of range is corrected when it is set: widths and depths are kept between 0 and 100,000 m,
 speeds between 0 and 100, and a value that is not a number becomes its default (a position becomes 0, 0, 0).
