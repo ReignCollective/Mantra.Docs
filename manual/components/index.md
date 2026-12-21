@@ -21,6 +21,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Materials and textures](materials.md) | What surfaces are made of: lit or unlit, tiling, presets; texture formats (PNG, JPEG, TGA, BMP) and their wrap and filter settings. |
 | [Camera](camera.md) | What the player sees: projection, field of view, exposure, screen effects. |
 | [Auto exposure](auto-exposure.md) | The camera adapting to light like an eye: speeds, amount, metering. |
+| [Decals](decals.md) | Pictures laid over meshes and the terrain inside a box: cracks, stains and road lines, hundreds at once, placed as components or from code. |
 | [Light](light.md) | Directional, point and spot lights in physical units, with hard or soft shadows. |
 | [Terrain and Terrain Collider](terrain.md) | Large or small ground from a height map: painted layers, holes for caves, generated hills, solid to physics. |
 | [Terrain Modifiers](terrain-modifiers.md) | Flatten and paint ground for buildings and roads without changing the saved terrain: Terrain Flatten, or your own. |
@@ -60,7 +61,7 @@ Light light = gameObject.AddComponent<Light>();
 light.Type = LightType.Point;
 ```
 
-Right click in the Hierarchy for ready-made objects: **Create 3D Object** (Cube, Sphere, Floor, [Mannequin](mannequin.md), Terrain), **Create Camera**,
+Right click in the Hierarchy for ready-made objects: **Create 3D Object** (Cube, Sphere, Floor, [Mannequin](mannequin.md), Terrain, [Decal](decals.md)), **Create Camera**,
 **Create Lighting** (Directional Light, Point Light, Spot Light, Light Probe Volume, Reflection Probe), **Create UI** (Canvas, Panel, Image, Text, Button, Toggle, Toggle Group, Slider, Progress Bar), **Create Motion Path** and **Create Spline**. For anything else, **Create Empty** and add the
 components. Right-clicking an object makes the new one its child; right-clicking the empty space below the
 objects puts it at the top level. The **New** button at the left of the Hierarchy's toolbar opens the same Create
