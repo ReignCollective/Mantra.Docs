@@ -20,6 +20,8 @@ raycasts, `HeightAt`, grass and trees (they sit on the new ground), ray tracing,
 components, saved with the scene like any other.
 
 Where no modifier reaches, nothing extra is kept: a terrain keeps a second copy only of the tiles a modifier touches.
+Under the Terrain component's header, Properties says how many tiles modifiers change and the memory those copies
+take.
 
 Modifiers work in the editor and while playing, on clients and on a dedicated server alike, so every player stands
 on the same ground.
