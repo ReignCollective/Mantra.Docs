@@ -53,6 +53,10 @@ reflections too, so everything stays lined up. Terrain layers have their own sca
 The **Emission** and **Transparency** sections are as before: see [Mesh Renderer](mesh-renderer.md#materials) and
 [Transparent materials](transparency.md).
 
+For Opaque and Masked materials, the Transparency section has **Fade Edges Into Ground** (off by default): the mesh
+fades out where its corners say so, such as along a [Spline Mesh's Edge Fade](spline-mesh.md#soft-edges), so the
+ground under it shows through. Meshes without fades look the same with it on.
+
 ### Presets
 
 **Start From...** sets the values that make a look and leaves the rest alone: the textures, the tiling, and (unless

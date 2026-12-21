@@ -21,6 +21,30 @@ Texture coordinates run in meters: across the shape and along the curve. A textu
 To shape the ground under the road too, add a [Terrain Flatten](terrain-modifiers.md#a-road-or-a-path) set to
 **Spline** on the same object: it flattens the land along the same curve, so the road sits on it.
 
+## Soft edges
+
+A road laid on the ground ends in a hard line where its edge meets the terrain. To blend it into the ground instead:
+
+1. On the road's material, turn on **Fade Edges Into Ground** (under Transparency, for Opaque and Masked materials).
+2. On the Spline Mesh, set **Edge Fade** to how many meters the edge fades over: 0.5 to 1 m suits a country road.
+
+The outer **Edge Fade** meters of the road's top fade out toward its edge, and the sides dropping into the ground are
+hidden, so the ground under it shows through: the [Terrain Flatten](terrain-modifiers.md#a-road-or-a-path) under the
+road, with its paint (gravel, dirt) reaching a little past the road, makes the verge the asphalt fades into. A shape in
+the middle of the spline fades on both sides; one at an edge (**Side** Left or Right, such as a sidewalk) fades only on
+the side away from the middle.
+Steep sides are passed over: the fade starts at the edge of the top, and the steep side below it fades whole.
+
+The fade is a fine dither of pixels that [Temporal anti-aliasing](../scripting/graphics.md#anti-aliasing) smooths
+into a soft blend; with other anti-aliasing it shows as a fine stipple close up. The ground showing through is lit as
+if the fading part were not there: that part casts no shadow (contact shadows included), and ray-traced reflections
+and shadows pass through it. Colliders still see the whole mesh. Without the material option, Edge Fade changes
+nothing you can see.
+
+Any mesh can fade like this, not only a Spline Mesh: each corner of a mesh says how far it fades, from 0 to 1. Give
+`MeshData.SetTriangles` an `edgeFades` list (one per corner), set `Vertex.EdgeFade`, or give a custom profile's corners
+a `Fade` (see [Scripting](#scripting)).
+
 ## Banking
 
 Each spline point has a **Roll**, in degrees: how far the spline banks there, turning around the way it runs. Positive
@@ -68,7 +92,8 @@ surface faces up and out:
 - **Y**: meters up from the curve;
 - **Z**: 1 where the surface folds sharply (the top edge of a step), 0 where it bends smoothly (a crown).
 
-With **Custom Fit Width** on, the shape is stretched across to each point's Width.
+With **Custom Fit Width** on, the shape is stretched across to each point's Width. **Edge Fade** works on custom
+profiles too: their tops start at the first corner in from each end that isn't on a steep side.
 
 ## Properties
 
@@ -81,6 +106,7 @@ With **Custom Fit Width** on, the shape is stretched across to each point's Widt
 | `Side` | `SplineMeshSide` | `Center` | **Center**: on the middle of the spline. **Left** or **Right**: at that edge (half the Width out). On the left the shape is mirrored, so its +X points away from the middle. |
 | `Offset` | `Vector2` | `0, 0` | Moves the shape across (X, away from the middle on the left) and up (Y), in meters. |
 | `Caps` | `bool` | `false` | Profile only: close off both ends (a wall's ends). |
+| `EdgeFade` | `float` | `0` | Profile only: meters over which the top's outer sides fade into the ground, with a material that has **Fade Edges Into Ground** on (see [Soft edges](#soft-edges)). 0: no fade. |
 | `RepeatModel` | model | none | Repeat only: the model repeated, its +Z along the spline. Empty: a 1 m cube. |
 | `RepeatModelMesh` | `int` | `0` | Repeat only: which of the model's meshes. |
 | `Gap` | `float` | `0` | Repeat only: meters between copies. |
@@ -173,10 +199,13 @@ curbObject.AddComponent<MeshRenderer>().Mesh = curb.Handle;
 | `Points`, `FitWidth`, `MinX`, `MaxX`, `Width` | The corners, the width it is drawn for (0: keeps its size), and its extent across. |
 | `Simplified(tolerance)` | The profile with the corners left out that move its outline by less than `tolerance` meters (sharp folds stay). |
 
-A `SplineProfilePoint` is a `Position` (X across, Y up, in meters) and `Hard` (true: the surface folds sharply there).
+A `SplineProfilePoint` is a `Position` (X across, Y up, in meters), `Hard` (true: the surface folds sharply there) and
+`Fade` (0 to 1: how far the surface fades into the ground there, for materials with **Fade Edges Into Ground**).
+Corners that fade, and their neighbors, stay in `Simplified` profiles.
 
 ### MeshData.Sweep
 
-`MeshData.Sweep(path, profile, side, offset, textureScale, caps, name)` returns a new mesh: `profile` swept through the
-`SplineSample`s of `path`, banked by their Roll, placed by `side` and `offset`, with texture coordinates in meters
-times `textureScale`, and both ends closed when `caps` is true. Dispose it when you no longer need it.
+`MeshData.Sweep(path, profile, side, offset, textureScale, caps, name, edgeFade)` returns a new mesh: `profile` swept
+through the `SplineSample`s of `path`, banked by their Roll, placed by `side` and `offset`, with texture coordinates in
+meters times `textureScale`, both ends closed when `caps` is true, and its outer sides fading over `edgeFade` meters.
+Dispose it when you no longer need it.

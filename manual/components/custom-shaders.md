@@ -117,6 +117,9 @@ The material's **Alpha Mode** decides what `o.alpha` does, as with a standard ma
   Multiply), **Refraction**, **Two Sided** and sort settings, exactly like a standard see-through material. A Normal
   one casts a dithered shadow as solid as its alpha; Additive and Multiply ones cast none.
 
+With **Fade Edges Into Ground** on (Opaque or Masked), the mesh's own corner fades cut it away too, as with a
+standard material (see [Soft edges](spline-mesh.md#soft-edges)).
+
 `Surface` runs the same way in every case, so one shader can make an opaque material and a see-through one.
 
 ## Moving vertices
