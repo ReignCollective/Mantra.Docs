@@ -24,8 +24,18 @@ shadow), then steps that into bands:
   black, as in comic art.
 - **Point and spot lights** band from nothing, without a shade, so a lamp never lights the far side of a wall.
 
-Cast shadows from every shadow method (sun cascades, soft shadows, ray-traced shadows, contact shadows) are cut at
-**Shadow Threshold**, so a soft penumbra becomes a clean edge.
+Cast shadows are cut at **Shadow Threshold**, so a soft penumbra becomes a clean edge.
+
+The sun's shadow on Toon surfaces comes straight from its shadow maps with a fixed, light smoothing, whatever
+**Soft Shadows** is set to in Settings > Graphics. A soft or ray-traced shadow is grainy, blurred and blended over
+frames, and cutting that gives lumpy edges, rounded corners and edges that ripple on moving characters; the steady
+shadow keeps corners square and outlines still. So Soft Shadows (and the sun's Source Size) don't change the sun's
+shadow on Toon surfaces, and contact shadows are left out there. Point and spot lights keep every shadow method.
+
+> [!TIP]
+> How much detail a sun shadow holds depends on the sun's [Shadow Distance](light.md): the shadow maps cover that
+> distance, so a shorter one gives finer shadows near the camera (thin limbs, fingers, small steps in a wall). If
+> characters' shadows look blobby, try a shorter Shadow Distance.
 
 Ambient light and baked light from [probe volumes](probes.md) are flattened by **Flat Ambient**: at 1, a surface gets
 the same ambient light whichever way it faces, so the light's bands alone give it shape.
