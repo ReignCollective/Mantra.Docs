@@ -8,6 +8,9 @@ A terrain draws its detail level by level on the GPU: full detail near the camer
 smoothly so nothing pops and no cracks open. Its cost follows how much of the screen it covers, not how big it is, so
 a far-off mountain range costs about as much as a near hill.
 
+To flatten or paint ground for buildings and roads without changing the saved terrain, use
+[Terrain Modifiers](terrain-modifiers.md): move or remove one and the ground follows.
+
 ## Making a terrain
 
 Right click in the Hierarchy > **Create 3D Object > Terrain**. This makes a new `.terrain` file in the Assets panel's
@@ -276,6 +279,7 @@ variation over tens to hundreds of meters, so the repeating textures do not show
 | `TerrainData` | The data being drawn: `RuntimeData`, else the loaded `Data` file, else `null`. |
 | `Origin` | The world position of the terrain's first sample (its object's position). |
 | `HeightAt(Vector3 worldPosition)` | The ground height under a world point, or `null` off the terrain or over a hole. |
+| `ApplyModifiers()` | Works out the changes of [Terrain Modifiers](terrain-modifiers.md) at once (otherwise done once a frame): call it after changing a modifier when code reads the ground in the same frame. |
 | `WorldBounds` | The world-space box around the whole terrain, or `null` when it has no tiles. |
 | `Raycast(Ray ray, float maxDistance)` | Where a world-space ray first hits the ground (in units of its direction), or `null`. Rays pass through holes. |
 | `LoadArea(Vector3 worldPosition, float radius)` | For a [streamed](terrain-streaming.md) terrain: reads the tiles within `radius` meters on worker threads. The task completes when they're in memory (at once for a terrain kept whole). |
@@ -333,6 +337,9 @@ meters from its first sample.
 | `GetHeights(long x0, long z0, int width, int depth, Span<float> heights, float missing = NaN)` | Copies a rectangle of heights, row by row (`width` samples along X, then the next row in Z), across tile edges. Samples with no tile get `missing`. Returns how many had a tile. Much faster than one call per sample. |
 | `SetHeights(long x0, long z0, int width, int depth, ReadOnlySpan<float> heights, beforeChange = null)` | Writes a rectangle of heights laid out the same way, into every tile that shares them. NaN entries and samples with no tile are left alone. Only the part written is sent to the GPU and the collider again. `beforeChange` is called with each tile before it first changes (to keep an undo copy with `Capture`). Returns the tiles that changed. |
 | `GetPaint(...)`, `SetPaint(...)` | The same for paint weights (`uint`, four layers of 0..255, layer 1 in the lowest byte). |
+| `GetShownHeights(...)`, `GetShownPaint(...)` | Like `GetHeights` and `GetPaint`, for the ground as drawn: with the changes of [Terrain Modifiers](terrain-modifiers.md). The calls above read and write the saved ground. |
+| `BaseChanged` | Raised after the saved ground of a tile changed (a brush, `SetHeights`, an undo). |
+| `ShownCopies` | How many tiles hold a copy of the ground as drawn (modifiers change them), and the bytes those copies take. |
 | `MarkChanged(TerrainTile tile)` | Call after writing a tile's arrays directly, so the terrain is drawn and collided with again. |
 | `TryGetHeight(float x, float z, out float height)` | The height at a point; false off the terrain or over a hole. |
 | `GetNormal(float x, float z)`, `IsHole(float x, float z)` | The surface direction, and whether a point is open. |
