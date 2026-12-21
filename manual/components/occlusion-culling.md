@@ -19,6 +19,9 @@ seen is left out, so the only difference is how long a frame takes.
 - **Hidden lamps:** a point or spot light whose whole reach is behind something (a lamp in the next room, a street
   lamp on the far side of a block) lights nothing you can see, so the lit pass skips it. While it stays hidden, its
   shadow is not redrawn either, even if something moves near it, and other lamps get shadow map room first.
+- **Hidden ground:** the terrain is always drawn into the depth buffer first (it is what hides the most), but the part
+  of it behind a ridge is then left out of the lit pass, which shades the picture. The far side of a hill costs almost
+  nothing.
 
 Painted foliage never hides anything: leaves are full of small gaps, so a tree rarely covers what is behind it
 completely. See-through objects never hide anything either.
@@ -79,13 +82,16 @@ The Scene view's toolbar has an **Occlusion** menu:
 
 ## Seeing what it saves
 
-The Game view's **Stats** show a **Hidden** line while it is on: the objects, plants, grass and lights it left out in
-the last frame.
+The Game view's **Stats** show a **Hidden** line while it is on: the objects, plants, grass, lights and ground patches
+it left out in the last frame.
 
 The [profiler](../editor/big-scenes.md#reading-the-profiler) shows it in the counters **Occlusion.Objects** (object
-draws left out), **Occlusion.Plants** (painted plants left out) and **Occlusion.Grass** (grass plants left out) and
-**Occlusion.Lights** (point and spot lights left out), and in the GPU passes **GPU.Occlusion.Pyramid** (building the
-depth copies), **GPU.Occlusion.Meshes** (checking the objects) and **GPU.Occlusion.Lights** (checking the lights). Compare **Foliage.Instances** and **Foliage.Triangles** with Occlusion Culling on and off.
+draws left out), **Occlusion.Plants** (painted plants left out), **Occlusion.Grass** (grass plants left out),
+**Occlusion.Lights** (point and spot lights left out) and **Occlusion.TerrainPatches** (pieces of ground, 32 by 32
+squares each, left out of the lit pass). The GPU passes are **GPU.Occlusion.Pyramid** (building the depth copies),
+**GPU.Occlusion.Meshes** (checking the objects), **GPU.Occlusion.Lights** (checking the lights) and
+**GPU.Occlusion.Terrain** (checking the ground). Compare **Foliage.Instances**, **Foliage.Triangles** and
+**GPU.Terrain.Forward** with Occlusion Culling on and off.
 
 The built-in `occlusion` [test scene](../tools/test-scenes.md) (**Debug > New Occlusion Test** in the editor) stands
 the camera in a meadow before a ridge with a forested valley behind it, with props on both sides, and huts in the
