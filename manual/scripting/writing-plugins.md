@@ -258,6 +258,7 @@ closes. What `Editor` has:
 | `BakeCard(source, folder, name, baked, failed, atlasSize)` | Bakes a [card](../components/level-of-detail.md#cards) of an object, as the LOD Group's **Bake Card Level** does, at the start of the editor's next frame. `baked` gets the card; give it to `Cards.AddCardLevel` to make it a LOD Group's last level. See below. |
 | `RunWithRenderer(work)` | Runs `work` once with the editor's renderer at the start of its next frame, where the graphics card is free, for anything that draws offscreen (`Cards.Bake`, pictures of objects). |
 | `AddComponentSection<T>(make)` | Rows in Properties under the fields of every `T` component. `make` builds them for one component and can return a refresh that runs every frame while they show. |
+| `SceneOpened` | An event raised each time the editor makes a scene's objects for editing: a scene opened (also when the project opens), a new scene, one opened alongside, a prefab opened to edit, and a scene made again after the project's scripts are rebuilt. Where a generator builds its objects, see below. |
 | `Log`, `LogWarning`, `LogError` | A line in the Console. |
 | `Notify` | A short notice in the status bar. |
 | `IsPlaying` | True while the game plays (or is paused) in the editor. |
@@ -309,6 +310,31 @@ ID, as everything in a scene does, so it can go straight into a prefab. If the b
 or one deleted before the next frame), `failed` gets the reason, or the Console does when there is no `failed`. A
 plugin that builds the object itself, such as a prefab it's about to save, can do the whole save in `RunWithRenderer`
 and call `Cards.Bake(renderer, ...)` there.
+
+### Objects a component builds in the editor
+
+Components don't run in the editor: no `Awake`, `Start` or `Update` until **Play**. So a component that builds
+objects from its settings, such as a house or tree generator, needs its plugin's Editor part to build them there.
+Rows from `AddComponentSection` only run while the component shows in Properties, so building there alone leaves
+every generator empty until someone selects it. Build them in `SceneOpened` too, and they show as soon as the scene
+does:
+
+<!-- fragment -->
+```csharp
+protected override void Loaded()
+{
+    Editor.SceneOpened += scene =>
+    {
+        foreach (HouseGenerator house in scene.FindComponents<HouseGenerator>(includeInactive: true))
+            house.Build();
+    };
+}
+```
+
+Mark the objects it builds [`DontSave`](gameobjects.md#objects-a-script-makes-dontsave): they're made again every time
+the scene opens or the game starts, so saving them only makes the scene file bigger. What's built in `SceneOpened`
+doesn't count as an unsaved change. If a handler throws, the error goes to the Console and the other plugins are still
+told.
 
 `AddSettings` makes a checkbox for a `bool`, a number field for whole numbers, `float` and `double`, a text field for a
 `string` and a dropdown for an enum. It uses the same [inspector attributes](inspector-fields.md) as components:
