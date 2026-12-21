@@ -126,6 +126,11 @@ than the tree:
 None of this changes what the camera draws, and light bakes and captures cast full detail. Grass layers always cast
 level 0.
 
+A cascade also leaves out the plants whose shadow can't fall anywhere it is used. Each cascade covers a square around
+its stretch of the view, so it also holds plants beside and behind the camera; a plant there is only cast when its
+shadow, stretched along the sun's light, reaches the part of the view that reads that cascade (or what a planar water
+reflection shows). The picture stays the same. In a dense forest this saves about a sixth of the shadow triangles.
+
 ## Performance
 
 Foliage is drawn entirely by the GPU: compute shaders scatter the grass, cull everything to the camera and to each
