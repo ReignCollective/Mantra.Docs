@@ -1,6 +1,6 @@
 # Built-in assets
 
-Mantra ships with assets you can use in any project without making files: materials, custom shaders, terrain surfaces, a sky,
+Mantra ships with assets you can use in any project without making files: materials, custom shaders, terrain surfaces, decals, a sky,
 particle and water textures, sounds, acoustic presets and an animated character. The Assets panel lists them in the **Built-in** folder,
 below your project's Assets folder, in one folder per kind.
 
@@ -10,6 +10,7 @@ below your project's Assets folder, in one folder per kind.
 | Shaders | Rust Shader, Rock Shader, Scanlines Shader, Dissolve Shader, Jelly Shader, and Toon Shader and Comic Shader, which [light themselves](../components/custom-lighting.md): sample [custom shaders](../components/custom-shaders.md); Card Shader, which draws [card](../components/level-of-detail.md#cards) levels of detail |
 | Shader Graphs | Rust Graph, Dissolve Graph, Hologram Graph, Waving Flag Graph, Force Field Graph, and Toon Graph and Comic Graph, which [light themselves](../components/shader-graphs.md#lighting-the-surface-yourself), and the subgraphs Rust Mask, Moss on Top, Scrolling Lines, Toon Lighting and Comic Ink: sample [shader graphs](../components/shader-graphs.md#built-in-sample-graphs) |
 | Terrain Surfaces | Lawn Grass, Meadow Grass, Rock, Dirt, Snow |
+| Decals | Asphalt Crack, Asphalt Patch, Pothole, Oil Stain, Worn Road Line, Fallen Leaves: materials for [decals](../components/decals.md#built-in-decals) on roads and worn places. Their pictures are made by the engine, so they can't be copied |
 | Skies | Default Sky |
 | Textures | Soft Dot, Smoke, Spark, Ring (particles), Water Ripples, Water Foam, Water Caustics |
 | Audio Clips | Tone, Noise, Blip, Music, Birds |

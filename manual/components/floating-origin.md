@@ -29,6 +29,7 @@ When the world moves, everything that has a position moves with it, the same fra
 - every object in every loaded scene;
 - physics bodies and characters (resting bodies stay asleep, moving ones keep moving smoothly, joints keep working);
 - particles that simulate in world space;
+- [decals placed from code](decals.md#many-decals-from-code) in world space;
 - sound sources and the listener (no Doppler jump);
 - water: its waves, ripples and foam stay where they were in the world;
 - fog height and drifting fog, grass wind, motion blur and anti-aliasing history, shadow cascades;
