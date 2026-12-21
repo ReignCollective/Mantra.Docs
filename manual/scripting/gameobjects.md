@@ -364,7 +364,10 @@ Every Transform can have a parent and children: move the parent and the children
 
 A component that builds objects as it runs, such as a generator that makes a tree's branches in `Start`, should mark
 them `DontSave`. Otherwise saving the scene in the editor writes them into the file, without the meshes the script
-made for them, and every Play and save adds more. Marked objects show in grey in the Hierarchy. Pressing **Play**
+made for them, and every Play and save adds more. A mesh a script made (`MeshData`) only lasts until the editor or
+game closes, so a scene or prefab file never keeps it: it's saved as None, and the Console says how many were left
+out. To show such objects in the editor as soon as the scene opens, a plugin builds them in its Editor part's
+[`SceneOpened`](writing-plugins.md#objects-a-component-builds-in-the-editor). Marked objects show in grey in the Hierarchy. Pressing **Play**
 starts from the scene as it would be saved, so the script makes them again there.
 
 ```csharp
