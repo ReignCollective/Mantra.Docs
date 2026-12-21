@@ -71,6 +71,9 @@ clamped, and so on.
   still camera with a still sun (a menu, a puzzle board, a cutscene shot) costs the least. A sun that turns every
   frame (a day and night cycle) redraws them every frame; turning it in small steps every few frames keeps most of the
   saving.
+- A point or spot light whose whole reach is hidden from the camera (behind a wall, inside a closed room) is left out
+  by [occlusion culling](occlusion-culling.md#what-it-covers): it costs nothing in the lit pass, and its shadow is
+  not redrawn while it stays hidden.
 - `Soft` shadows are sharp where the shadow touches its caster and grow softer the further they fall from it, as real
   shadows do (a pole's shadow is crisp at its foot and blurred at its tip). How soft they get depends on `SourceSize`:
   a sun of a few degrees, or a lamp with a big shade, gives broad soft shadows. The game-wide
