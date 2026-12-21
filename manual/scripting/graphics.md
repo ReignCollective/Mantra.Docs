@@ -16,6 +16,7 @@ class changes them while the game runs, for an options menu.
 | `FramesInFlight` | How many frames the CPU may prepare while the GPU still draws: `2` (the default) or `1`. See [Frames in flight](#frames-in-flight). |
 | `LodBias` | Scales how big objects with [levels of detail](../components/level-of-detail.md) count as on screen: above 1 keeps detailed levels further away, below 1 switches sooner. Default `1`. Each camera's `LodBias` multiplies it. |
 | `LodSkipLevels` | Draws everything with levels of detail this many levels cheaper than its size asks for (never past its last level). Default `0`; 1 or 2 for low settings. |
+| `ShadowLodSkipLevels` | Casts shadows this many levels cheaper than what is drawn, in every sun cascade (0 to 4, never past the last level). Default `0`; 1 for low settings. See [Settings for the whole game](../components/level-of-detail.md#settings-for-the-whole-game). |
 | `RayTracingSupported` | Whether the GPU can trace rays, so that `Hybrid` and `RayTraced` are more than `ScreenSpace`. Read-only. |
 | `MaxMsaaSamples` | The most MSAA samples the graphics card can do (1, 2, 4 or 8). Read-only. |
 | `Changed` | An event raised when any of these settings changes. |

@@ -33,7 +33,8 @@ flicker. Switches **dissolve** over a fifth of a second: both levels are drawn f
 the other leaves out. With TAA the dissolve is smooth.
 
 Shadows use the level the camera draws, and the sun's far shadow cascades use one level cheaper (shadows there are
-small and soft anyway). Light bakes always use level 0. [Ray-traced reflections](reflections.md) see the level each
+small and soft anyway). The game-wide **Skip Shadow LOD Levels** makes every cascade cheaper still. Light bakes always
+use level 0. [Ray-traced reflections](reflections.md) see the level each
 object is switching to.
 
 ## LOD Group
@@ -162,12 +163,13 @@ each a LOD Group with three levels, to try it on.
 
 ## Settings for the whole game
 
-**Settings > Graphics > Level of Detail** has two settings that apply to every LOD Group and every mesh with levels:
+**Settings > Graphics > Level of Detail** has settings that apply to every LOD Group and every mesh with levels:
 
 | Setting | Default | Description |
 | --- | --- | --- |
 | **LOD Bias** | 1 | Scales how big objects count as on screen. Above 1 keeps detailed levels further away (2: until objects are half as big). Below 1 switches to cheaper levels sooner. |
 | **Skip LOD Levels** | 0 | Draws everything this many levels cheaper than its size asks for (never past its last level). 1 or 2 for low settings. |
+| **Skip Shadow LOD Levels** | 0 | Casts shadows this many levels cheaper than what is drawn, in every sun cascade (on top of each group's **Shadow LOD Offset** in the far ones, never past the last level). What the camera draws doesn't change. 1 for low settings. Painted [foliage](foliage.md#shadows) follows it too. |
 
 Each [Camera](camera.md) has its own **LOD Bias** too, multiplied with the game's.
 
@@ -183,13 +185,14 @@ public static class DetailSetting
     {
         Graphics.LodBias = level switch { 0 => 0.6f, 1 => 1f, _ => 1.5f };
         Graphics.LodSkipLevels = level == 0 ? 1 : 0;
+        Graphics.ShadowLodSkipLevels = level == 2 ? 0 : 1;
     }
 }
 ```
 
 | Member | Description |
 | --- | --- |
-| `Graphics.LodBias`, `Graphics.LodSkipLevels` | The game-wide settings above. |
+| `Graphics.LodBias`, `Graphics.LodSkipLevels`, `Graphics.ShadowLodSkipLevels` | The game-wide settings above. |
 | `Camera.LodBias` | The camera's own bias. |
 | `LodGroup.Levels`, `ScreenSizes`, `Bias`, `ForceLevel`, `FadeTime`, `ShadowLodOffset` | The group's settings. |
 | `LodGroup.CurrentLevels` | The level objects in use: `Levels`, or the children when it is empty. |

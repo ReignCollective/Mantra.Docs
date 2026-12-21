@@ -39,6 +39,7 @@ Each layer is a foldout of its own, named after the layer. Every change is one s
 | **Color Variety** | 0.35 / 0.25 | Patches of drier and greener plants across the field. |
 | **Follow Slope** | 0.6 / 0 | 0 stands every plant straight up, 1 leans it with the slope. |
 | **Cast Shadows** | off / on | Draws the layer into the sun's shadows. Trees should; dense grass costs more for little gain. |
+| **Far Shadow LOD** (objects) | 1 Level Cheaper | How much cheaper the shadows of prefabs with levels of detail are in the sun's two far cascades: **Same as Drawn**, 1 to 3 levels cheaper, or **Card** (always the last level). See [Shadows](#shadows). |
 | **Remove Layer** | | Deletes the layer and everything painted with it (undoable). |
 
 ## Painting foliage
@@ -81,7 +82,7 @@ Objects layers (trees, bushes, rocks) use the [levels of detail](level-of-detail
 **LOD Group** on its root draws one of its levels per plant, picked on the GPU by how big that plant is on screen, with
 the group's sizes and Bias and the game's and camera's LOD Bias, exactly as the same prefab placed in the scene would.
 Below its last level's size a plant isn't drawn. A prefab without a LOD Group whose meshes carry their own levels
-switches them the same way. Its shadows use the level the camera draws.
+switches them the same way. Shadows can use cheaper levels, see [Shadows](#shadows).
 
 A [card](level-of-detail.md#cards) level is drawn too: each far plant becomes one square turned toward the camera,
 showing the baked picture nearest the direction it is seen from, and cast a shadow from it. This is what makes a
@@ -108,11 +109,29 @@ tenth of **Card Distance**. Prefabs without levels stop at **Draw Distance**.
 A baked card has no size of its own in the LOD Group, so it is never culled for being small. Give it a size to thin
 out the farthest trees: a tree smaller on screen than its last level's size isn't drawn, near or far.
 
+### Shadows
+
+Each of the sun's four shadow cascades picks the levels its plants cast on its own, so a far tree's shadow costs less
+than the tree:
+
+- A cascade never casts a more detailed level than the plant would have where that cascade's shadows start. A tree
+  right beside you drawn at level 0 casts level 0 into the first cascade, but the second cascade, which only covers
+  shadows further out, casts the level the tree would draw there.
+- The two far cascades also go the layer's **Far Shadow LOD** cheaper: one level by default. **Card** casts the last
+  level there whatever the distance, the cheapest choice for forests whose far shadows are soft blobs anyway.
+- The game-wide **Skip Shadow LOD Levels** (Settings > Graphics > Level of Detail, see
+  [Levels of detail](level-of-detail.md#settings-for-the-whole-game)) makes every cascade that many levels cheaper on
+  top, for low settings.
+
+None of this changes what the camera draws, and light bakes and captures cast full detail. Grass layers always cast
+level 0.
+
 ## Performance
 
 Foliage is drawn entirely by the GPU: compute shaders scatter the grass, cull everything to the camera and to each
-shadow cascade, and the plants are drawn with one indirect draw per prefab mesh, whatever their number. The CPU cost
-is a fraction of a millisecond.
+shadow cascade, and the plants are drawn with one indexed indirect draw per prefab mesh, whatever their number. The
+CPU cost is a fraction of a millisecond. Painted prefabs draw from a copy of each mesh with its shared corners merged,
+so the GPU shades each corner about once instead of once per triangle that uses it.
 
 - Past about 14 m (18 m for tall grass) the built-in grass switches to a cheaper version with fewer, wider blades. It
   looks the same at that distance and has about a third of the triangles. Shadows always use the cheap version.
@@ -120,6 +139,9 @@ is a fraction of a millisecond.
   squared. The defaults are a good balance; check the profiler's **Foliage.Instances** and **Foliage.Triangles**
   counters, and the GPU passes **GPU.Foliage.Scatter**, **Prepass**, **Forward** and **Shadows**, as you change them.
 - Grass shadows are off by default. Turning them on for a dense layer can cost as much as drawing the grass again.
+- Tree shadows can cost several times the trees themselves, since up to four cascades draw them. The profiler's
+  **Foliage.ShadowTriangles** counter shows the triangles all cascades cast; **Far Shadow LOD** and **Skip Shadow LOD
+  Levels** are what bring it down (see [Shadows](#shadows)).
 - One view holds up to 4 million plants, counting the camera and every shadow cascade. Placed objects only take room
   for what is in view, so even millions of painted trees rarely come close. If a view would need more, the farthest
   plants are left out first, and the profiler's **Foliage.Dropped** counter says how many.
@@ -144,6 +166,7 @@ In the terrain's file, per tile:
 | `TerrainData.FoliageLayers`, `GetFoliageLayer(id)` | The layers. |
 | `TerrainData.MarkFoliageLayersChanged()` | Call after changing a layer's settings. |
 | `FoliageLayer.DrawDistance`, `CardDistance` | How far the layer draws, and how far its prefabs' last level draws past that (0: no further). |
+| `FoliageLayer.ShadowLodOffset` | **Far Shadow LOD**: how many levels cheaper the far cascades cast (default 1), or `FoliageLayer.ShadowCard` for always the last level. |
 | `TerrainData.GetDensity(layer, x, z)`, `SetDensity(layer, x, z, value)` | A grass layer's density (0 to 1) at a point, in the terrain's own space. |
 | `TerrainData.FillDensityFromPaint(layer, paintLayer, threshold)` | Grass everywhere from a paint layer (the **Follow** button). |
 | `TerrainData.AddInstance(layer, prefab, x, z, scale, yaw)` | Places one object. |
