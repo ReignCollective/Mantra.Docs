@@ -5,7 +5,9 @@ cameras in the scene: moving it never changes what the game shows.
 
 The dropdown at the left of its toolbar picks how the view draws the scene: lit as in the game, unlit, as a wireframe,
 and more. See [Scene view draw modes](draw-modes.md). Beside it, the **Probes** menu outlines
-[probe volumes and reflection probes](../components/probes.md#seeing-probes-in-the-scene-view).
+[probe volumes and reflection probes](../components/probes.md#seeing-probes-in-the-scene-view), and the **Occlusion**
+menu turns [occlusion culling](../components/occlusion-culling.md#in-the-scene-view) on, off or frozen, to see what it
+leaves out.
 
 ## Exposure
 

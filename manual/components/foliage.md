@@ -145,6 +145,9 @@ so the GPU shades each corner about once instead of once per triangle that uses 
 - One view holds up to 4 million plants, counting the camera and every shadow cascade. Placed objects only take room
   for what is in view, so even millions of painted trees rarely come close. If a view would need more, the farthest
   plants are left out first, and the profiler's **Foliage.Dropped** counter says how many.
+- Plants wholly hidden behind the terrain (a forest on the far side of a hill) are left out by the camera's
+  [occlusion culling](occlusion-culling.md): the profiler's **Occlusion.Plants** and **Occlusion.Grass** counters say
+  how many.
 
 ## How foliage is stored
 
