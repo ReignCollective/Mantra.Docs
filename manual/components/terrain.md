@@ -340,6 +340,7 @@ meters from its first sample.
 | `GetShownHeights(...)`, `GetShownPaint(...)` | Like `GetHeights` and `GetPaint`, for the ground as drawn: with the changes of [Terrain Modifiers](terrain-modifiers.md). The calls above read and write the saved ground. |
 | `BaseChanged` | Raised after the saved ground of a tile changed (a brush, `SetHeights`, an undo). |
 | `ShownCopies` | How many tiles hold a copy of the ground as drawn (modifiers change them), and the bytes those copies take. |
+| `BakeModifiers(modifiers, beforeChange)` | Writes what the given [Terrain Modifiers](terrain-modifiers.md#bake-into-terrain) change into the saved ground for good (heights, holes, paint, the trees they hide and the grass they thin), and returns the tiles that changed. Turn the modifiers off afterward. `beforeChange` is called with each tile before it first changes. |
 | `MarkChanged(TerrainTile tile)` | Call after writing a tile's arrays directly, so the terrain is drawn and collided with again. |
 | `TryGetHeight(float x, float z, out float height)` | The height at a point; false off the terrain or over a hole. |
 | `GetNormal(float x, float z)`, `IsHole(float x, float z)` | The surface direction, and whether a point is open. |

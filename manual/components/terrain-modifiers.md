@@ -24,7 +24,8 @@ Under the Terrain component's header, Properties says how many tiles modifiers c
 take.
 
 Modifiers work in the editor and while playing, on clients and on a dedicated server alike, so every player stands
-on the same ground.
+on the same ground. A game build writes them into the game's copy of the terrain, so in the game they cost nothing
+(see [Baking modifiers into the terrain](#baking-modifiers-into-the-terrain)).
 
 ## Terrain Flatten
 
@@ -68,6 +69,7 @@ Every edit of the spline reshapes the ground as you drag, and each is one step o
 | `HideObjects` | `bool` | `true` | Hides the placed objects (trees, rocks, bushes) standing inside the shape and the inner half of the falloff. |
 | `GrassAmount` | `float` | `0` | How much grass grows inside the shape: 0 none, 1 all of it. It grows back over the falloff. |
 | `Order` | `int` | `0` | Where this modifier comes among others over the same ground: lower first. See below. |
+| `BakeOnBuild` | `bool` | `true` | Write this modifier into the game's terrain when building. Turn it off for a modifier that changes while playing. See [In a game build](#in-a-game-build). |
 
 ## Trees and grass
 
@@ -91,6 +93,42 @@ the same Order apply in the order they were loaded.
 The brushes always change the saved ground, even where a modifier covers it. The modifier is then applied again over
 the new shape, so under a fully flattened pad you see no change while you sculpt, and in its falloff you see the
 blend of both. Turn the modifier off to see or sculpt the saved ground beneath it.
+
+## Baking modifiers into the terrain
+
+Baking writes what modifiers change into the saved ground, so the terrain itself holds the flattened pads, the
+painted roads and the cleared trees. The ground looks the same; it just no longer needs the modifier to work out.
+
+### In a game build
+
+A game build bakes the modifiers of each scene into the game's copy of its terrain, so a road costs nothing while
+playing and every player, client or dedicated server, has exactly the same ground. The terrain in your project stays
+as it is, and the modifiers stay in the scene, so you keep moving and editing them in the editor.
+
+In the game, a baked modifier knows its ground is already in the terrain and leaves it alone: moving it from code
+won't change the ground there. For a modifier that should change while playing (a pad that appears when the player
+builds a house, a crater), turn off its **Bake On Build**: it then runs in the game just as in the editor.
+
+The build's messages say what was baked, for example `Baked 12 Terrain Modifiers into Terrains/World.terrain (40 tiles
+changed)`. Turn off **Bake Modifiers** in the [Build panel](../editor/building.md#options) to ship the terrains as
+they are and run every modifier in the game.
+
+A terrain is baked only when one scene uses it with one Terrain component. When two scenes (or two Terrain
+components) draw the same terrain file, its modifiers aren't baked, the build's messages say so, and they run in the
+game.
+
+### Bake into Terrain
+
+To make a modifier's change part of the terrain for good, select the modifier and click **Bake into Terrain** at the
+bottom of its section in Properties. Its change goes into the saved ground of every terrain it touches, the trees
+it hides are deleted and the grass it thins is thinned, and the modifier is turned off. You can then sculpt the
+ground it made with the brushes, or delete the modifier. It is one step of **Edit > Undo**, and the terrain saves
+with the scene.
+
+Other modifiers over the same ground stay as they were and apply over the new ground.
+
+From code, `TerrainData.BakeModifiers(modifiers)` does the same for the modifiers given (turn them off afterward,
+or they apply twice).
 
 ## Writing your own modifier
 
@@ -167,6 +205,7 @@ public class RoundPond : TerrainModifier
 | Member | Description |
 | --- | --- |
 | `Order` | Where this modifier comes among others over the same ground: lower first. |
+| `BakeOnBuild` | Whether a game build writes this modifier into the game's terrain. `true` by default. |
 | `MarkChanged()` | Says that the work or areas changed: the ground under the old and new areas is worked out again at the next frame. Cheap; call it as often as you like. |
 | `GetAreas(List<Bounds> areas)` | Override: adds the world-space boxes the modifier may change. |
 | `Prepare()` | Override: returns the work for each tile under the areas, or `null` to change nothing. Runs on the main thread; the work runs on workers. |
