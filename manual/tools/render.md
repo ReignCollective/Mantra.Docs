@@ -39,6 +39,7 @@ too; otherwise they are left empty and a warning says so.
 | `--fov <degrees>` | `60` | The field of view for `--from`. |
 | `--far <meters>` | the camera's (`20000` for `--from`) | The camera's Far Clip: nothing further is drawn. |
 | `--far-shape <shape>` | the camera's (`round` for `--from`) | `round` or `flat`: whether the view ends Far Clip from the camera in every direction or on a flat plane ahead (see [Round or flat far end](../components/camera.md#round-or-flat-far-end)). |
+| `--occlusion <mode>` | `on` | `on`, `off` or `count`: the camera's [occlusion culling](../components/occlusion-culling.md). `count` draws everything but still counts what it would leave out. The numbers are printed after the image. |
 | `--exposure <ev100>` | the camera's | Override the exposure: a fixed one, also for cameras set to Auto exposure. |
 | `--reflections <method>` | the camera's | The camera's [reflections](../components/reflections.md): `probes`, `screen`, `hybrid` or `rays`. |
 | `--lighting <mode>` | `lit` | `lit`, `unlit`, `headlight` (lit plus a light at the camera) or `lightcount` (the light heat map), `reflections` (where reflections come from), `rayscene` (the ray scene; see [draw modes](../editor/draw-modes.md#the-ray-scene)), `lodlevels` (each object in its [level of detail](../components/level-of-detail.md)'s color) or `normals` (which way surfaces face). |
