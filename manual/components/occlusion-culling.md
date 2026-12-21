@@ -16,6 +16,9 @@ seen is left out, so the only difference is how long a frame takes.
 - **What can be hidden:** painted trees, bushes, rocks and grass from [foliage layers](foliage.md), Mesh Renderers,
   LOD Group levels, [hull outlines](hull-outlines.md) and see-through objects. A hull outline counts its width, so one
   peeking over a hill is kept.
+- **Hidden lamps:** a point or spot light whose whole reach is behind something (a lamp in the next room, a street
+  lamp on the far side of a block) lights nothing you can see, so the lit pass skips it. While it stays hidden, its
+  shadow is not redrawn either, even if something moves near it, and other lamps get shadow map room first.
 
 Painted foliage never hides anything: leaves are full of small gaps, so a tree rarely covers what is behind it
 completely. See-through objects never hide anything either.
@@ -26,6 +29,9 @@ checks.
 
 Shadows are not affected. A tree hidden behind a hill can still throw a shadow onto the slope you see, so every shadow
 caster is kept.
+
+A hidden lamp's light comes back in the very frame it shows. Its shadow is found out a frame or two later, so if
+something near it moved while it was hidden, the shadow can lag that long when it comes into view.
 
 ## How it works
 
@@ -66,13 +72,13 @@ The Scene view's toolbar has an **Occlusion** menu:
 
 ## Seeing what it saves
 
-The Game view's **Stats** show a **Hidden** line while it is on: the objects, plants and grass it left out in the
-last frame.
+The Game view's **Stats** show a **Hidden** line while it is on: the objects, plants, grass and lights it left out in
+the last frame.
 
 The [profiler](../editor/big-scenes.md#reading-the-profiler) shows it in the counters **Occlusion.Objects** (object
-draws left out), **Occlusion.Plants** (painted plants left out) and **Occlusion.Grass** (grass plants left out), and
-in the GPU passes **GPU.Occlusion.Pyramid** (building the depth copies) and **GPU.Occlusion.Meshes** (checking the
-objects). Compare **Foliage.Instances** and **Foliage.Triangles** with Occlusion Culling on and off.
+draws left out), **Occlusion.Plants** (painted plants left out) and **Occlusion.Grass** (grass plants left out) and
+**Occlusion.Lights** (point and spot lights left out), and in the GPU passes **GPU.Occlusion.Pyramid** (building the
+depth copies), **GPU.Occlusion.Meshes** (checking the objects) and **GPU.Occlusion.Lights** (checking the lights). Compare **Foliage.Instances** and **Foliage.Triangles** with Occlusion Culling on and off.
 
 The built-in `occlusion` [test scene](../tools/test-scenes.md) (**Debug > New Occlusion Test** in the editor) stands
 the camera in a meadow before a ridge with a forested valley behind it, with props on both sides, and huts in the
