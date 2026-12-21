@@ -75,6 +75,7 @@ and they are drawn together in one instanced draw.
 | `new MeshData(name)` | An empty mesh. |
 | `MeshData.Cylinder(sides, radius, height, smooth)` | A cylinder or prism standing on the XZ plane, centered on the origin, with caps: 6 sides is a hexagon, 32 or more looks round (`smooth: true` lights the sides as one round surface). |
 | `SetTriangles(positions, triangles, normals, uvs, colors)` | Sets the shape: every three entries of `triangles` are indices into `positions`. The rest are per corner and optional: without normals every triangle is lit flat (faceted). Renderers show the change on the next frame. |
+| `SetTriangles(positions, triangles, normals, uvs, colors, edgeFades)` | The same, with how far each corner fades into the ground (0 to 1, one per position), for materials with **Fade Edges Into Ground**: see [Soft edges](spline-mesh.md#soft-edges). |
 | `Clear()` | Removes every triangle. |
 | `Handle` | What `MeshRenderer.Mesh` takes. |
 | `TriangleCount`, `Bounds`, `Revision` | How many triangles, the box around them, and a number that goes up at every change. |
