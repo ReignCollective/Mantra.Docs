@@ -68,6 +68,7 @@ The warning is a hint: if the script never loads those files, ignore it.
 | **Development** | Make a Development build instead of a Release build (see below). |
 | **Server Build** | Make a dedicated server instead of the game: it starts with no window, graphics or sound, and serves players. Its folder ends in `-server`. See [Dedicated servers](../scripting/networking.md#dedicated-servers). |
 | **Archive** | Also pack each build into one file to share: a `.tar.gz` for Linux and a `.zip` for Windows. |
+| **Bake Modifiers** | Write the scenes' [Terrain Modifiers](../components/terrain-modifiers.md#in-a-game-build) into the game's copies of their terrains, so they cost nothing while playing. On by default. The project's terrains stay as they are. |
 | **Output Folder** | Where builds go: a folder in the project (`Builds` by default) or anywhere else. New projects keep `Builds` out of source control. |
 | **Clean Build** | Prepare every asset and the scripts again, ignoring what earlier builds kept. It is for the next build only, and turns itself off. |
 
@@ -121,6 +122,8 @@ Test scenes and assets nothing uses stay out.
   the ones the game uses. Compiling takes a few seconds per shader; builds keep the results in the project's `Library`
   and only compile a shader again when its file, a file it includes, or the engine changes. A shader with an error is
   an **error** that names its file and line (double-click it to open the code there), and nothing is built.
+- Terrains go in with their scene's [Terrain Modifiers](../components/terrain-modifiers.md#in-a-game-build) written
+  into them (unless **Bake Modifiers** is off). The project's own terrain files don't change.
 - Terrains' [built-in surfaces](../components/terrain.md#built-in-surfaces) go in already made, in
   `Data/Library/BuiltinCache` (about 1 MB each), but only the ones the shipped terrains use.
 - The project settings go in `Data/Settings`, so the game has the same graphics, audio, input, physics and UI settings
@@ -194,6 +197,7 @@ The Build panel's settings are kept in `ProjectSettings/Build.json`, which you c
   "Platforms": [ "linux-x64", "win-x64" ],
   "Development": false,
   "DedicatedServer": false,
+  "BakeTerrainModifiers": true,
   "OutputFolder": "Builds",
   "Archive": true
 }
