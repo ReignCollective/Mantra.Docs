@@ -45,6 +45,9 @@ Skeleton: they keep their bind pose)". Put the bones back, or point **Skeleton**
   [ray-traced reflections and shadows](../scripting/graphics.md#ray-traced-shadows).
 - The object's box follows the pose, so a character is culled correctly when an arm reaches out.
 - Shadow maps that a skinned mesh falls in are redrawn when it changes shape.
+- A camera can hide some of the bones ([`Camera.HideObject`](camera.md#hiding-objects-from-one-camera) on a bone,
+  such as a first-person player's head): that camera draws the mesh with the parts those bones move shrunk away,
+  while shadows, reflections and other cameras draw it whole. It costs one more bent copy of the mesh, for that camera.
 - A [Mesh Collider](colliders.md) on a skinned object takes the mesh's bind pose (the shape it was modeled in).
   For characters, use a [Character Controller](character-controller.md) or simple colliders on the bones instead.
 

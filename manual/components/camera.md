@@ -99,6 +99,10 @@ a camera property: it is one setting for the whole game, in **Settings > Graphic
 | `SpriteAtScreenPoint(Vector2 screenPoint, Func<SpriteRenderer, bool>? accept = null)` | The [sprite](sprite-renderer.md#clicking-sprites) drawn on top under a point on the screen, or `null`. `accept` skips sprites (the ray goes on through them). |
 | `ViewportPointToRay(Vector2 viewportPoint)` | The ray through a point given as a fraction of the screen: `(0.5, 0.5)` is the middle. |
 | `ResetExposure()` | Auto exposure jumps straight to what it measures at the next frame instead of easing there: call it after a teleport or a cut. Switching the game to another camera does this by itself. |
+| `HideObject(GameObject gameObject)` | This camera stops drawing the object and everything under it, while its shadows and reflections stay. See [Hiding objects from one camera](#hiding-objects-from-one-camera). |
+| `UnhideObject(GameObject gameObject)` | Draws an object hidden with `HideObject` again. `false` when it was not hidden. |
+| `UnhideAllObjects()` | Draws every hidden object again. |
+| `HiddenObjects` | The objects this camera doesn't draw (read only). |
 
 ## Round or flat far end
 
@@ -121,6 +125,24 @@ The sun's shadows follow the camera's shape: with Round they end at the light's
 Cameras in scenes saved before this setting existed are Round. An orthographic camera always ends flat. The Scene
 view's camera is Round. Round costs next to nothing: objects wholly past the far end are left out before they are
 drawn, and only the few that cross it are drawn with a cut.
+
+## Hiding objects from one camera
+
+`HideObject` leaves an object, and everything under it, out of one camera's picture and nothing else. It still
+casts its shadows, it still shows in ray-traced reflections and in water's planar reflections, and every other
+camera still draws it. The usual use is a first-person player: their camera sits inside their own head, so it hides
+the head, and looking down shows the rest of the body, while the shadow on the ground and the player in a mirror
+keep their head.
+
+- Hide the head **bone** of a character's skeleton (for the [Mannequin](mannequin.md), the bone called
+  `Head`). The body is usually one skinned mesh, so it is still drawn, with the parts the head bone moves shrunk away
+  to nothing, as if the head had been scaled to zero. A hat, hair or helmet placed under the head bone goes too.
+- Hide an ordinary object (a hat on its own, a weapon model) and its mesh renderers are not drawn by that camera.
+- Each machine decides for itself: in a networked game the player's own camera hides their head while everyone else
+  sees it.
+- The list is not saved with the scene: a script fills it at run time. Hiding an object twice does nothing.
+- Screen-space effects can only use what the camera drew, so the hidden parts leave no ambient occlusion or contact
+  shadows, and no screen-space reflection. Ray-traced and planar reflections show them.
 
 ## Notes
 
@@ -283,6 +305,33 @@ public class ExposureToggle : Component
         {
             _camera.ExposureMode = _camera.ExposureMode == ExposureMode.Auto ? ExposureMode.Manual : ExposureMode.Auto;
         }
+    }
+}
+```
+
+### First person: hiding your own head
+
+```csharp
+using Mantra.Engine;
+
+// On the player. In first person the player's camera skips their head (the head bone and what is under it), so
+// looking down shows their body; its shadow and reflections keep the head, and other cameras see it whole.
+public class HideOwnHead : Component
+{
+    public Camera? Camera { get; set; }
+    public GameObject? Head { get; set; }   // the head bone of the body's skeleton
+    public bool FirstPerson { get; set; } = true;
+
+    protected override void LateUpdate()
+    {
+        if (Camera is null || Head is null)
+            return;
+
+        bool hidden = Camera.HiddenObjects.Contains(Head);
+        if (FirstPerson && !hidden)
+            Camera.HideObject(Head);
+        else if (!FirstPerson && hidden)
+            Camera.UnhideObject(Head);
     }
 }
 ```
