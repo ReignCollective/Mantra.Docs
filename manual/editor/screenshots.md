@@ -2,7 +2,7 @@
 
 Press **Ctrl+Print Screen** (Cmd+Print Screen on a Mac keyboard), or choose **Debug > Take Game Screenshot**, to save
 a picture of what the **Game** view shows. It works while you play, which is when you usually want one, and while the
-game is stopped.
+game is stopped. To save many pictures in a row while the game plays, see [Frame Capture](frame-capture.md).
 
 The picture is exactly what the game draws:
 
