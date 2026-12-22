@@ -13,7 +13,8 @@ A view with no light at all (no lights, no emissive surfaces, no environment lig
 scene stays exactly dark.
 
 The sky is a backdrop in a bake, not a light, unless you switch on [Sky Light](#sky-light-daylight-from-the-sky):
-then daylight comes in through windows and open roofs.
+then daylight comes in through windows and open roofs. For buildings made while the game runs, which can't be baked, use
+an [Interior Volume](interior-volume.md).
 
 ## Probe Volume
 

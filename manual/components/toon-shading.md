@@ -21,7 +21,7 @@ shadow), then steps that into bands:
 - With **Bands** above 1, there are steps between lit and shade (with 2, a half-lit band).
 - Where the surface turns away from a **directional light** (the sun or moon), or lies in its shadow, it gets the
   **shade**: the light times **Shade Amount**, tinted by **Shade Tint**. That keeps the shaded side colored rather than
-  black, as in comic art.
+  black, as in comic art. Rooms get it too: an [Interior Volume](interior-volume.md) on the building keeps it out.
 - **Point and spot lights** band from nothing, without a shade, so a lamp never lights the far side of a wall.
 
 Cast shadows are cut at **Shadow Threshold**, so a soft penumbra becomes a clean edge.

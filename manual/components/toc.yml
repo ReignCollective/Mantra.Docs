@@ -84,6 +84,8 @@
   href: spline-mesh.md
 - name: Probe Volume and Reflection Probe
   href: probes.md
+- name: Interior Volume
+  href: interior-volume.md
 - name: Audio Source and Audio Listener
   href: audio.md
 - name: Acoustics
