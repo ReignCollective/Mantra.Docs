@@ -88,6 +88,16 @@ Modifiers apply one after the other, lowest **Order** first, so a higher one wor
 house pad with Order 1 placed on a road with Order 0 is flattened to its own height on top of the road. Modifiers with
 the same Order apply in the order they were loaded.
 
+## Terrains that modifiers leave alone
+
+A modifier changes every terrain its area reaches. With two terrains over each other, such as a detailed map and a
+coarse backdrop a few meters under it that carries the land on past the map's edge, a road shapes both: the backdrop
+is lifted to the road's height too, and its big triangles can show through the road and its banks.
+
+To prevent that, select the backdrop terrain and turn off **Use Modifiers** in its Terrain component. Every modifier
+then leaves it alone, in the editor, in the game and in a game build, and its ground is drawn as saved. From code, set
+`Terrain.UseModifiers`.
+
 ## Sculpting and painting under a modifier
 
 The brushes always change the saved ground, even where a modifier covers it. The modifier is then applied again over
