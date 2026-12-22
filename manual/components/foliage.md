@@ -202,7 +202,7 @@ changing what is stored: turn the modifier off and everything is back.
 | `FoliageLayer.CanopyTint`, `CanopyColor` | How strongly the ground is colored where the layer's objects are too far away to draw (0: off), and the color (linear). |
 | `FoliageLayer.ShadowLodOffset` | **Far Shadow LOD**: how many levels cheaper the far cascades cast (default 1), or `FoliageLayer.ShadowCard` for always the last level. |
 | `TerrainData.GetDensity(layer, x, z)`, `SetDensity(layer, x, z, value)` | A grass layer's density (0 to 1) at a point, in the terrain's own space. |
-| `TerrainData.FillDensityFromPaint(layer, paintLayer, threshold)` | Grass everywhere from a paint layer (the **Follow** button). |
+| `TerrainData.FillDensityFromPaint(layer, paintLayer, threshold)` | Grass everywhere from a [terrain layer](terrain.md#terrain-layers), by its `Id` (the **Follow** button). |
 | `TerrainData.AddInstance(layer, prefab, x, z, scale, yaw)` | Places one object. |
 | `TerrainData.CountInstances(layer)` | How many objects a layer has (hidden ones included). |
 | `TerrainData.IsObjectHidden(x, z)` | Whether a [Terrain Modifier](terrain-modifiers.md#trees-and-grass) hides the objects standing at a point. |

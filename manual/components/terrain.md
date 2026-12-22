@@ -1,6 +1,6 @@
 # Terrain and Terrain Collider
 
-**Terrain** draws ground from a height map: hills, mountains and valleys, painted with up to four layers (grass, rock,
+**Terrain** draws ground from a height map: hills, mountains and valleys, painted with as many layers as it needs (grass, rock,
 dirt, snow), with holes cut wherever you want an opening. **Terrain Collider** makes that ground solid. Together they
 cover anything from one small flat field for a stylized game to many kilometers of open world.
 
@@ -34,8 +34,7 @@ cover, the sample spacing and the lowest and highest ground. It follows your edi
 
 The rest of the component is grouped in foldouts:
 
-- **Terrain Layers**: the four paint layers, each a foldout of its own with its **Material**, **Color** and **Size**,
-  then **Use Built-ins** (the `BuiltinSurfaces` property below).
+- **Terrain Layers**: the surfaces the ground is painted with. See [Terrain layers](#terrain-layers).
 - **Foliage**: the terrain's grass and tree layers, their prefabs and settings. See [Foliage](foliage.md).
 - **Rendering**: **Cast Shadows**, **Ink** and **Detail**.
 
@@ -48,7 +47,7 @@ The rest of the component is grouped in foldouts:
 | **Roughen** | Adds natural-looking bumps, sized to the brush. |
 | **Terrace** | Cuts the slopes into steps, **Step** meters apart (2 by default), with softened edges. |
 | **Erode** | Weathers the ground as rain would: water runs downhill and carves branching gullies, leaving sediment where it slows. Hold to wear deeper. **Erode All** does the whole terrain at once. Switch **Water** to **Crumble** to let steep ground slide down instead (see below). |
-| **Paint** | Paints the chosen layer (1 to 4). Repeated strokes blend toward it. |
+| **Paint** | Paints the chosen [layer](#terrain-layers). Repeated strokes blend toward it. |
 | **Hole / Fill** | Opens the ground (Ctrl closes it again). Holes follow the grid, one square per sample spacing. |
 | **Ramp** | Press where a ramp starts, drag to where it ends and let go: a straight slope between the two heights, as wide as the brush. Roads, paths up a hill, access ramps. |
 | **Stamp** | Adds a whole landform with one click, as wide as the brush: a hill, mountain, mesa, crater or volcano. Ctrl+click carves it in. |
@@ -127,7 +126,7 @@ soft, so paint fades in over a few degrees and half a meter rather than stopping
 limits too, so you can sweep a large brush over a whole mountainside and only the cliffs turn to rock.
 
 **Paint All** paints the chosen layer everywhere those limits allow, across every tile, as one undo step. A typical
-pass on fresh hills: layer 2 with slope 30 to 90 for rock, then layer 4 between heights 60 and up for snow.
+pass on fresh hills: Rock with slope 30 to 90, then Snow between heights 60 and up.
 
 ### Growing the terrain
 
@@ -168,7 +167,7 @@ public class HillMaker : Component
 | `TerraceStep` | `2` | Terrace's step height in meters. |
 | `TalusAngle` | `40` | The steepest slope Crumble leaves, in degrees. |
 | `NoiseSize` | `6` | Roughen's bump size in meters. |
-| `Layer` | `0` | Paint's layer, 0..3 (layers 1 to 4). |
+| `Layer` | `0` | Paint's layer: the [`Id`](#terrain-layers) of any of the terrain's layers. |
 | `MinSlope`, `MaxSlope` | `0`, `90` | Paint lands only where the ground's slope, in degrees, is in this range. |
 | `MinHeight`, `MaxHeight` | no limit | Paint lands only between these heights, in the terrain's own space. |
 | `Apply(data, x, z)` | | One dab centered at (x, z), in meters from the terrain's first sample. Returns the tiles it changed. |
@@ -203,7 +202,8 @@ their common edge, so there is never a seam between them.
 
 Each sample also holds:
 
-- **paint**: four weights, one per layer, saying how much of each layer covers the ground there;
+- **paint**: which layers cover the ground there, and how much of each. A sample holds up to four of the terrain's
+  [layers](#terrain-layers);
 - **a hole flag**: a square with any open corner is open. Nothing is drawn there and nothing collides with it, so a
   hole is the entrance to a cave or a tunnel built from ordinary meshes below.
 
@@ -226,16 +226,70 @@ the rest is read from the file as they travel. See [Big terrains (streaming)](te
 | `Data` | `string` (asset, `.terrain`) | `""` | The terrain file to draw. |
 | `RuntimeData` | `TerrainData` | `null` | A terrain made or loaded in code. When set, it is drawn instead of `Data`. Not saved with the scene. |
 | `UseModifiers` | `bool` | `true` | Whether [Terrain Modifiers](terrain-modifiers.md) (roads, building pads) change this terrain. Turn it off for a [backdrop terrain](terrain-modifiers.md#terrains-that-modifiers-leave-alone) under or around the real one. |
-| `Layer1Material` .. `Layer4Material` | `string` (asset, `.mat`) | `""` | Each layer's material: a material file, or any built-in surface (the picker lists them after None). `""`: the layer's own built-in surface (see below). |
-| `Layer1Color` .. `Layer4Color` | `Vector3` (color) | white | Multiplies the layer's colors (linear RGB). White keeps them as they are. |
-| `BuiltinSurfaces` | `bool` | `true` | Whether layers with no material use the built-in surfaces. Off, they are plain surfaces in the layer's color: set the colors for flat-shaded or stylized ground. A layer whose material is a built-in surface draws with it either way. |
-| `Layer1Size` .. `Layer4Size` | `float` | 4, 8, 4, 8 | How many meters the layer's textures span before they repeat. |
+| `Layers` | `TerrainLayer[]` | four | The surfaces the ground is painted with. See [Terrain layers](#terrain-layers). |
+| `BuiltinSurfaces` | `bool` | `true` | **Use Built-ins**: whether the four layers a terrain starts with use the built-in surfaces while they have no material. Off, they are plain surfaces in the layer's color: set the colors for flat-shaded or stylized ground. A layer whose material is a built-in surface draws with it either way. |
 | `CastShadows` | `bool` | `true` | Whether the terrain casts shadows from the sun. Its shadow is kept from frame to frame like a still object's: a camera that moves does not draw the sun's cascades again until their areas move. |
 | `Ink` | `InkLines` | `Outline` | Which ink lines the terrain draws when the camera has Ink Outlines on: by default its outline (hills against the sky and what is behind them), without creases. See [Ink outlines](ink-outlines.md). |
 | `Detail` | `float` | `1` | How far each detail level reaches: 1 is the least detail that still blends seamlessly, 2 keeps full detail twice as far. Clamped to 1..4. |
 
 Only the GameObject's **position** places the terrain. A terrain is never rotated or scaled, so its heights stay in
 meters and its grid lines up with the world. The first sample of tile (0, 0) sits at the object's position.
+
+## Terrain layers
+
+A terrain starts with four layers, which the generator paints as grass, rock, dirt and snow. Add as many more as the
+ground needs (up to 256): gravel, wet ground, moss, a second kind of grass. In the Terrain's Properties, open **Terrain
+Layers**, click **Add Layer** and pick a material. The new layer is chosen in the **Paint** tool right away.
+
+Each layer is a foldout with:
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Name` | `string` | `""` | What the editor calls it, in the Paint tool and every other list of layers. Left empty, it goes by its material's name. |
+| `Material` | `string` (asset, `.mat`) | `""` | A material file, or any built-in surface (the picker lists them after None). `""`: its built-in surface for the four a terrain starts with (see below), a plain color for the others. |
+| `Color` | `Vector3` (color) | white | Multiplies the layer's colors (linear RGB). White keeps them as they are. |
+| `Size` | `float` | `4` | How many meters the layer's textures span before they repeat. |
+
+**Up** and **Down** move a layer in the list, and **Remove** takes it off the terrain. Renaming or moving a layer never
+changes the ground: paint belongs to the layer, not to its name or place. Where a removed layer was painted, the ground
+shows the terrain's first layer until you paint over it.
+
+Any four layers can meet at one spot. Painting a fifth there takes the place of the weakest of them. How many layers
+the terrain has makes no difference to how fast it draws, only how many meet at each spot does. Painting with
+more than the first four takes about 0.25 MB more memory per tile.
+
+In a script, a layer goes by its `Id`: 0 to 3 for the four a terrain starts with, and one more for each one added. That
+is the number `TerrainBrush.Layer` and `TerrainPaint` take.
+
+| Member | Description |
+| --- | --- |
+| `terrain.Layers` | The layers, in the editor's order. Change one right there: `terrain.Layers[0].Color = ...`. |
+| `terrain.AddLayer(material, name)` | Adds a layer at the end and returns it. |
+| `terrain.RemoveLayer(layer)`, `MoveLayer(layer, index)` | Takes one off, or moves it in the list. The last layer can't be removed. |
+| `terrain.GetLayer(id)`, `FindLayer(name)` | The layer with an id, or the first with a name. `null` when there is none. |
+| `terrain.Layer1Material`, `Layer1Color`, `Layer1Size` .. `Layer4Size` | Short for the layers with ids 0 to 3. |
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Gives the terrain a gravel layer and paints it over every gentle slope near the water.
+public class GravelShore : Component
+{
+    protected override void Start()
+    {
+        if (GameObject.GetComponent<Terrain>() is not { TerrainData: { } data } terrain)
+            return;
+
+        TerrainLayer gravel = terrain.FindLayer("Gravel") ?? terrain.AddLayer(BuiltinTerrainMaterials.Rock, "Gravel");
+        gravel.Size = 1.5f;
+        gravel.Color = new Vector3(0.7f, 0.68f, 0.62f);
+
+        var brush = new TerrainBrush { Tool = TerrainBrushTool.Paint, Layer = gravel.Id, Strength = 1f, MaxSlope = 20f, MaxHeight = 3f };
+        brush.ApplyEverywhere(data);
+    }
+}
+```
 
 Layer textures are tiled across the world, not per tile, so they continue across tile edges without a break. A
 layer's material can use every map a material has (base color, metallic and roughness, normal, occlusion).
@@ -248,7 +302,7 @@ not a grey tint.
 
 ## Built-in surfaces
 
-A new terrain looks like ground straight away: each layer with no material uses a built-in surface, with a color
+A new terrain looks like ground straight away: each of its four layers with no material uses a built-in surface, with a color
 image, a normal map and roughness, made by the engine itself (nothing to import or license). Making a surface takes a
 moment, so each one is made once and kept in the project's `Library/BuiltinCache` folder. When a scene with a terrain
 loads, the surfaces it needs are read (or made) on other CPU cores while the scene is set up. A build ships the
@@ -331,13 +385,13 @@ meters from its first sample.
 | `Spacing`, `TileSize` | Meters between samples, and across one tile (256 x `Spacing`). |
 | `AddTile(int x, int z, float height = 0)` | Adds tile (x, z). A tile next to existing ones starts from their edges (heights, paint and holes), so it joins them smoothly; a lone tile is flat at `height`. |
 | `RemoveTile(int x, int z)` | Removes a tile. |
-| `GetTile(int x, int z)`, `Tiles`, `TileCount` | The tiles. A `TerrainTile` has `Heights`, `Holes` and `Paint` arrays of 257 x 257 samples. |
+| `GetTile(int x, int z)`, `Tiles`, `TileCount` | The tiles. A `TerrainTile` has `Heights`, `Holes` and `Paint` arrays of 257 x 257 samples. `GetPaint(i)` and `SetPaint(i, paint)` read and write a sample's paint whatever layers it uses; `Paint` alone holds only the weights. |
 | `SetHeight(long sx, long sz, float height)` | Sets one sample's height, counted in samples from the first one, in every tile that shares it. |
 | `SetHole(long sx, long sz, bool open)` | Opens or closes the ground at one sample. |
 | `SampleAt(float x, float z)` | The sample nearest a point, as `(X, Z)` sample numbers for the calls below. |
 | `GetHeights(long x0, long z0, int width, int depth, Span<float> heights, float missing = NaN)` | Copies a rectangle of heights, row by row (`width` samples along X, then the next row in Z), across tile edges. Samples with no tile get `missing`. Returns how many had a tile. Much faster than one call per sample. |
 | `SetHeights(long x0, long z0, int width, int depth, ReadOnlySpan<float> heights, beforeChange = null)` | Writes a rectangle of heights laid out the same way, into every tile that shares them. NaN entries and samples with no tile are left alone. Only the part written is sent to the GPU and the collider again. `beforeChange` is called with each tile before it first changes (to keep an undo copy with `Capture`). Returns the tiles that changed. |
-| `GetPaint(...)`, `SetPaint(...)` | The same for paint weights (`uint`, four layers of 0..255, layer 1 in the lowest byte). |
+| `GetPaint(...)`, `SetPaint(...)` | The same for paint, as `TerrainPaint` values: `TerrainPaint.Of(layer)`, `TerrainPaint.Mix((layer, weight), ...)`, `paint.Toward(layer, amount)`, `paint.WeightOf(layer)` (0..255). Also takes plain `uint` weights for terrains painted with only their first four layers (0..255 each, the first in the lowest byte). |
 | `GetShownHeights(...)`, `GetShownPaint(...)` | Like `GetHeights` and `GetPaint`, for the ground as drawn: with the changes of [Terrain Modifiers](terrain-modifiers.md). The calls above read and write the saved ground. |
 | `BaseChanged` | Raised after the saved ground of a tile changed (a brush, `SetHeights`, an undo). |
 | `ShownCopies` | How many tiles hold a copy of the ground as drawn (modifiers change them), and the bytes those copies take. |
