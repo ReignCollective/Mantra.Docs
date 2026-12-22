@@ -6,6 +6,8 @@
   href: playing.md
 - name: Game view screenshots
   href: screenshots.md
+- name: Frame Capture
+  href: frame-capture.md
 - name: Copying and pasting
   href: copy-paste.md
 - name: Editing several objects at once

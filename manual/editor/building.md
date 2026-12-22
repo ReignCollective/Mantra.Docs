@@ -295,6 +295,7 @@ A few options help when testing a build from a terminal:
 | `--headless` | Run with no window, graphics or sound, for a server or a test player. See [Dedicated servers](../scripting/networking.md#dedicated-servers). |
 | `--quit-after <frames>` or `--quit-after <seconds>s` | Quit by itself, for automated tests (`--quit-after 600`, `--quit-after 10s`). |
 | `--profile-run [frames]` | Record the game with the profiler, then quit. See below. |
+| `--capture <folder>`, `--screenshot <file>` | Save pictures of the game while it plays, or a single one. See [Frame Capture](frame-capture.md#from-the-command-line). |
 
 A game made with [Networking](../scripting/networking.md#options) also takes the server options, such as `--server`,
 `--connect` and `--port`.
