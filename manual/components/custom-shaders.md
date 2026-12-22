@@ -118,7 +118,9 @@ The material's **Alpha Mode** decides what `o.alpha` does, as with a standard ma
   one casts a dithered shadow as solid as its alpha; Additive and Multiply ones cast none.
 
 With **Fade Edges Into Ground** on (Opaque or Masked), the mesh's own corner fades cut it away too, as with a
-standard material (see [Soft edges](spline-mesh.md#soft-edges)).
+standard material (see [Soft edges](spline-mesh.md#soft-edges)). The material's **Translucency**, **Translucency Color**
+and **Crown Depth** work too (see [Light through cloth and leaves](materials.md#light-through-cloth-and-leaves)), except
+that a shader with its own [Light function](custom-lighting.md) decides itself how light behind the surface shows.
 
 `Surface` runs the same way in every case, so one shader can make an opaque material and a see-through one.
 

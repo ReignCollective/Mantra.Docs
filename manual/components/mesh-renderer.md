@@ -93,7 +93,8 @@ object takes its shape from the mesh when the collider is added or enabled.
 A material is a `.mat` file in the project (Assets panel > right click > **Create > Material**): base color, metallic,
 roughness, normal, occlusion and emissive maps, alpha. Its **Alpha Mode** is **Opaque**, **Masked** (cut out below
 the cutoff: leaves, fences) or **Transparent** (see-through: glass, holograms; see
-[Transparent materials](transparency.md)). Set a Mesh Renderer's material by picking it in the inspector,
+[Transparent materials](transparency.md)). Curtains, lampshades and leaves can let light through without being
+see-through: see [Light through cloth and leaves](materials.md#light-through-cloth-and-leaves). Set a Mesh Renderer's material by picking it in the inspector,
 by dragging the material onto the object, or from a script by assigning the reference. Its **Shading** (Lit or
 Unlit), **Tiling** and **Offset**, the **Start From...** presets, and the texture formats and settings are on
 [Materials and textures](materials.md). A script can also give the object a material of its own with
