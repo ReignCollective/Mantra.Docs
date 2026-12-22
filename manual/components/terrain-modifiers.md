@@ -64,7 +64,7 @@ Every edit of the spline reshapes the ground as you drag, and each is one step o
 | `Falloff` | `float` | `4` | Meters past the edge over which the ground blends back to its own shape. 0 makes a sharp step. |
 | `Strength` | `float` | `1` | How far the ground moves toward the shape's height: 1 all the way, 0.5 half way. |
 | `Mode` | `TerrainFlattenMode` | `Flatten` | **Flatten**: up or down. **Raise Only**: fills hollows and leaves higher ground alone. **Lower Only**: cuts into higher ground and leaves hollows alone. |
-| `PaintLayer` | `int` | `0` | The terrain layer (1 to 4) painted inside the shape, or 0 to leave the paint alone. |
+| `PaintLayer` | `int` | `0` | The [terrain layer](terrain.md#terrain-layers) painted inside the shape, picked by name, or None to leave the paint alone. In a script, the layer's `Id` + 1, or 0 for none. |
 | `PaintFalloff` | `float` | `1` | Meters past the edge over which the paint fades out. |
 | `HideObjects` | `bool` | `true` | Hides the placed objects (trees, rocks, bushes) standing inside the shape and the inner half of the falloff. |
 | `GrassAmount` | `float` | `0` | How much grass grows inside the shape: 0 none, 1 all of it. It grows back over the falloff. |
@@ -244,7 +244,9 @@ the height of its object; `ToHeight` and `ToWorldY` convert.
 | `WorldX(x)`, `WorldZ(z)` | The world position of a sample column and row. |
 | `ToHeight(worldY)`, `ToWorldY(height)` | Converts between world heights and the heights the arrays hold. |
 | `Index(x, z)` | The index of a sample. |
-| `PaintToward(paint, layer, amount)` | Paint weights moved toward one layer (0 to 3 for layers 1 to 4), as the paint brush does. |
+| `PaintLayer(index, layer, amount)` | Paints a sample toward one [layer](terrain.md#terrain-layers) (its `Id`), as the paint brush does. |
+| `GetPaint(index)`, `SetPaint(index, paint)` | A sample's paint as a `TerrainPaint`, whatever layers it uses. `Paint` alone holds only the weights, enough for terrains painted with their first four layers. |
+| `PaintToward(paint, layer, amount)` | `Paint` weights moved toward one of the first four layers (0 to 3). Use `PaintLayer` where the terrain may have more. |
 | `Spacing` | Meters between samples. |
 | `Level` | 0 for a tile. Above 0, the grid is a coarse page of the far terrain, every 2^Level-th sample over 2^Level x 2^Level tiles; the same work runs on it at that spacing. `Objects` and `Grass` aren't used on a page: skip them there. |
 | `Terrain`, `X`, `Z`, `Origin` | The terrain, the tile's place in its grid, and the world position of sample (0, 0). |
