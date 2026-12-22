@@ -225,6 +225,7 @@ the rest is read from the file as they travel. See [Big terrains (streaming)](te
 | --- | --- | --- | --- |
 | `Data` | `string` (asset, `.terrain`) | `""` | The terrain file to draw. |
 | `RuntimeData` | `TerrainData` | `null` | A terrain made or loaded in code. When set, it is drawn instead of `Data`. Not saved with the scene. |
+| `UseModifiers` | `bool` | `true` | Whether [Terrain Modifiers](terrain-modifiers.md) (roads, building pads) change this terrain. Turn it off for a [backdrop terrain](terrain-modifiers.md#terrains-that-modifiers-leave-alone) under or around the real one. |
 | `Layer1Material` .. `Layer4Material` | `string` (asset, `.mat`) | `""` | Each layer's material: a material file, or any built-in surface (the picker lists them after None). `""`: the layer's own built-in surface (see below). |
 | `Layer1Color` .. `Layer4Color` | `Vector3` (color) | white | Multiplies the layer's colors (linear RGB). White keeps them as they are. |
 | `BuiltinSurfaces` | `bool` | `true` | Whether layers with no material use the built-in surfaces. Off, they are plain surfaces in the layer's color: set the colors for flat-shaded or stylized ground. A layer whose material is a built-in surface draws with it either way. |
