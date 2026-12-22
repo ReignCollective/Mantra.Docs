@@ -34,6 +34,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Spline](spline.md) | Smooth curves through points drawn in the Scene view, with a width, depth and speed at each point: rivers, roads, fences. |
 | [Spline Mesh](spline-mesh.md) | A road, curb, wall or your own cross-section swept along a spline, or a mesh repeated and bent along it: fences, guardrails. |
 | [Probe Volume and Reflection Probe](probes.md) | Baked bounce light and reflections. |
+| [Interior Volume](interior-volume.md) | Dark rooms in buildings, those made at run time too, without baking. |
 | [Audio Source and Audio Listener](audio.md) | Sound: clips (WAV, Ogg, MP3), positioned and flat sources, mixer groups, the listener. |
 | [Acoustics](acoustics.md) | Optional: sound traced through colliders, muffled behind walls by each collider's acoustic material. |
 | [Particle System](particle-system.md) | Fire, smoke, sparks and other effects: emission, shapes, color and size over life, lit or glowing particles. |

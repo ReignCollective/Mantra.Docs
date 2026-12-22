@@ -44,6 +44,7 @@ This manual is about making games with it, mostly through scripts.
 | [Joints](manual/components/joints.md) | Fixed, Ball, Hinge, Slider and Distance joints |
 | [Motion Path](manual/components/motion-path.md) | Moves an object smoothly along a path of nodes |
 | [Probe Volume and Reflection Probe](manual/components/probes.md) | Baked indirect light and reflections |
+| [Interior Volume](manual/components/interior-volume.md) | Dark rooms in buildings, without baking |
 
 ## Editor
 
