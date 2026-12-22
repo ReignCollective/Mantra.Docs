@@ -6,10 +6,9 @@ feature around them. The second column says what to do today.
 | Feature | What to do today |
 | --- | --- |
 | Tags | Find objects by name or component instead (see [Finding objects](gameobjects.md#finding-objects-in-the-scene)). |
-| Mouse-over and click messages on objects | Raycast from the camera yourself. |
+| Mouse-over and click messages on 3D objects | Raycast from the camera yourself. (UI, [sprites](../components/sprite-renderer.md#clicking-sprites) and [tilemaps](../components/tilemap.md) get [pointer events](../components/ui-controls.md#pointer-events-in-your-own-components).) |
 | Header attributes for the inspector | None yet (`[Group]`, `[ToolTip]` and `[Range]` exist: see [Inspector fields](inspector-fields.md)). |
 | Gamepad rumble, several gamepads | None yet. (Locking and hiding the cursor: see [The mouse cursor](cursor.md).) |
-| Sound around corners, echoes and reverb | Not yet. [Acoustics](../components/acoustics.md) muffles sound through walls; paths around corners and room sound come next. |
 | Predicting physics objects in multiplayer (vehicles moved by a Rigidbody) | Not yet. Players' characters are predicted (see [Prediction and lag compensation](networking-prediction.md)). A vehicle can be run by the server with its driver's inputs, and its driver sees it a round trip late (see [Vehicles](networking-prediction.md#vehicles-and-other-objects-the-server-runs)). |
 | Joining a player's game over the internet without router setup | Not yet. Games on the local network are found by themselves (see [Hosting and finding games](networking-hosting.md)). Over the internet, the host forwards its **Port** on its router, or the game runs a [dedicated server](networking.md#dedicated-servers). |
 

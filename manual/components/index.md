@@ -17,14 +17,32 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Sprite Renderer](sprite-renderer.md) | Draws a picture on a flat rectangle: the building block of 2D games. Pixels per unit, pivot, flips, sorting, built-in shapes, sprites from a sprite sheet. |
 | [Tilemap](tilemap.md) | A grid of tiles from sprite sheets: the ground and walls of a 2D level. Painted with the Tile Palette's brushes (paint, erase, box, fill, pick, stamps), or from scripts; rule tiles pick their sprites from their neighbours. |
 | [Animator](animator.md) | Plays animation clips (from FBX animations, as `.anim` files) on a model, and crossfades between them. |
+| [Animator graphs](animator-graphs.md) | Decide what a character plays: states, the transitions between them, and parameters set by scripts. |
+| [Blend trees](blend-trees.md) | Mix several clips by parameters: idle, walk and run by speed, or strafing in every direction. |
+| [Root motion and animation events](root-motion-and-events.md) | Clips that move the character themselves, and clips that call your scripts at a moment you pick. |
+| [Blend shapes](blend-shapes.md) | Other shapes of a mesh, mixed by weight: smiles, blinks, dents. |
 | [Sprite animation](sprite-animation.md) | Flipbook clips for 2D: a sprite's frames from a sheet, played by the Animator on its own or in an Animator graph. |
+| [Avatars and retargeting](retargeting.md) | Playing a clip made for one character on another with a different skeleton. |
+| [The Mannequin](mannequin.md) | The built-in jointed figure, ready to animate: a stand-in player or crowd. |
 | [Materials and textures](materials.md) | What surfaces are made of: lit or unlit, tiling, presets; texture formats (PNG, JPEG, TGA, BMP) and their wrap and filter settings. |
+| [Transparent materials](transparency.md) | Glass, holograms and objects that fade out, with refraction and frosted glass. |
+| [Custom shaders](custom-shaders.md) | Your own surfaces in a short piece of GLSL, lit like everything else in the scene. |
+| [Custom lighting](custom-lighting.md) | A custom shader that lights its surface itself: toon bands, painted ramps, hatching. |
+| [Shader graphs](shader-graphs.md) | Custom shaders made from nodes instead of code. |
+| [Render textures](render-textures.md) | Textures a camera or a UI canvas draws into: TVs, security monitors, minimaps, computer screens. |
 | [Camera](camera.md) | What the player sees: projection, field of view, exposure, screen effects. |
+| [Occlusion culling](occlusion-culling.md) | Leaves out what is wholly hidden behind something else before it is drawn. |
 | [Auto exposure](auto-exposure.md) | The camera adapting to light like an eye: speeds, amount, metering. |
+| [Reflections](reflections.md) | The four ways a camera finds what smooth surfaces reflect, and what each costs. |
 | [Decals](decals.md) | Pictures laid over meshes and the terrain inside a box: cracks, stains and road lines, hundreds at once, placed as components or from code. |
 | [Light](light.md) | Directional, point and spot lights in physical units, with hard or soft shadows. |
+| [Toon shading](toon-shading.md) | A scene lit in flat bands with clean shadow edges instead of realistically. |
+| [Ink outlines](ink-outlines.md) | A camera effect that draws ink lines along outlines and creases. |
+| [Hull outlines](hull-outlines.md) | A line around every mesh that uses a material, to set characters apart. |
 | [Terrain and Terrain Collider](terrain.md) | Large or small ground from a height map: painted layers, holes for caves, generated hills, solid to physics. |
 | [Terrain Modifiers](terrain-modifiers.md) | Flatten and paint ground for buildings and roads without changing the saved terrain: Terrain Flatten, or your own. |
+| [Big terrains (streaming)](terrain-streaming.md) | Worlds many kilometers wide: only the ground around the players is in memory. |
+| [Floating Origin](floating-origin.md) | Keeps positions precise far from the start by moving the world back toward the origin. |
 | [Foliage](foliage.md) | Grass and trees painted onto a terrain, drawn by the GPU: wind, light through the blades, built-in plants. |
 | [Rigidbody](rigidbody.md) | Makes an object a physics body: dynamic or kinematic. |
 | [Colliders](colliders.md) | Box, Sphere, Capsule, Cylinder and Mesh colliders, triggers and physics materials. |
@@ -36,8 +54,10 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Probe Volume and Reflection Probe](probes.md) | Baked bounce light and reflections. |
 | [Interior Volume](interior-volume.md) | Dark rooms in buildings, those made at run time too, without baking. |
 | [Audio Source and Audio Listener](audio.md) | Sound: clips (WAV, Ogg, MP3), positioned and flat sources, mixer groups, the listener. |
-| [Acoustics](acoustics.md) | Optional: sound traced through colliders, muffled behind walls by each collider's acoustic material. |
+| [Acoustics](acoustics.md) | Optional: sound traced through colliders. Walls muffle it by their acoustic material, it comes around corners and through doorways, and rooms echo. |
 | [Particle System](particle-system.md) | Fire, smoke, sparks and other effects: emission, shapes, color and size over life, lit or glowing particles. |
+| [Water](water.md) | Pools, lakes of any shape, rivers with waterfalls, and oceans, with waves, reflections and currents. |
+| [Buoyancy](buoyancy.md) | Makes a Rigidbody float in water: boats, crates, driftwood. |
 | [Game UI](ui.md) | Canvas, Canvas Scaler, RectTransform, Image, Text and Canvas Group: menus and HUDs. |
 | [UI controls and events](ui-controls.md) | Button, Toggle, Toggle Group, Slider, Progress Bar, On Click lists, and pointer events for your own components. |
 | [UI layout](ui-layout.md) | Horizontal, Vertical and Grid Layout, Layout Element, Content Size Fitter, Aspect Ratio Fitter and Safe Area. |
