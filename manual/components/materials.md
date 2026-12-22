@@ -57,6 +57,78 @@ For Opaque and Masked materials, the Transparency section has **Fade Edges Into 
 fades out where its corners say so, such as along a [Spline Mesh's Edge Fade](spline-mesh.md#soft-edges), so the
 ground under it shows through. Meshes without fades look the same with it on.
 
+### Light through cloth and leaves
+
+Curtains, paper, lampshades and leaves are not see-through, but light comes through them. For Opaque and Masked
+materials, the Transparency section has:
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| **Translucency** | 0 | The share of the light that shines through, 0 (solid) to 1. |
+| **Translucency Color** | white | Multiplied with the base color for the light that shines through. White is the surface's own color. |
+| **Crown Depth** | 0 | For the leaves of trees and bushes: how many meters into a crown sunlight carries on from leaf to leaf. 0 is off. See [Leaves in a crown](#leaves-in-a-crown). |
+
+With Translucency above 0:
+
+- The surface **glows** where a light is behind it: the sun, a lamp, or the sky and other ambient light. What stands
+  between the light and the surface, such as a window's bars, shows on it as a shadow.
+- That share of the light **goes on past it**. Its shadow from the sun and from lamps is that much lighter, so sun falls
+  through a curtain onto the floor, and two curtains behind each other let less through than one.
+- An [Interior Volume](interior-volume.md) lets that share of the daylight into the room.
+
+| For | Translucency |
+| --- | --- |
+| Heavy curtains | 0.05 to 0.15 |
+| Ordinary curtains, a paper lampshade | 0.3 |
+| Sheer curtains | 0.6 |
+| Leaves | 0.5 to 1 |
+
+A curtain or a leaf can be a single sheet of triangles: both of its sides are drawn and lit. **Debug > New Translucency
+Test** (`translucency` in the [test scenes](../tools/test-scenes.md)) shows a room with curtains and a lampshade, and a
+tree.
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+public class SunnyCurtain : Component
+{
+    protected override void Start()
+    {
+        Material cloth = GameObject.GetComponent<MeshRenderer>()!.OwnMaterial();
+        cloth.Translucency = 0.3f;
+        cloth.TranslucencyColor = new Vector3(1f, 0.9f, 0.75f);   // a warmer glow
+    }
+}
+```
+
+Good to know:
+
+- The light on the floor behind a colored curtain is not colored by it, only weaker.
+- In a room with an [Interior Volume](interior-volume.md), the part of a curtain that hangs against a wall stays dark.
+  Only the part in front of the window glows.
+- Metal lets nothing through: Translucency fades out as **Metallic** goes to 1.
+- In a scene with [Toon shading](toon-shading.md), a lamp's shadow stays solid. The sun's lets light through in both
+  styles.
+- Ray-traced reflections show translucent things as solid ones.
+- Materials with Translucency cost a little more to draw, and need extra shadow maps for the sun while one is in view.
+  Nothing changes for scenes without any.
+
+### Leaves in a crown
+
+A crown is thousands of leaves, and each one shades those under it. Even with **Translucency** at 1, leaves inside a
+dense crown can end up dark. **Crown Depth** lets sunlight carry on through the crown: the further a leaf is behind the
+first thing in the sun's way, the less it gets, with about a third left at Crown Depth. 4 m suits most trees.
+
+- Set it on the leaves' material, not on the bark, which should have no Translucency at all.
+- Leave it at 0 for single sheets such as curtains.
+- It counts how far ahead the first thing in the sun's way is. A hill or a house far off still shades leaves fully. A
+  wall within a few meters lets some light on that it shouldn't.
+- The crown casts a solid shadow on everything else, so trees with a Crown Depth cost less than trees whose leaves only
+  have Translucency.
+
+It works for trees placed as objects and for [foliage layers](foliage.md#light-through-leaves).
+
 ### Presets
 
 **Start From...** sets the values that make a look and leaves the rest alone: the textures, the tiling, and (unless

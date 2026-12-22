@@ -48,6 +48,8 @@ with **Auto** [exposure](camera.md).
 Every [Mesh Renderer](mesh-renderer.md) on the object and below it, except:
 
 - see-through materials, and renderers with **Cast Shadows** off: so glass lets the light in;
+- cloth, which blocks only a part: a curtain lets in its material's **Translucency** (see
+  [Light through cloth and leaves](materials.md#light-through-cloth-and-leaves)). At 0 it blocks the light like a wall;
 - objects with a **Dynamic** [Rigidbody](rigidbody.md), and Skinned Mesh Renderers: loose things and characters;
 - the lower levels of an LOD Group;
 - anything below another object with an Interior Volume of its own: that one looks after it.

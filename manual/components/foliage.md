@@ -144,6 +144,20 @@ litter or dirt. **Canopy Tint** keeps them the color of the forest without drawi
 To match the color, stand where you can see trees near their draw distance and the hills behind them, and change
 **Canopy Color** until the two agree. The default suits green broadleaf woods.
 
+### Light through leaves
+
+Sunlight shines through grass by the layer's **Translucency**. For your own tree prefabs, set **Translucency** on the
+leaves' material and leave it at 0 on the bark (see
+[Light through cloth and leaves](materials.md#light-through-cloth-and-leaves)). Leaves then glow with the sun behind
+them, and the trunk doesn't. If the insides of the crowns look too dark, set the leaves' **Crown Depth** too, to about
+4 m.
+
+A prefab whose materials have no Translucency glows all over by the layer's own amount (0.5 for a new layer), bark and
+all. Where the materials have it, that amount scales theirs: 0.5 leaves them as they are, 0.25 halves them.
+
+[Baking a card](level-of-detail.md#cards) copies the leaves' three settings to the card's material the first time, so far
+trees match near ones.
+
 ### Shadows
 
 Each of the sun's four shadow cascades picks the levels its plants cast on its own, so a far tree's shadow costs less
@@ -212,6 +226,7 @@ changing what is stored: turn the modifier off and everything is back.
 | `TerrainData.FoliageLayers`, `GetFoliageLayer(id)` | The layers. |
 | `TerrainData.MarkFoliageLayersChanged()` | Call after changing a layer's settings. |
 | `FoliageLayer.DrawDistance`, `CardDistance` | How far the layer draws, and how far its prefabs' last level draws past that (0: no further). |
+| `FoliageLayer.Translucency` | How much sunlight shines through the layer's plants (see [Light through leaves](#light-through-leaves)). |
 | `FoliageLayer.CanopyTint`, `CanopyColor` | How strongly the ground is colored where the layer's objects are too far away to draw (0: off), and the color (linear). |
 | `FoliageLayer.SimplifyFarPlants` | **Simplify Far Plants**: cheaper versions of a grass layer's prefabs a few meters away (default true). |
 | `FoliageLayer.ShadowLodOffset` | **Far Shadow LOD**: how many levels cheaper the far cascades cast (default 1), or `FoliageLayer.ShadowCard` for always the last level. |
