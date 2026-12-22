@@ -40,6 +40,7 @@ Each layer is a foldout of its own, named after the layer. Every change is one s
 | **Translucency** (grass) | 0.5 | How much sunlight shines through the blades when you look toward the sun. |
 | **Color Variety** | 0.35 / 0.25 | Patches of drier and greener plants across the field. |
 | **Follow Slope** | 0.6 / 0 | 0 stands every plant straight up, 1 leans it with the slope. |
+| **Simplify Far Plants** (grass) | on | Draws plants a few meters away with fewer triangles than up close, for prefabs that bring no levels of detail of their own. See [Detailed grass](#detailed-grass). |
 | **Cast Shadows** | off / on | Draws the layer into the sun's shadows. Trees should; dense grass costs more for little gain. |
 | **Far Shadow LOD** (objects) | 1 Level Cheaper | How much cheaper the shadows of prefabs with levels of detail are in the sun's two far cascades: **Same as Drawn**, 1 to 3 levels cheaper, or **Card** (always the last level). See [Shadows](#shadows). |
 | **Remove Layer** | | Deletes the layer and everything painted with it (undoable). |
@@ -97,9 +98,21 @@ Differences from objects placed in the scene:
 
 - Plants switch levels at once, without the dissolve.
 - A painted card shows the nearest picture, where a placed card blends the four nearest.
-- Grass layers always draw level 0.
+- Grass always draws out to its **Draw Distance**: its last level is never too small to draw.
 - The built-in plants have no LOD Groups (the built-in grass keeps its own cheaper far version). Give your own tree
   prefabs levels and a card.
+
+### Detailed grass
+
+A clump of grass modelled blade by blade can have a thousand triangles or more, far too many once it is a few meters
+away. Grass layers make two cheaper versions of such a prefab by themselves: the first keeps every blade with fewer
+bends, the second also keeps fewer blades, each wider, so the field looks as full. Each takes over about where the
+difference is a pixel wide, sooner or later with the LOD Bias. A field of detailed grass draws around a fifth of the
+triangles this way.
+
+This is the layer's **Simplify Far Plants**, on by default. A prefab with a LOD Group, or whose meshes carry their own
+levels, uses those instead. Models under 64 triangles, and ones that aren't made of separate blades or leaves, are drawn
+as they are.
 
 The Scene view's **LOD Levels** draw mode colors painted plants by the level they draw.
 
@@ -145,8 +158,8 @@ than the tree:
   [Levels of detail](level-of-detail.md#settings-for-the-whole-game)) makes every cascade that many levels cheaper on
   top, for low settings.
 
-None of this changes what the camera draws, and light bakes and captures cast full detail. Grass layers always cast
-level 0.
+None of this changes what the camera draws, and light bakes and captures cast full detail. Grass
+casts the levels it draws.
 
 A cascade also leaves out the plants whose shadow can't fall anywhere it is used. Each cascade covers a square around
 its stretch of the view, so it also holds plants beside and behind the camera; a plant there is only cast when its
@@ -200,6 +213,7 @@ changing what is stored: turn the modifier off and everything is back.
 | `TerrainData.MarkFoliageLayersChanged()` | Call after changing a layer's settings. |
 | `FoliageLayer.DrawDistance`, `CardDistance` | How far the layer draws, and how far its prefabs' last level draws past that (0: no further). |
 | `FoliageLayer.CanopyTint`, `CanopyColor` | How strongly the ground is colored where the layer's objects are too far away to draw (0: off), and the color (linear). |
+| `FoliageLayer.SimplifyFarPlants` | **Simplify Far Plants**: cheaper versions of a grass layer's prefabs a few meters away (default true). |
 | `FoliageLayer.ShadowLodOffset` | **Far Shadow LOD**: how many levels cheaper the far cascades cast (default 1), or `FoliageLayer.ShadowCard` for always the last level. |
 | `TerrainData.GetDensity(layer, x, z)`, `SetDensity(layer, x, z, value)` | A grass layer's density (0 to 1) at a point, in the terrain's own space. |
 | `TerrainData.FillDensityFromPaint(layer, paintLayer, threshold)` | Grass everywhere from a [terrain layer](terrain.md#terrain-layers), by its `Id` (the **Follow** button). |
