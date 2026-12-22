@@ -6,6 +6,7 @@ Moves a player or a creature through the world without physics knocking it over.
 - climbs steps up to `StepHeight` without jumping, and stays on the ground going down steps and slopes;
 - slides along walls instead of stopping dead;
 - rides moving platforms;
+- crouches, kneels or lies down where there is room, by [changing its shape](#crouching-and-lying-down);
 - pushes loose Rigidbodies out of its way.
 
 It is a collider (raycasts, overlaps and triggers see it, and its scripts get `OnCollisionEnter` and friends for what
@@ -13,7 +14,8 @@ it bumps into), but it has no Rigidbody: it goes where its script tells it to.
 
 Drive it from `Update` or `FixedUpdate`: `Move` sets how it walks, `Jump` sets an upward speed, and gravity pulls it
 down while it is in the air. The character moves at each fixed step, and its Transform is blended between steps like a
-Rigidbody's. The capsule stays upright whatever the Transform's rotation, so turning the object never tips it over.
+Rigidbody's. The capsule stays upright whatever the Transform's rotation, so turning the object never tips it over: only
+`TrySetShape` does.
 
 ## Properties
 
@@ -41,6 +43,8 @@ trigger that moves with a character, put a trigger collider on a child object.
 | `IsGrounded` | `bool` | True when it stands on ground it can walk on. |
 | `GroundNormal` | `Vector3` | The normal of what it stands or slides on, or `(0, 1, 0)` in the air. |
 | `Ground` | `Collider?` | The collider it stands on, or `null` in the air. |
+| `Shape` | `CharacterShape` | The capsule as it is now: what `TrySetShape` last set, or else `DefaultShape`. |
+| `DefaultShape` | `CharacterShape` | The upright capsule that `Radius`, `Height` and `Center` describe. |
 | `Position` | `Vector3` | Its position after the latest step (the Transform may show a blend of the last two). |
 
 ## Methods
@@ -49,11 +53,53 @@ trigger that moves with a character, put a trigger collider on a child object.
 | --- | --- |
 | `Move(Vector3 velocity)` | How it walks from the next step on: a horizontal velocity in m/s, world space (Y is ignored). It **keeps walking** that way until told otherwise, so set it every frame, and `Move(Vector3.Zero)` stops it. On a moving platform, this is relative to the platform. |
 | `Jump(float speed)` | Sets its upward speed (m/s) at the next step. Check `IsGrounded` first for a normal jump. |
+| `TrySetShape(in CharacterShape shape)` | Changes the capsule's size and pose in place, if there is room. Returns `false`, and changes nothing, when something is in the way. See [Crouching and lying down](#crouching-and-lying-down). |
+| `CanFit(in CharacterShape shape)` | Whether `TrySetShape` would accept a shape, without changing anything. |
+| `CanFit(in CharacterShape shape, Vector3 position)` | Whether the character would fit in a shape at another position, such as on top of a ledge before climbing it. The character itself is never in the way. |
 | `Simulate(float deltaTime)` | Moves it one step now, by the same rules as a physics step, with what `Move` and `Jump` asked for. The next physics step then leaves it where it is, so calling it from `FixedUpdate` with `Time.FixedDeltaTime` still moves it once a step. It sees the world as the last physics step left it. |
-| `SaveState()` | The character as it is now, as a `CharacterState`: its position, velocity, whether it's on the ground, and how it was told to walk and jump. |
+| `SaveState()` | The character as it is now, as a `CharacterState`: its position, velocity, shape, whether it's on the ground, and how it was told to walk and jump. |
 | `LoadState(in CharacterState state)` | Puts it back as it was when the state was saved, standing on whatever is under it there, with its Transform moved there at once. Steps from there go the same way they did from the saved moment, as long as the world around it is the same. |
 
 Setting the Transform's position teleports the character.
+
+### Crouching and lying down
+
+`TrySetShape` gives the character another capsule while the game plays. It keeps its place, velocity and ground, and
+raycasts, triggers and other characters see the new shape at once.
+
+A `CharacterShape` has the same `Radius`, `Height` and `Center` as the controller, and a `Rotation`: how the capsule is
+turned about its center, in world space. Without one it stands upright. `CharacterShape.Lying` makes one that lies
+along a direction.
+
+<!-- fragment -->
+```csharp
+// Feet at the object's origin, so the center is half the height up.
+var crouching = new CharacterShape(0.35f, 1.2f, new Vector3(0f, 0.6f, 0f));
+character.TrySetShape(crouching);
+
+// Lying along its heading: 1.75 m long, 0.5 m thick, resting on the ground.
+var lying = CharacterShape.Lying(0.25f, 1.75f, new Vector3(0f, 0.25f, 0f), Transform.Forward);
+character.TrySetShape(lying);
+
+// Standing up again, if nothing is overhead.
+if (!character.TrySetShape(character.DefaultShape))
+    Debug.Log("No room to stand up here");
+```
+
+- **It checks for room.** Under a table 1.3 m high, standing up returns `false` and the character stays as it was. Call
+  it again each step while the player wants to stand, and it stands up once it's out.
+- **Turning while lying** is a new shape each step, with the new direction. Where the feet would go through a wall, it
+  returns `false`: leave the heading as it was.
+- **On a slope**, tilt a lying capsule with the ground (see the [example](#crouch-and-crawl)). The ground itself is
+  never in the way: where a new shape would reach a little into it, the character rises onto it, up to its Step Height.
+  An upright capsule's round end holds the feet a little above steep ground (5 cm at 30 degrees), and lying down
+  closes that gap.
+- **Walking works the same** in any shape: `Move`, steps, slopes and gravity use the world's up, not the capsule's.
+- **The settings don't change.** `Radius`, `Height` and `Center` still describe the standing capsule. Changing one of
+  them goes back to `DefaultShape`, without checking for room.
+- **It costs little**: about 0.02 ms each time the shape changes, and nothing while it stays the same.
+
+The outline in the Scene view shows the current shape while playing.
 
 ### Going back and replaying
 
@@ -200,6 +246,46 @@ public class ThirdPersonMover : Component
 
         if (Input.Action("Jump").WasPressedThisFrame && _controller.IsGrounded)
             _controller.Jump(MathF.Sqrt(2f * 9.81f * JumpHeight));
+    }
+}
+```
+
+### Crouch and crawl
+
+Hold C to crouch and X to lie down. It gets up by itself once there is room.
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Stances for a Character Controller of radius 0.35 and height 1.8, with its feet at the object's origin (Center Y
+// 0.9). Put it on the same object as the script that walks and turns it.
+public class Stances : Component
+{
+    private static readonly CharacterShape Crouching = new(0.35f, 1.2f, new Vector3(0f, 0.6f, 0f));
+
+    private CharacterController? _controller;
+
+    protected override void Awake() => _controller = GameObject.GetComponent<CharacterController>();
+
+    protected override void FixedUpdate()
+    {
+        if (_controller is null)
+            return;
+
+        if (Input.IsKeyDown(KeyCode.X))
+            _controller.TrySetShape(Lying(_controller));
+        else if (Input.IsKeyDown(KeyCode.C) || !_controller.TrySetShape(_controller.DefaultShape))
+            _controller.TrySetShape(Crouching);   // asked to, or there is no room to stand up
+    }
+
+    // Along the heading, tilted with the ground.
+    private CharacterShape Lying(CharacterController controller)
+    {
+        Vector3 ground = controller.IsGrounded ? controller.GroundNormal : Vector3.UnitY;
+        Vector3 heading = Transform.Forward;
+        Vector3 along = heading - ground * Vector3.Dot(heading, ground);
+        return CharacterShape.Lying(0.25f, 1.75f, ground * 0.25f, along);
     }
 }
 ```

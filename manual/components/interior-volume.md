@@ -15,6 +15,7 @@ bright by the windows and in open doorways, dim across the room, dark in the hal
 That is all. A moment later the rooms get dark, in the Scene view too. In a script, add it to the building's root when you
 make it:
 
+<!-- fragment -->
 ```csharp
 GameObject house = Scene.CreateGameObject("House");
 // ... walls, floors and a roof as children of house ...

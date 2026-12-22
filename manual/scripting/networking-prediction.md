@@ -83,6 +83,10 @@ usual.
   input.
 - A **Character Controller** on the object is moved only by `Simulate`: call its `Simulate(deltaTime)` once in your
   `Simulate`, after `Move` and `Jump`. Prediction turns its own stepping off while the script runs it.
+- To **crouch or lie down**, call its
+  [`TrySetShape`](../components/character-controller.md#crouching-and-lying-down) in `Simulate` too, from the input. The
+  shape is part of the predicted state. Other players' copies don't get it: send them the stance as a
+  [synced value](networking.md#synced-values), and set the shape from that.
 
 ### The one rule: the same result on both sides
 
@@ -90,7 +94,7 @@ The server runs your `Simulate` again with the same input, and its result is the
 same result from the same input on both machines. Use only:
 
 - the input and `deltaTime`;
-- the object's own state: its place and rotation, its Character Controller, and its [Predicted] values;
+- the object's own state: its place and rotation, its Character Controller (with its shape), and its [Predicted] values;
 - the world around it (walls, the ground).
 
 Never use random numbers, the time of day, `Time.DeltaTime` or the frame's input inside `Simulate`. Something that only
@@ -133,8 +137,8 @@ and marks it `IsInputRepeated`.
 ## Corrections
 
 After each step it runs, the server sends the owner its result. The owner's game compares it with what it predicted
-for that step. They agree when the object is within 1 cm, 1 degree and 0.1 m/s of the server's, and its [Predicted]
-values are the same.
+for that step. They agree when the object is within 1 cm, 1 degree and 0.1 m/s of the server's, its character
+has the same shape, and its [Predicted] values are the same.
 
 When they don't agree:
 
