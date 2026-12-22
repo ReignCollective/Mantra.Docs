@@ -2,7 +2,7 @@
 
 Moves a player or a creature through the world without physics knocking it over. It is an upright capsule that:
 
-- walks up slopes up to `SlopeLimit`, and slides down steeper ones;
+- walks up slopes up to `SlopeLimit` and stands still on them, and slides down steeper ones;
 - climbs steps up to `StepHeight` without jumping, and stays on the ground going down steps and slopes;
 - slides along walls instead of stopping dead;
 - rides moving platforms;
@@ -22,8 +22,8 @@ Rigidbody's. The capsule stays upright whatever the Transform's rotation, so tur
 | `Radius` | `float` | `0.4` | The capsule's radius, in meters. |
 | `Height` | `float` | `1.8` | The capsule's height from tip to tip, in meters. |
 | `Center` | `Vector3` | `(0, 0, 0)` | The capsule's center in local space. To put the feet at the object's origin, set Y to `Height / 2` (0.9). |
-| `SlopeLimit` | `float` | `45` | The steepest slope it walks up, in degrees. Steeper ground is a wall it slides down. |
-| `StepHeight` | `float` | `0.3` | The tallest step it walks up without jumping, in meters. |
+| `SlopeLimit` | `float` | `60` | The steepest slope it walks up and stands still on, in degrees. Steeper ground is a wall it slides down. |
+| `StepHeight` | `float` | `0.3` | The tallest step it walks up without jumping, in meters (give or take 2 cm). A taller one stops it. |
 | `UseGravity` | `bool` | `true` | Gravity (the scene's) pulls it down while it is in the air. |
 | `AutoSimulate` | `bool` | `true` | The physics step moves it. Turn it off when a script moves it only with `Simulate`: then a step in which the script doesn't call it leaves the character still. Not saved: set it from a script. |
 | `SkinWidth` | `float` | `0.02` | A thin gap kept between the capsule and what it touches, so it does not snag. *Advanced.* |
