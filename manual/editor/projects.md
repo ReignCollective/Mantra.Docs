@@ -86,6 +86,7 @@ it:
 | `Library/BuiltinCache` | The built-in terrain surfaces (rock, dirt, snow, grass), which take several seconds of processor time to make. |
 | `Library/InteriorLight` | How much daylight reaches each spot in buildings with an [Interior Volume](../components/interior-volume.md). At most 256 MB. |
 | `Library/ScriptAssemblies` | Your compiled scripts. If no script (and no Mantra assembly they use) changed since the last build, and that build had no errors or warnings, the editor loads it at once instead of building again, so **Play** works straight away. Any change builds them as before. |
+| `Library/PlayerScripts` | The same scripts, compiled for a player that runs the project without a build, such as the server **Play as Client** starts. It is kept and reused in the same way. |
 
 Deleting the `Library` folder is always safe: everything in it is made again, at the cost of a slower next start.
 
