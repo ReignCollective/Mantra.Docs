@@ -5,7 +5,8 @@ builds while the game runs, and works just as well on ones you place by hand.
 
 The scene's [environment light](light.md) reaches every surface alike: a windowless hall gets as much of it as an open
 field, so rooms look washed out. Under an Interior Volume, a surface only gets the daylight that can really reach it:
-bright by the windows and in open doorways, dim across the room, dark in the hall behind it.
+bright by the windows and in open doorways, dim across the room, dark in the hall behind it. And where the sun shines in,
+the light that bounces off the sunny floor and walls brightens the room around it.
 
 ## Setting one up
 
@@ -26,6 +27,7 @@ house.AddComponent<InteriorVolume>();
 | --- | --- | --- | --- |
 | `Darkness` | `float` | `1` | How much darker the inside gets, 0 to 1. 1: only the light that gets in through windows and doors. 0: no darker than outside. |
 | `Bounce` | `float` | `0.5` | How much of that light bounces on off walls, floors and ceilings, 0 to 0.9. Higher for pale rooms (their far corners get brighter), lower for dark ones. |
+| `SunBounce` | `float` | `1` | How much the sun shining in lights up the room around it, 0 to 2. 1: realistic. 0: only the bright patch where the sun falls. |
 | `Detail` | `float` | `0.5` | How far apart the points are where the light is worked out, in meters, 0.2 to 2. Smaller is finer but takes longer: half the distance is about ten times the work. Very big buildings use a larger one. |
 | `IsReady` | `bool` | | True once the light is worked out for the building as it stands now. Read only. |
 
@@ -39,9 +41,22 @@ house.AddComponent<InteriorVolume>();
 | The sun and moon themselves, lamps, emissive surfaces | As before: the sun shines in through windows by its own shadows |
 | [Probe Volumes and Reflection Probes](probes.md) | As before: they were baked with the walls in place |
 
-It only ever takes light away, so a dark scene stays exactly dark. A room can get completely black: that is what lamps and
+A dark scene stays exactly dark: the only light it adds is the sun's own, bounced. A room can get completely black: that is what lamps and
 flashlights are for. If your game needs to stay readable in there, lower **Darkness** a little, or let the camera adapt
 with **Auto** [exposure](camera.md).
+
+## Sunlight that bounces
+
+A patch of sun on the floor lights the room around it, more so with a higher **Bounce**, and less the further away.
+Sunlight on a curtain that lets light through spreads into the room behind it too. A few things to know:
+
+- It follows the scene's main sun: the first Directional [light](light.md) with shadows on.
+- When the sun has moved by about two degrees, the light is worked out again and eases over. A sun that crosses the sky
+  in a few minutes keeps a processor core or more busy in a town of many buildings: set **Sun Bounce** to 0 there, or move
+  the sun in steps.
+- Only the building itself shades it: a tree or a hill that keeps the sun off a window does not keep the bounced light out.
+- Colors don't rub off: light off a red floor is the sun's color.
+- Where a baked [Probe Volume](probes.md) covers a room, its light already holds the sun's bounces, and these are left out.
 
 ## What blocks the light
 
@@ -64,8 +79,9 @@ ones don't, so make doors kinematic.
 
 - **Working out the light** happens on the loading threads while the game goes on: from a tenth of a second to a few
   seconds per building, depending on its size and the processor. Buildings near the camera go first.
-- **Copies share it.** Buildings with the same meshes in the same places use one result, wherever they stand and whichever
-  way they face. Time of day and weather don't matter to it either.
+- **Copies share it.** Buildings with the same meshes in the same places use one result, wherever they stand, as long as
+  the sun reaches them from the same side. With no sun, or with **Sun Bounce** at 0, it doesn't matter which way they face
+  either. Weather never matters.
 - **It is kept** in the project's `Library/InteriorLight` folder (in a built game, `InteriorLight` in its
   `Application.UserDataFolder`), so the next run with the same buildings only reads it. The folder is limited to 256 MB
   and is always safe to delete.
@@ -75,8 +91,7 @@ A view uses the 128 volumes nearest its camera, up to 200 meters away. A dedicat
 
 ## Good to know
 
-- Light that comes in is only dimmed ambient light. A patch of sun on the floor doesn't light up the room around it. For
-  that, bake a [Probe Volume](probes.md), if the building isn't made at run time.
+- Only the main sun bounces. Lamps, and light that bounces outside the building, need a baked [Probe Volume](probes.md).
 - Give walls some thickness, or at least no gaps: a slit lets in as much light as it would in life.
 - Two walls closer together than **Detail** (a chimney shaft, a narrow cupboard) may share one light. Lower **Detail** if
   that shows.
