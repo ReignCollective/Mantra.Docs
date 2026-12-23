@@ -16,7 +16,10 @@ numbers for it.
 | An object moves | Its box and its place in the GPU's list of draws are updated. If it casts shadows, the sun's shadow cascade it is in is drawn again that frame, and so is the shadow of any lamp whose range it is in. |
 | A mesh renderer's mesh or material changes | Only that one draw is updated. |
 | The camera moves | Every box is tested against the new view again (spread over several cores in a big scene). The sun's shadow cascades follow the camera, and each is drawn again when its area has moved. Nothing else is redone: the GPU's list of draws holds positions in the world, not on screen. A terrain that casts shadows is kept in the cascades too: its detail in each cascade is chosen from where the camera stood when that cascade's area last moved. |
-| An object with a mesh is created, destroyed, switched on or off, or its **Static** changes | The view builds its list again: one pass over every mesh renderer in the scene, that frame. Fine now and then; in a big scene, avoid doing it every frame (switch a few objects on and off rather than many, or move what you need out of sight). |
+| A mesh made in code changes shape | Only the draws of that mesh are updated, and the shadows they cast. |
+| An object with a mesh is created, destroyed, or switched on or off | Its draws join or leave the view's list; the others stay as they are. A group of furniture can come and go as the player walks without the rest of a big scene costing anything. |
+| An object's **Static** changes, or a scene is opened | The view builds its list again: one pass over every mesh renderer in the scene, that frame. Fine now and then; don't do it every frame. It also happens once in a while on its own, after thousands of objects have left. |
+| A [level of detail](../components/level-of-detail.md) that is not drawn | Next to nothing: its box is tested with the others while the camera moves, and its object's size on screen decides when it switches. |
 
 Shadows are cached: a lamp's shadow is only drawn again when something within its range moved or changed, and each
 of the sun's cascades only when something in it moved, its area moved, or the sun turned.
@@ -61,7 +64,7 @@ or reflections.
 | --- | --- | --- |
 | `Render.Draws` | counter | Mesh draws the view keeps: every active mesh renderer in the scene, in view or not. |
 | `Render.StaticDraws` | counter | Of those, the static objects' draws (the ones in the tree). |
-| `Render.Moved` | counter | Of those, the ones that moved or changed this frame. On a frame where the list was built again, all of them. |
+| `Render.Moved` | counter | Of those, the ones that moved or changed this frame. On a frame where the list was built again, all of them; when objects joined or left the list, only those. |
 | `Render.Culled` | counter | Of those, the ones outside the camera's view this frame. |
 | `Render.Drawn` | counter | Of those, the ones the camera's view drew this frame (`Render.Draws` less `Render.Culled`). |
 | `Render.PlanarReflectionDrawn` | counter | The objects the [water's planar reflections](../components/water.md#reflections) drew this frame, added up over the water heights in view. |

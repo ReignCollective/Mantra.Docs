@@ -119,8 +119,29 @@ outline, its UV seams and its hard edges. A mesh lit flat (hard edges everywhere
 one level in the preview, as it looks far away.
 
 A Mesh Renderer that draws a mesh with levels shows two more settings: **LOD Bias** (as a group's Bias) and **Force
-LOD Level** (as a group's Force Level). Skinned meshes have no levels of their own: put them in a LOD Group. A mesh
-with levels that sits inside a LOD Group's level always draws full detail, because the group does the picking.
+LOD Level** (as a group's Force Level). Skinned meshes have no levels of their own: put them in a LOD Group.
+
+## Levels inside levels
+
+A prefab with a LOD Group of its own, or a mesh with levels of its own, can sit in a level of a bigger LOD Group. Both
+choices apply: the bigger group picks whether its level is drawn at all, and what is in that level picks its own detail
+by its own size on screen.
+
+```
+House               (LOD Group)
+  Near
+    Walls
+    Chair           (a prefab with its own LOD Group: LOD0, LOD1)
+    Table           (a mesh with levels)
+  Far               (a simple block)
+```
+
+While the house draws **Near**, the chair and the table each switch by themselves as you walk away from them. Once the
+house draws **Far**, neither is drawn, whatever level it is at, and neither casts a shadow. While the house dissolves
+from one level to the other, everything in the two dissolves with it. The house's size on screen is measured around
+everything in its levels.
+
+To keep a mesh at full detail in there, set its **Force LOD Level** to 0.
 
 ## Cards
 
