@@ -102,8 +102,28 @@ A new project's `ProjectSettings/InputActions.json` starts with:
 
 ## Editing actions
 
-Edit actions in **Settings > Input**: add an action, name it, and add its bindings. Changes apply at once, even
-while playing. They are saved to `ProjectSettings/InputActions.json`, which you can also edit by hand:
+Edit actions in **Settings > Input**. To add one, press **New**, type its name and press Enter. A popup then waits
+for its control: press a key, a gamepad button or, in the box, a mouse button.
+
+Each action shows its controls under its name. Click one to change or remove it, or **+** to add another. The popup
+has a tab for each kind of control:
+
+| Tab | For | Controls |
+| --- | --- | --- |
+| **Button** | On or off, such as jumping | A key, a mouse button, a gamepad button, a trigger |
+| **Axis** | One number, such as a throttle | A trigger, one direction of a stick, two keys |
+| **Direction** | Two numbers, such as walking | A stick, the D-pad, the mouse, the wheel, four keys |
+
+For an axis or a direction made of keys, press the keys one after the other as the popup asks for them. You can also
+choose instead of pressing: **Keyboard**, **Mouse** and **Gamepad** open lists with a search box, and the other two
+tabs show the usual choices. Escape cancels the popup, so to use Escape itself, choose it from the **Keyboard** list.
+
+The shape before an action's name shows its kind, and lights up or moves while you use its controls. The menu beside the
+name renames, duplicates, moves or deletes the action. An action named `Group/Name`, such as `UI/Submit`, is listed under
+its group. The search box finds actions by name or by control: "space" shows everything Space does.
+
+Changes apply at once, even while playing. They are saved to `ProjectSettings/InputActions.json`, which you can also
+edit by hand:
 
 ```json
 {
