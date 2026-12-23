@@ -34,5 +34,7 @@
   href: ui-editing.md
 - name: Sprite sheets and the Sprite Editor
   href: sprite-editor.md
+- name: The Settings panel
+  href: settings.md
 - name: Interface size and high-DPI displays
   href: interface-size.md
