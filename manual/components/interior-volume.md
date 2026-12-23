@@ -28,6 +28,7 @@ house.AddComponent<InteriorVolume>();
 | `Darkness` | `float` | `1` | How much darker the inside gets, 0 to 1. 1: only the light that gets in through windows and doors. 0: no darker than outside. |
 | `Bounce` | `float` | `0.5` | How much of that light bounces on off walls, floors and ceilings, 0 to 0.9. Higher for pale rooms (their far corners get brighter), lower for dark ones. |
 | `SunBounce` | `float` | `1` | How much the sun shining in lights up the room around it, 0 to 2. 1: realistic. 0: only the bright patch where the sun falls. |
+| `CurtainLight` | `float` | `4` | How bright rooms get behind drawn curtains and other cloth that lets light through, 1 to 10. 1: realistic, which is close to black on a camera set for daylight. Higher: enough to see by. Rooms with no window stay dark. |
 | `Detail` | `float` | `0.5` | How far apart the points are where the light is worked out, in meters, 0.2 to 2. Smaller is finer but takes longer: half the distance is about ten times the work. Very big buildings use a larger one. |
 | `IsReady` | `bool` | | True once the light is worked out for the building as it stands now. Read only. |
 
@@ -58,6 +59,17 @@ Sunlight on a curtain that lets light through spreads into the room behind it to
 - Colors don't rub off: light off a red floor is the sun's color.
 - Where a baked [Probe Volume](probes.md) covers a room, its light already holds the sun's bounces, and these are left out.
 
+## Rooms with the curtains drawn
+
+A curtain lets in the share of light its material's **Translucency** says (see
+[Light through cloth and leaves](materials.md#light-through-cloth-and-leaves)). In life your eyes get used to what little
+that is; a camera set for daylight shows a nearly black room. **Curtain Light** makes up for it: at its default of 4 you
+can find your way around a room behind thick curtains, and it is still clearly darker than with them open. Raise it if
+your rooms are too dark, and set it to 1 for the real amount.
+
+It only counts for daylight that comes through cloth. The patch of sun behind a curtain follows the material alone, and a
+room without a window, or with a solid blind over it, doesn't change at all.
+
 ## What blocks the light
 
 Every [Mesh Renderer](mesh-renderer.md) on the object and below it, except:
@@ -71,9 +83,22 @@ Every [Mesh Renderer](mesh-renderer.md) on the object and below it, except:
 
 Things outside the building, such as a hill or the house next door, are not counted.
 
-**Doors** work: when a door (or anything else in the building) has moved and come to rest, the light is worked out again
-and eases over to the new one, so opening the front door lets daylight into the hall. Kinematic bodies count, dynamic
-ones don't, so make doors kinematic.
+## Doors, curtains and blinds
+
+The light follows what moves, while it moves: daylight comes into the hall as the front door swings open, and goes as it
+shuts. In the two buildings nearest the camera (up to 25 meters away) that is a fraction of a second behind. Further off, the light
+changes a moment after things have come to rest.
+
+A building is ready for something to move when that object, or one above it inside the building:
+
+- has a **Kinematic** [Rigidbody](rigidbody.md) (a **Dynamic** one isn't counted at all, so make doors kinematic),
+- has a script on it, or
+- has moved before.
+
+Curtains and other cloth are always ready. Anything else is noticed too, but the first time it moves the light takes a few
+seconds to catch up.
+
+Try it in the `interiors` [test scene](../tools/test-scenes.md): **Debug** > **New Dark Interiors Test**, then **Play**.
 
 ## What it costs
 
@@ -85,6 +110,8 @@ ones don't, so make doors kinematic.
 - **It is kept** in the project's `Library/InteriorLight` folder (in a built game, `InteriorLight` in its
   `Application.UserDataFolder`), so the next run with the same buildings only reads it. The folder is limited to 256 MB
   and is always safe to delete.
+- **Following doors** takes about 50 MB of memory for each of the two nearest buildings, and some work on the loading threads while
+  something in them moves.
 - **Drawing** costs a little on the pixels inside a volume's box, and nothing elsewhere.
 
 A view uses the 128 volumes nearest its camera, up to 200 meters away. A dedicated server never works any of it out.
