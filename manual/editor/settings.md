@@ -17,7 +17,7 @@ A few pages hold lists instead of single settings:
 | Page | What resetting does |
 | --- | --- |
 | Physics | The arrow beside **Collision Matrix** makes every pair of layers collide again. **Reset All** also clears the names of the layers you added. |
-| Input | The arrow beside **+ Binding** puts back the bindings of one of Mantra's own actions, such as Jump. **Reset All** brings back Mantra's actions and removes the ones you added. |
+| Input | The arrow beside the name of one of Mantra's own actions, such as Jump, puts back its controls. **Reset All** brings back Mantra's actions and removes the ones you added. |
 | Sorting Layers | **Reset All** removes every layer but Default. What was in them is drawn in Default. |
 | Plugins | **Reset All** turns every plugin off for this project. |
 
