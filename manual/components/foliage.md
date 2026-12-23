@@ -90,13 +90,18 @@ the group's sizes and Bias and the game's and camera's LOD Bias, exactly as the 
 Below its last level's size a plant isn't drawn. A prefab without a LOD Group whose meshes carry their own levels
 switches them the same way. Shadows can use cheaper levels, see [Shadows](#shadows).
 
+A plant that changes level in view **dissolves** from one to the other, over the **Fade Time** of its prefab's LOD
+Group (0.2 seconds by default; a prefab without a group takes that long too). Raise it for a slower, softer change, or
+set it to 0 to switch at once. With TAA the dissolve is smooth. Shadows switch at once, and so do plants that change
+level out of view.
+
 A [card](level-of-detail.md#cards) level is drawn too: each far plant becomes one square turned toward the camera,
 showing the baked picture nearest the direction it is seen from, and cast a shadow from it. This is what makes a
 forest across kilometers affordable: thousands of far trees cost two triangles each.
 
 Differences from objects placed in the scene:
 
-- Plants switch levels at once, without the dissolve.
+- Grass doesn't dissolve: each plant switches at a slightly different distance, so no line shows across a field.
 - A painted card shows the nearest picture, where a placed card blends the four nearest.
 - Grass always draws out to its **Draw Distance**: its last level is never too small to draw.
 - The built-in plants have no LOD Groups (the built-in grass keeps its own cheaper far version). Give your own tree
