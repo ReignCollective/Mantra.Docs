@@ -37,6 +37,10 @@ isn't in yet. Everything the scene uses is read and decoded on all your processo
 card a part each frame; once it is all there, the scene's objects are made, which takes a moment, and it appears
 complete, with nothing popping in. The scenes that were open alongside it come back with it.
 
+If your scripts changed since the last start, they compile meanwhile. A big scene (1 MB of scene files or more) waits for
+them, for up to 30 seconds, so its objects are only made once; the Scene view then says "compiling scripts". A smaller
+scene appears right away and gets its scripts as soon as they are compiled.
+
 When the scene is shown, the status bar says how long that took, for example "Ready in 4.2 s, the editor answered
 from 1.3 s". The editor also writes each step to the project's `Library/Profiler/startup.txt`:
 
@@ -62,6 +66,7 @@ Scripts: loaded the last build (no script changed since)
 
 - The steps up to **First frame** come before the editor answers. **Loading the scene** is the wait while the scene's
   models, textures, sky and terrains are read, decoded and put on the graphics card, with the editor answering.
+  **Waiting for scripts** is only listed when a big scene was loaded before the scripts were compiled.
   **Making its objects** builds the scene itself, and **First frame with it** is the first frame that draws it.
 - **GPU pipelines** are the graphics driver compiling the engine's shaders for your graphics card. The editor starts
   them before it opens the scene and builds many at once on worker threads, using all your processor's cores, while
