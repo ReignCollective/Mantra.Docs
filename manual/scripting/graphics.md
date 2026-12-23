@@ -51,7 +51,7 @@ Each anti-aliasing mode smooths it a different way:
 | `Fxaa` | FXAA | One pass over the finished image: finds high-contrast edges and blurs along them. | The cheapest smoothing. Smooths every kind of edge, cut-out leaves and fences too. | Softens fine texture detail a little. |
 | `Smaa` | SMAA | Three passes over the finished image: finds the edges, works out each one's shape, blends exactly along it. | Smooth edges with sharp textures, at a small cost. Every kind of edge. | Very thin details can still shimmer in motion. |
 | `Msaa2x`, `Msaa4x`, `Msaa8x` | MSAA 2x, 4x, 8x | The geometry is measured at 2, 4 or 8 points per pixel, and each pixel's color is the mix of what those points see. Lighting still runs once per pixel. | Clean, steady edges in motion, with the inside of every surface perfectly sharp. 4x is the default. | Does not smooth cut-out edges (leaves, fences) or shimmering highlights. Costs memory: 4x needs about four times the memory of the scene's main images. |
-| `Temporal` | TAA | Each frame is shifted by a fraction of a pixel and blended with the frames before it. | Smooths everything, also highlights, and steadies ambient occlusion. | A softer image, and faint trails behind fast motion. |
+| `Temporal` | TAA | Each frame is shifted by a fraction of a pixel and blended with the frames before it. | Smooths everything, also highlights, and steadies ambient occlusion. | A softer image, most of all in motion, and sometimes faint trails behind things that move fast. |
 
 Which to pick:
 
@@ -59,6 +59,10 @@ Which to pick:
 - **SMAA** when the scene has many cut-out materials (grass, foliage, fences), or to save the memory MSAA uses.
 - **FXAA** on slow graphics cards, or when every fraction of a millisecond counts.
 - **TAA** when shimmering highlights or thin details matter more than sharpness.
+
+TAA leaves as little behind as it can. What something nearer hid a moment ago, such as the room behind a door that
+swings open, starts afresh from the current frame. Grass and leaves that move across the screen also rely less on earlier
+frames, so they stay sharper while the camera runs past, at the price of slightly rougher edges until they slow down.
 
 An MSAA level the graphics card cannot do uses the nearest one it can: the next lower level, or 4x on a card without
 2x (every card can do 4x). `Graphics.MaxMsaaSamples` is the most it can do. Every mode keeps
