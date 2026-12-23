@@ -242,8 +242,8 @@ closes. What `Editor` has:
 
 | Member | What it does |
 | --- | --- |
-| `AddSettings<T>(page, title, fileName)` | A section on a **Settings** page (made if needed, listed after the built-in pages) with one row per public field and property of `T`. It's saved as `ProjectSettings/<fileName>` (by default the class name + `.json`) whenever a row changes, the same file `Context.Settings<T>()` reads. It returns the settings: `Value` to read and change them, and `Save()` after a change made in code. |
-| `AddSettingsSection(page, title, savedWhere, save)` | A section the plugin fills itself: `Toggle`, `Number`, `Text`, `Choice`, `Note`, or any element with `Add`. `save` runs after every edit. |
+| `AddSettings<T>(page, title, fileName)` | A section on a **Settings** page (made if needed, listed after the built-in pages) with one row per public field and property of `T`. It's saved as `ProjectSettings/<fileName>` (by default the class name + `.json`) whenever a row changes, the same file `Context.Settings<T>()` reads. It returns the settings: `Value` to read and change them, and `Save()` after a change made in code. The values a new `T` starts with are the defaults its rows [reset to](../editor/settings.md#going-back-to-the-defaults). |
+| `AddSettingsSection(page, title, savedWhere, save)` | A section the plugin fills itself: `Toggle`, `Number`, `Text`, `Choice`, `Note`, or any element with `Add`. `save` runs after every edit. These rows have no reset buttons. |
 | `AddMenuItem(path, run, enabled)` | `"Weather/Calm Down"` makes a **Weather** menu before Help, and longer paths make submenus. A path that starts with a built-in menu (`"Debug/Show Wind"`) adds the item to that menu, after a line. `enabled` is asked each time the menu opens. |
 | `AddGizmos(draw)` | Draws in the Scene view every frame, with the other gizmos. It gets the list to add lines and shapes to, the selected objects, and the view's camera. |
 | `AddGameViewControl(control, refresh)` | A control on the Game view's toolbar, after the built-in ones. `refresh` runs every frame. Use the toolbar's own element types (`ToolbarButton`, `Dropdown`) so it looks like the rest. |
