@@ -33,8 +33,12 @@ itself. In the editor they last until Stop; while stopped, the Scene and Game vi
 
 Editing the Graphics page while playing also changes that value in the running game, so you can compare quality or
 frame rate without stopping. Only the value you edit changes: the others keep whatever a script set. The edit is saved
-to the project as usual, so the next Play starts with it too. Picking **VSync** there also replaces a VSync choice made
-with the Game view's toggle.
+to the project as usual, so the next Play starts with it too, unless a script sets its own value again at the start of
+Play (a component that applies the player's saved settings, for example).
+
+The **VSync** button in the Game view's toolbar is for you, not the game: once you click it, your choice holds through
+every Play and Stop until you close the project, whatever the game's scripts set. `Graphics.VSync` still reads the
+game's own value. Changing **VSync** in **Settings > Graphics** drops the button's choice.
 
 ## Anti-aliasing
 
