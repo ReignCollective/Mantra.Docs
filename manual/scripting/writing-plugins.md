@@ -262,6 +262,7 @@ closes. What `Editor` has:
 | `Log`, `LogWarning`, `LogError` | A line in the Console. |
 | `Notify` | A short notice in the status bar. |
 | `IsPlaying` | True while the game plays (or is paused) in the editor. |
+| `IsBenchmarking` | True while a Profiler benchmark runs, from before its Play starts. Leave out what would make two runs differ, such as other players. |
 | `Project`, `ProjectOpened` | The open project, and an event raised after another project that uses the plugin opens. Settings from `AddSettings` are read from the new project before it's raised. |
 | `Plugin` | Its `plugin.json`. |
 
