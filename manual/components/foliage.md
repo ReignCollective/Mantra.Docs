@@ -180,6 +180,14 @@ its stretch of the view, so it also holds plants beside and behind the camera; a
 shadow, stretched along the sun's light, reaches the part of the view that reads that cascade (or what a planar water
 reflection shows). The picture stays the same. In a dense forest this saves about a sixth of the shadow triangles.
 
+#### Trees past the Shadow Distance
+
+Nothing casts a shadow past the sun's [Shadow Distance](light.md), but trees there keep about the shade they would have:
+the light is held back by the leaves it would cross, those of the tree itself and those of the woods toward the sun. So
+distant woods stay as dark as near ones, with lit tops and dark bases, and don't turn pale where the shadows end. It is
+automatic for tree layers with **Cast Shadows** on, for the built-in trees and for prefabs whose leaves use a cut-out
+(Masked) material. The ground under those trees still has no shadows, so a longer Shadow Distance helps where that shows.
+
 ## Performance
 
 Foliage is drawn entirely by the GPU: compute shaders scatter the grass, cull everything to the camera and to each
