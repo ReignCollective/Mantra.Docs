@@ -82,8 +82,8 @@ The Scene view's toolbar has an **Occlusion** menu:
 
 ## Seeing what it saves
 
-The Game view's **Stats** show a **Hidden** line while it is on: the objects, plants, grass, lights and ground patches
-it left out in the last frame.
+The Game view's **Stats** show what it left out in the last frame while it is on, under **Hidden**: a line each for
+objects, plants, grass, lights and ground patches.
 
 The [profiler](../editor/big-scenes.md#reading-the-profiler) shows it in the counters **Occlusion.Objects** (object
 draws left out), **Occlusion.Plants** (painted plants left out), **Occlusion.Grass** (grass plants left out),
