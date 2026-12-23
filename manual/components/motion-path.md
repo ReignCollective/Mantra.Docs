@@ -36,6 +36,14 @@ Every benchmark runs under the same conditions, so two runs can be compared:
   objects your scripts move would stand still. If the scripts have compile errors, the benchmark fails with that
   reason (from a terminal, the editor exits with code 2) instead of measuring the game without them.
 
+- **Multiplayer scenes play on their own.** In a scene that uses [networking](../scripting/networking.md), a benchmark
+  starts no server and joins no players, whatever **Play As** is set to: a joining player would take the camera, and no
+  two sessions are the same.
+- **The camera stays on the path**, even when a script moves it too (a player's script that puts the camera at its own
+  eyes, for example). The Console warns when that happens, and when the game shows another camera than the path's.
+
+The status bar shows how far the benchmark is, and says when it finishes or fails (the Console has the reason).
+
 When the benchmark ends, the Game view's size and vsync go back to what they were.
 
 Every frame of a benchmark moves the game on by exactly 1/60 s, so a path with a `Duration` of 400 records 24,000

@@ -56,8 +56,9 @@ program, which takes a minute or two; the Console says so.
 - **Changing them:** the three controls can't change while the game plays. They are saved with the project's
   **Settings > Networking > Testing in the Editor**.
 - **Scenes without networking:** Play only starts a session in a scene that has a **Network Manager** or a
-  **Network Object**. Other scenes, such as the Debug menu's test scenes and benchmarks, just play, with no server and
-  no windows.
+  **Network Object**. Other scenes, such as the Debug menu's test scenes, just play, with no server and no windows.
+- **Benchmarks:** the Profiler's [benchmarks](../components/motion-path.md) never start a session, so there is no need
+  to set **Play As** to **Off** first.
 
 ### The Network Test
 
