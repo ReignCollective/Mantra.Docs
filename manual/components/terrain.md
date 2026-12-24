@@ -221,6 +221,32 @@ the rest is read from the file as they travel. See [Big terrains (streaming)](te
 | 1 m | 256 m | 4 km |
 | 2 m | 512 m | 8 km |
 
+### Saving in blocks
+
+A terrain is normally one file, and version control such as Git LFS stores a whole new copy of it with every commit that
+changes it. For a big terrain that adds up fast: a 500 MB map costs 500 MB for one brush stroke. Pick **Save in Blocks**
+from the Terrain component's menu (the dots at its right), then save. The terrain is then many small files, one for
+every 4 x 4 tiles, and saving an edit changes only the ones it touches. On a real 492 MB map (12 x 12 km, 144 blocks) a
+brush stroke changes one file of 3.4 MB. A stroke where blocks meet changes two of them, or four at a corner.
+
+    Map.terrain            a small file that says the terrain is in blocks
+    Map.terrain.meta       its ID and the foliage layers' settings, as always
+    Map.terrain.blocks/    the blocks: 0_0.terrain, 1_0.terrain, -1_2.terrain...
+
+- **Commit all of it**: both files and the folder. A Git LFS rule for `*.terrain` covers the blocks too.
+- The Assets panel shows one terrain. Moving, renaming, importing or deleting it there takes the folder along. Outside the
+  editor, keep the folder beside the file, with the same name.
+- It opens, streams and draws as before, and scenes that use it need no change. **A built game gets one file**, put
+  together by the build.
+- Two people can edit different parts of the map at once. When both changed the same block, version control has you pick
+  one side. Neighbouring blocks share the heights along their edge, so picking a side for one and not the other can leave a
+  step in the ground: the Console says so, and where, when the terrain opens.
+- The switch itself stores the whole map once more. On a big map, make it in the same commit as another change to the
+  ground, which would have cost that anyway. Copies already in version control stay there.
+- **Save as One File** in the same menu switches back.
+
+Older versions of Mantra can't open a terrain saved in blocks.
+
 ## Terrain properties
 
 | Property | Type | Default | Description |
@@ -403,6 +429,7 @@ meters from its first sample.
 | `GetNormal(float x, float z)`, `IsHole(float x, float z)` | The surface direction, and whether a point is open. |
 | `Raycast(Ray ray, float maxDistance, out float distance)` | The first hit along a ray, in the terrain's space. |
 | `Save(string path)`, `Load(string path)` | Writes and reads `.terrain` files (compressed), with the foliage layers' settings in the `.meta` file beside them. |
+| `SaveInBlocks` | Whether `Save` writes the terrain [in blocks](#saving-in-blocks). Unless you set it, saving over a terrain keeps the way it is saved, so a tool that makes a map again and saves it to the same path changes only the blocks that come out different. Only for paths that end in `.terrain`. |
 
 Read, change and write back a whole area in one go with `GetHeights` and `SetHeights`. This script digs a round pond
 wherever it is placed on a terrain:

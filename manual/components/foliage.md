@@ -241,7 +241,8 @@ file, a small text file beside it that also holds its ID:
 
 - Changing a setting, or adding a layer, writes only that small file. The `.terrain` file, which can be hundreds of MB,
   stays exactly as it was, so version control such as Git LFS doesn't store another copy of it. Painting, sculpting and
-  removing a layer that has something painted do change the `.terrain` file.
+  removing a layer that has something painted do change the `.terrain` file (or only the small files around the edit,
+  when the terrain is [saved in blocks](terrain.md#saving-in-blocks)).
 - Commit both files, and keep them together when you move the terrain outside the editor.
 - The `.terrain` file has a copy of the settings from the last time it was written itself. That copy is used when the
   `.meta` file has no settings (a terrain from before they were kept there), and when something else has replaced the
