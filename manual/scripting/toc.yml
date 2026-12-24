@@ -46,6 +46,8 @@
   href: graphics.md
 - name: Day, dusk and night
   href: sky.md
+- name: Clouds
+  href: clouds.md
 - name: Fog
   href: fog.md
 - name: Input

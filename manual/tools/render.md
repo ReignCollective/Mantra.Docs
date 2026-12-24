@@ -46,6 +46,7 @@ too; otherwise they are left empty and a warning says so.
 | `--wireframe <mode>` | `off` | `off`, `overlay` (the edges of the visible triangles over the image) or `only` (the edges of every triangle alone, on a dark background). See [Scene view draw modes](../editor/draw-modes.md). |
 | `--anti-aliasing <mode>` | the project's | `none`, `fxaa`, `smaa`, `msaa2x`, `msaa4x`, `msaa8x` or `taa` (see [Graphics settings](../scripting/graphics.md#anti-aliasing)). Without it, the project's **Settings > Graphics** choice, else `msaa4x`. `--aa` for short. |
 | `--soft-shadows <level>` | the project's | How lights with `Soft` shadows draw them: `low`, `medium`, `high` or `raytraced` (see [Graphics settings](../scripting/graphics.md#soft-shadows)). Without it, the project's **Settings > Graphics** choice, else `medium`. |
+| `--clouds <quality>` | the project's | How the Atmosphere sky's [clouds](../scripting/clouds.md#quality) are drawn: `off`, `flat` or `volumetric`. |
 | `--terrain <overlay>` | `none` | Draw a terrain overlay: `hillshade`, `slope`, `contours` or `streaming` (see [Terrain](../components/terrain.md#seeing-the-shape)). |
 | `--contours <meters>` | from the view | The contour spacing for `--terrain contours`. |
 | `--frames <n>` | `8` | Frames rendered before the image is kept, so anti-aliasing and auto exposure settle. A [big terrain](../components/terrain-streaming.md) is also drawn again until its detail around the camera is all in. |

@@ -58,6 +58,7 @@ They are in the **Scene Lighting** panel while the sky is Atmosphere. In a scrip
 | Picture | `StarPicture` | none | A panorama behind the stars, such as the Milky Way: twice as wide as it is high. |
 | Picture Light | `StarPictureBrightness` | `0.002` | How bright white in that picture is, in candela per square meter. |
 | | `StarRotation` | none | Turns the stars and their picture. Scripts only. |
+| **Clouds** | | | See [Clouds](clouds.md). |
 | **Air** | | | |
 | Brightness | `SkyBrightness` | `1` | Multiplies the light of the sky, and so its ambient light and reflections. |
 | Haze | `Haze` | `1` | Dust and moisture, 0 to 20: 0 is the deepest blue, 1 a clear day, 5 and up milky. |
@@ -157,6 +158,10 @@ public class TwoStars : Component
     }
 }
 ```
+
+## Clouds
+
+Raise **Cover** under **Clouds** for a sky with [clouds](clouds.md), lit by the same sun and moon.
 
 ## Fog that matches
 
