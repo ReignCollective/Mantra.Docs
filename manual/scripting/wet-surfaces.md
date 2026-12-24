@@ -29,10 +29,19 @@ Meshes, [custom shaders](../components/custom-shaders.md), [terrain](../componen
 - The ground gets wetter than walls, and undersides stay dry.
 - Leaves and grass get a little darker and shinier. They never hold puddles.
 
-Rooms inside an [Interior Volume](../components/interior-volume.md) stay dry, and so does what is deep under the building's
-porch or overhanging roof. A volume knows where the sky is open from how the light falls, so the edge between wet and dry
-is soft, about a meter wide, and a floor under a glass roof gets wet. Without a volume, things under a roof get wet like
-everything else.
+## What stays dry
+
+What is under a roof, a porch, a bridge or a table stays dry, with nothing to set up. The rain slants a little, so the wet
+reaches in a bit under an edge, farther the higher the edge is, and the foot of a wall gets wet while the part right under
+the eaves does not.
+
+- **Meshes that cast shadows** keep the rain off, up to about 45 meters from the camera. One with
+  [Cast Shadows](../components/mesh-renderer.md) off lets it through, and glass lets through as much as it is see-through.
+- **Moving things** such as characters, vehicles and swinging doors don't shelter the ground, but get wet or dry by where
+  they are. A door that stands still for half a second shelters again.
+- **Terrain** does not shelter what is under it. Put an Interior Volume in a cave or a tunnel.
+- **Rooms inside an [Interior Volume](../components/interior-volume.md)** stay dry at any distance, as their walls keep the
+  slanting rain out too. Give one to every building that players see from afar.
 
 ## Puddles
 
@@ -89,6 +98,21 @@ public class Shower : Component
 }
 ```
 
+### Rain that stops at roofs
+
+A [custom shader](../components/custom-shaders.md#helpers) for falling rain can ask how far down it falls at a place, so
+that no streak shows under a porch:
+
+```glsl
+void Surface(SurfaceInput i, inout SurfaceOutput o)
+{
+    o.alpha = i.worldPosition.y > RainStopsAt(i.worldPosition) ? 0.3 : 0.0;
+}
+```
+
+It gives the height of the highest thing standing there, or -1000000 where nothing is in the way, more than about 45 meters from
+the camera, and while the scene's Wetness, Puddles and Rain Ripples are all 0. Turn off Cast Shadows on the rain's own mesh.
+
 ### Keep one thing dry
 
 ```csharp
@@ -105,7 +129,8 @@ public class NeverWet : Component
 
 ## Good to know
 
-- It costs nothing while all three settings are 0.
+- It costs nothing while all three settings are 0. While one is above 0, each camera keeps a 16 MB picture of the roofs
+  around it.
 - Wet surfaces never give off light. A dark scene stays dark.
 - Damp surfaces are kept too rough for ray-traced reflections at Medium quality, so only the puddles cost rays.
 - Things seen in ray-traced reflections are darkened by the rain too, but their puddles do not show there.
