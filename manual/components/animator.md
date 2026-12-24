@@ -83,7 +83,7 @@ A model with animations or a skeleton gets an **Animator** on its root object wh
 | `ApplyRootMotion` | `bool` | `false` | Moves the object by the clips' extracted [root motion](root-motion-and-events.md#root-motion): through its Character Controller, else its Rigidbody, else its Transform. |
 | `Culling` | `AnimatorCulling` | `AlwaysAnimate` | `CullWhenOffscreen` stops posing the bones while no camera sees the character; time, states, events and root motion go on. See [Culling](root-motion-and-events.md#culling-off-screen-characters). |
 | `BothStatesFireEvents` | `bool` | `false` | During a crossfade, both states fire their clips' [events](root-motion-and-events.md#animation-events) (otherwise only the one that counts more). |
-| `IKTiming` | `IKTiming` | `Automatic` | When [Limb IK](limb-ik.md#when-it-runs), [Foot Placement](foot-placement.md) and [Look At](look-at.md) move the bones: right after the clips, or when a script calls `SolveIK` (`FromScript`). Called **Solve IK** in Properties, under Advanced. |
+| `IKTiming` | `IKTiming` | `Automatic` | When [Limb IK](limb-ik.md#when-it-runs), [Foot Placement](foot-placement.md), [Look At](look-at.md) and [Chain IK](chain-ik.md) move the bones: right after the clips, or when a script calls `SolveIK` (`FromScript`). Called **Solve IK** in Properties, under Advanced. |
 | `CurrentClip` | `AnimationClip?` | | The clip playing now. Read only. |
 | `IsPlaying` | `bool` | | Whether a clip is playing. A clip that does not loop still counts once it holds its last frame. Read only. |
 | `IsFinished` | `bool` | | True when the clip playing does not loop and has reached its end. Read only. |
@@ -98,7 +98,7 @@ A model with animations or a skeleton gets an **Animator** on its root object wh
 | `CrossFade(clip, duration, time = 0, layer = 0)` | Blends from what plays now to `clip` over `duration` seconds. Both play meanwhile, the new one weighing more and more. A crossfade that interrupts another starts from the pose on screen. |
 | `Stop()` | Stops. The objects keep the pose they are in. |
 | `GetBone(role, index = 0)` | The bone that plays a role in the character's [avatar](retargeting.md) (`"Left Hand"`, `"Head"`), or null when it has none. |
-| `SolveIK()` | Moves the bones by the character's [Limb IK](limb-ik.md#when-it-runs), [Foot Placement](foot-placement.md) and [Look At](look-at.md) components now, for `IKTiming.FromScript`. |
+| `SolveIK()` | Moves the bones by the character's [Limb IK](limb-ik.md#when-it-runs), [Foot Placement](foot-placement.md), [Look At](look-at.md) and [Chain IK](chain-ik.md) components now, for `IKTiming.FromScript`. |
 
 The members for parameters, layers and states are on the [Animator graphs](animator-graphs.md#scripting) page. Root motion and events (`DeltaPosition`, `DeltaRotation`, `IsCulled`, `EventFired`) are on the
 [Root motion and animation events](root-motion-and-events.md#scripting) page.
@@ -113,7 +113,7 @@ for each path under its own object; when an object was moved elsewhere, it looks
 under it. Objects the clip names but the model doesn't have are skipped. Clips play after every script's `Update`
 and before `LateUpdate`, so a `LateUpdate` can still adjust a bone the clip moved. To keep a hand or foot on
 something, use [Limb IK](limb-ik.md); to keep the feet on slopes and stairs, [Foot Placement](foot-placement.md); to turn
-the head to something, [Look At](look-at.md).
+the head to something, [Look At](look-at.md); to bend a tail, neck or spine to something, [Chain IK](chain-ik.md).
 
 An object that no clip moves keeps whatever you or your scripts give it.
 

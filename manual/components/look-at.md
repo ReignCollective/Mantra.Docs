@@ -119,8 +119,8 @@ There has to be an Animator on the object or above it, even when it plays no cli
 
 ## With other IK
 
-[Foot Placement](foot-placement.md) always comes first. Look At and [Limb IK](limb-ik.md) run in the order they have in
-Properties. The Animator's **Solve IK** setting decides [when they run](limb-ik.md#when-it-runs), the same as for Limb IK.
+[Foot Placement](foot-placement.md) always comes first. Look At, [Limb IK](limb-ik.md) and [Chain IK](chain-ik.md) run in the
+order they have in Properties. The Animator's **Solve IK** setting decides [when they run](limb-ik.md#when-it-runs), the same as for Limb IK.
 
 To try it on a character without making a scene, use the
 [Animator Preview](animator-graphs.md#trying-hands-feet-and-looking).

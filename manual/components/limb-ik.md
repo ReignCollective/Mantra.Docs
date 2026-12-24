@@ -99,7 +99,7 @@ the left arm with that object as its target keeps the hand there through every a
 When the right arm has a Limb IK too, put it **above** the left one. They run in order, from the top of Properties down
 and then on to child objects, and a target on the character moves with whatever has been bent before it. So the
 left hand stays on the weapon in the same frame. [Foot Placement](foot-placement.md) always
-comes before all of them, and [Look At](look-at.md) takes its turn in the same order.
+comes before all of them, and [Look At](look-at.md) and [Chain IK](chain-ik.md) take their turns in the same order.
 
 ## When it runs
 
