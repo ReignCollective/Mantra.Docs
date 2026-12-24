@@ -166,7 +166,7 @@ Raise **Cover** under **Clouds** for a sky with [clouds](clouds.md), lit by the 
 ## Fog that matches
 
 Give [simple fog](fog.md#fog-in-the-skys-color) its color from the sky, and far hills melt into the sunset and go dark
-at night.
+at night. The same fog can also lie as [mist in the valleys](fog.md#from-haze-to-mist) in the morning.
 
 ## Baked light
 
