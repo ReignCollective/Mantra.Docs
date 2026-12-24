@@ -11,8 +11,8 @@ below your project's Assets folder, in one folder per kind.
 | Shader Graphs | Rust Graph, Dissolve Graph, Hologram Graph, Waving Flag Graph, Force Field Graph, and Toon Graph and Comic Graph, which [light themselves](../components/shader-graphs.md#lighting-the-surface-yourself), and the subgraphs Rust Mask, Moss on Top, Scrolling Lines, Toon Lighting and Comic Ink: sample [shader graphs](../components/shader-graphs.md#built-in-sample-graphs) |
 | Terrain Surfaces | Lawn Grass, Meadow Grass, Rock, Dirt, Snow |
 | Decals | Asphalt Crack, Asphalt Patch, Pothole, Oil Stain, Worn Road Line, Fallen Leaves: materials for [decals](../components/decals.md#built-in-decals) on roads and worn places. Their pictures are made by the engine, so they can't be copied |
-| Skies | Default Sky |
-| Textures | Soft Dot, Smoke, Spark, Ring (particles), Water Ripples, Water Foam, Water Caustics |
+| Skies | Default Sky, and Atmosphere, which [follows the sun](../scripting/sky.md) from day to night |
+| Textures | Soft Dot, Smoke, Spark, Ring (particles), Water Ripples, Water Foam, Water Caustics, Moon |
 | Audio Clips | Tone, Noise, Blip, Music, Birds |
 | Acoustic Materials | Generic, Brick, Concrete, Ceramic Tile, Gravel, Carpet, Glass, Plaster, Wood, Metal, Rock, Foliage, Fabric, Water |
 | Characters | [The Mannequin](../components/mannequin.md): its model, Mannequin Avatar, and the clips Mannequin Idle, Walk, Run, Jump, Wave, Sit and T-Pose |
