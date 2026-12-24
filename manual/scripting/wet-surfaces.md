@@ -39,6 +39,8 @@ the eaves does not.
   [Cast Shadows](../components/mesh-renderer.md) off lets it through, and glass lets through as much as it is see-through.
 - **Moving things** such as characters, vehicles and swinging doors don't shelter the ground, but get wet or dry by where
   they are. A door that stands still for half a second shelters again.
+- **Painted trees** keep about half of the rain off the ground under their crown, if their
+  [layer](../components/foliage.md) casts shadows.
 - **Terrain** does not shelter what is under it. Put an Interior Volume in a cave or a tunnel.
 - **Rooms inside an [Interior Volume](../components/interior-volume.md)** stay dry at any distance, as their walls keep the
   slanting rain out too. Give one to every building that players see from afar.
@@ -46,7 +48,8 @@ the eaves does not.
 ## Puddles
 
 Puddles gather on ground that is level or nearly so, always in the same places, and grow and shrink from their edges as
-**Puddles** changes. On a slope of more than about 10 degrees there are none. Bumps in a normal map, such as pebbles, stick
+**Puddles** changes. On terrain they fill hollows first, such as a sunken path, and leave mounds dry: a few centimeters are
+enough. On a slope of more than about 10 degrees there are none. Bumps in a normal map, such as pebbles, stick
 out of the water, and the ground right around a puddle is wet even when **Wetness** is 0. Far from the camera there are
 fewer of them, so a wide plain does not turn into a lake.
 
