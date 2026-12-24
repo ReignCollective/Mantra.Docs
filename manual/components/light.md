@@ -52,9 +52,50 @@ Point and spot light falls off with the inverse square of the distance, and is w
 | `SourceSize` | `float` | `0.5` | How big the light is, which sets how soft `Soft` shadows get: the diameter in degrees as seen from the scene for a directional light (the sun is about 0.5), the radius in meters for point and spot lights. 0 to 20. |
 | `ShadowDistance` | `float` | `100` | Directional: how far from the camera the light's shadows reach, in meters. 10 to 1000. Past it nothing is shadowed from this light. |
 | `FogIntensity` | `float` | `1` | How strongly the light lights the scene's [lit fog](../scripting/fog.md#lit-fog): 1 is physical, 0 leaves the fog alone (the light still lights surfaces), above 1 strengthens its glow and light shafts. Never negative. |
+| `Cookie` | texture | none | A picture the light shines through, multiplied into its light: see [Light cookies](#light-cookies). In a script it is the asset's path, such as `"Textures/Beam.png"`, or a built-in such as `BuiltinCookies.Flashlight`; `""` for none. |
+| `CookieSize` | `float` | `10` | Directional, with a cookie: how many meters one copy of the picture covers. At least 0.01. |
 
 Values that cannot be right are kept in range by the setters: a negative intensity becomes 0, an inner angle is
 clamped, and so on.
+
+## Light cookies
+
+A light cookie is a picture the light shines through, like a slide in a projector: the rings of a flashlight, the bars
+of a window, the shade of leaves. Pick a texture in the light's **Cookie** slot. White lets all of the light through,
+black and see-through parts let none through, and colors tint it. A cookie only takes light away, so a mostly dark
+one may need a higher `Intensity`.
+
+How the picture lies depends on the light's type:
+
+- **Spot**: stretched across the whole cone (**Outer Angle**), upright as seen from the light. The cone is round, so the
+  picture's corners are cut off. The cone still fades from **Inner Angle** to **Outer Angle** on top of the picture. To
+  let the picture shape the beam's edge, set Inner Angle close to Outer Angle.
+- **Point**: wrapped all the way around the light, like a sky picture. It should be twice as wide as it is tall. Its
+  middle shines along the light's +Z axis, so turning the light turns the pattern.
+- **Directional**: repeated over the world, one copy every **Cookie Size** meters. The pattern hangs from the light's
+  position, so moving the light sideways moves it over the ground, as drifting clouds do. Set the texture's **Wrap** to
+  Clamp to project it once.
+
+Cookies work together with shadows, [Toon shading](toon-shading.md) and [Lit fog](../scripting/fog.md#lit-fog), where a
+lamp's beam takes the picture's shape and colors. A directional light's cookie shows in the fog when the fog's **Light
+Shafts** is on, as light and dark without its colors. [Baked lighting](probes.md) sees cookies too, as they were when
+baked.
+
+These come with Mantra, in the Assets panel's [built-in assets](../editor/built-in-assets.md) under **Light Cookies**:
+
+| Cookie | In a script | Made for |
+| --- | --- | --- |
+| Flashlight | `BuiltinCookies.Flashlight` | Spot: a hot middle and the faint rings of a reflector |
+| Window | `BuiltinCookies.Window` | Spot: the panes of a window |
+| Blinds | `BuiltinCookies.Blinds` | Spot: slats |
+| Leaves | `BuiltinCookies.Leaves` | Directional or spot: light through a tree |
+| Clouds | `BuiltinCookies.Clouds` | Directional: soft cloud shadows, with a large Cookie Size |
+| Lantern | `BuiltinCookies.Lantern` | Point: the frame of a lantern |
+
+A [render texture](render-textures.md) works as a cookie as well, so a spot light can be a film projector.
+
+**Debug > New Light Cookies Test** opens a room lit by a flashlight, a window and a lantern (`cookies` in the
+[test scenes](../tools/test-scenes.md)).
 
 ## Notes
 
@@ -203,9 +244,10 @@ public class Flashlight : Component
             return;
 
         _light.Type = LightType.Spot;
-        _light.InnerAngle = 20f;
+        _light.InnerAngle = 36f;     // close to the outer angle: the cookie draws the beam's edge
         _light.OuterAngle = 40f;
         _light.Range = 25f;
+        _light.Cookie = BuiltinCookies.Flashlight;
         _light.Shadows = LightShadows.Soft;
         _light.SourceSize = 0.05f;   // a small bulb: crisp shadows
     }
@@ -224,6 +266,41 @@ public class Flashlight : Component
         // Dims as the battery gets low (below 20%).
         float strength = Math.Clamp(Battery / 0.2f, 0f, 1f);
         _light.Intensity = _on ? FullCandela * strength : 0f;
+    }
+}
+```
+
+### Drifting cloud shadows
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Moves a directional light sideways, so the cloud shadows of its cookie drift over the ground.
+// Put it on the sun.
+public class DriftingClouds : Component
+{
+    public float Speed { get; set; } = 3f;            // meters per second
+    public float CloudSize { get; set; } = 200f;      // meters covered by one copy of the picture
+
+    private Vector3 _home;
+    private float _moved;
+
+    protected override void Awake()
+    {
+        _home = Transform.LocalPosition;
+        if (GameObject.GetComponent<Light>() is not { } sun)
+            return;
+
+        sun.Cookie = BuiltinCookies.Clouds;
+        sun.CookieSize = CloudSize;
+    }
+
+    protected override void Update()
+    {
+        // The picture repeats every CloudSize meters, so starting over there does not show.
+        _moved = (_moved + Speed * Time.DeltaTime) % CloudSize;
+        Transform.LocalPosition = _home + Vector3.Transform(Vector3.UnitX, Transform.LocalRotation) * _moved;
     }
 }
 ```

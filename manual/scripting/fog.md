@@ -131,6 +131,10 @@ too thick (around `0.01` to `0.05`).
 Shafts reach as far as the sun's shadows do, and no further than **Volume Distance**. Beyond that the sun lights the
 fog evenly. The light's **Shadows** must be on; with it off the fog is lit evenly, as with Light Shafts off.
 
+A light's [cookie](../components/light.md#light-cookies) shapes its light in the fog too: a flashlight's beam takes the
+picture's shape and colors, and the sun falls through a leaves cookie in shafts, even with its Shadows off. The sun's
+cookie needs Light Shafts on, and only darkens the fog, without coloring it.
+
 ### Patchy fog
 
 **Noise** breaks the fog into banks and gaps that drift with the **Wind**. The fog keeps the same thickness on
