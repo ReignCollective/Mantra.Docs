@@ -96,6 +96,12 @@ goes up on the way up a hill.
 For anything else, set **Selection** to **Custom** and add each foot bone to the list. An Animator is needed even when no
 clip plays.
 
+## Without physics
+
+Where there are no colliders, such as on a character screen, a script can give the feet a flat or sloping ground with
+`GroundPlane`: `feet.GroundPlane = new Plane(Vector3.UnitY, 0f)` is a level floor at height 0. Set it to null to go back
+to colliders.
+
 ## With other IK
 
 Foot Placement always comes before [Limb IK](limb-ik.md), wherever it is in Properties, because lowering the hips moves

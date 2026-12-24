@@ -145,6 +145,20 @@ the graph's preview model (set **Preview Model** with nothing selected in the La
 model of the first clip it finds). Its column has a row for each parameter, so you can drag Speed or set a trigger
 and see the graph move. Edits to the graph take effect in the preview at once.
 
+### Trying hands, feet and looking
+
+Under **Inverse Kinematics** in the same column you can try out what [Limb IK](limb-ik.md), [Look At](look-at.md) and
+[Foot Placement](foot-placement.md) do on top of the graph's animation:
+
+- **Hands** and **Feet** give a hand or foot a yellow dot to reach for, and **Look** gives the head one. Drag the dots in
+  the view. Dragging anywhere else still turns the view.
+- **Floor** shows a floor that the feet stand on, and **Slope** tilts it.
+
+This is only for trying: nothing is saved, and your characters need the components themselves. The model needs an
+[avatar](retargeting.md).
+
+### In Play mode
+
 In Play mode, the Graph panel follows the selected object's Animator: the playing state glows, with a bar for how far
 its clip has got, and the transition blending now pulses. Click **Watching** on the toolbar to pick another
 Animator that plays the graph. Properties shows each layer's state and the Animator's parameters while the game plays, and you can
