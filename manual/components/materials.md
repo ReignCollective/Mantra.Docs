@@ -57,6 +57,16 @@ For Opaque and Masked materials, the Transparency section has **Fade Edges Into 
 fades out where its corners say so, such as along a [Spline Mesh's Edge Fade](spline-mesh.md#soft-edges), so the
 ground under it shows through. Meshes without fades look the same with it on.
 
+### Rain
+
+Lit materials get wet with the scene's [Wetness and Puddles](../scripting/wet-surfaces.md): rough ones a lot, metal and
+gloss paint hardly at all.
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| **Gets Wet** | 1 | How much of the scene's Wetness and Puddles shows on this material. 0 never gets wet. |
+| **Puddles** | 1 | How much of its level parts puddles may cover. Lower it for grass and gravel, and set it to 0 for table tops. (Opaque and Masked only.) |
+
 ### Light through cloth and leaves
 
 Curtains, paper, lampshades and leaves are not see-through, but light comes through them. For Opaque and Masked
