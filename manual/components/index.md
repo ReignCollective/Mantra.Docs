@@ -23,6 +23,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Blend shapes](blend-shapes.md) | Other shapes of a mesh, mixed by weight: smiles, blinks, dents. |
 | [Sprite animation](sprite-animation.md) | Flipbook clips for 2D: a sprite's frames from a sheet, played by the Animator on its own or in an Animator graph. |
 | [Avatars and retargeting](retargeting.md) | Playing a clip made for one character on another with a different skeleton. |
+| [Foot Placement](foot-placement.md) | Puts a character's feet on the ground that is there: slopes, stairs and rough terrain. |
 | [Limb IK](limb-ik.md) | Puts a hand or foot exactly on a target while the animation plays: both hands on a weapon, a hand on a door handle. |
 | [The Mannequin](mannequin.md) | The built-in jointed figure, ready to animate: a stand-in player or crowd. |
 | [Materials and textures](materials.md) | What surfaces are made of: lit or unlit, tiling, presets; texture formats (PNG, JPEG, TGA, BMP) and their wrap and filter settings. |
