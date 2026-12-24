@@ -225,9 +225,35 @@ settings. They are saved in the texture's `.meta` file (beside its ID), and ever
 | **Filter** | Smooth | **Smooth** blends between pixels and between sizes. **Pixelated** keeps crisp square pixels up close and still smooths far away so it doesn't shimmer: pixel art on 3D surfaces. **Pixelated Sharp** keeps square pixels at every distance and makes no smaller copies (mipmaps). |
 | **Color Space** | Auto (by use) | **Auto**: base and emissive maps, UI images and particle textures are colors (sRGB); normal, metal/rough and occlusion maps are data. **Color** or **Data** override it for a texture that is used where Auto guesses wrong, such as a mask in a base map. UI images always draw their pixels as they are. |
 | **Max Size** | Full | The largest width or height to load: a bigger image is shrunk by halves (keeping its shape) when it loads, saving memory for big source images. The file is not changed. |
+| **Compression** | Auto (by use) | How the texture is kept in graphics memory: see [Compression](#compression). |
 
 The settings belong to the texture, so every material that uses it gets the same wrap and filter. For one texture with
 two different settings, make a copy of the file.
+
+### Compression
+
+Textures are compressed in graphics memory, where the graphics card reads them without unpacking them first. A
+4096 x 4096 texture takes 85 MB uncompressed and 21 MB with High Quality, and takes less work to read. The picture file
+itself never changes.
+
+| Compression | Memory | Use it for |
+| --- | --- | --- |
+| **Auto (by use)** | | The default. Normal Map where a material uses the texture as its normal map, High Quality everywhere else. UI images, textures with a Pixelated filter and pictures smaller than 128 x 128 pixels stay uncompressed. |
+| **None** | all of it | Every pixel exactly as in the file. For lookup tables, or a texture where you can see a difference. |
+| **High Quality (BC7)** | a quarter | Nearly everything, with or without alpha. Hard to tell from the original. |
+| **Small (BC1, BC3)** | an eighth, or a quarter with alpha | Many textures seen from afar or in passing. Soft gradients can show bands and small blocks. |
+| **Normal Map (BC5)** | a quarter | Normal maps only. It keeps the red and green channels very precisely and works blue out from them. |
+| **Grayscale (BC4)** | an eighth | Masks and height maps. Only the red channel is kept, and shown as gray. A texture read as colors (a base or emissive map) uses Small instead. |
+
+In the editor a new texture shows at once, uncompressed. Mantra then compresses it in the background, with **Compressing
+textures** in the status bar, and swaps it in when it is done. The result is kept in the project's `Library` folder, so
+this happens once per texture, and again when its file or its settings change. The texture's Properties show what it takes
+before and after.
+
+A normal map that a [custom shader](custom-shaders.md) reads through a texture property of its own counts as any other
+texture there. Give it **Normal Map** yourself, and read it with `UnpackNormal`.
+
+[Game builds](../editor/building.md) ship textures already compressed.
 
 ## Examples
 

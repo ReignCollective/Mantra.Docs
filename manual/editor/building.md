@@ -116,6 +116,9 @@ Test scenes and assets nothing uses stay out.
   spend when a scene with that sky loads. Builds keep the results in the project's `Library` and only work them out
   again when the sky image changes. The editor keeps the same in `Library/ImportCache`, so playing in the editor
   doesn't work them out every time either.
+- Textures go in [compressed](../components/materials.md#compression), as their settings say, in a file beside each one
+  such as `Crate.png.color.texture`. The picture itself is left out when only materials use it; a texture that a scene or a
+  prefab names, or that no material uses, keeps its picture too. Builds use what the editor has already compressed.
 - [Custom shaders](../components/custom-shaders.md) go in already compiled, in a `.shader.spirv` file beside each
   one (about 300 KB each), with the ray-traced reflection passes in `Data/Library/ShaderCache`; the `.shader` code
   isn't shipped. The engine's own sample shaders go in the same way, in `Data/Library/BuiltinCache/Shaders`, but only
@@ -370,6 +373,6 @@ Mantra is built on the BRUTAL game development framework, whose license asks eve
 
 ## Coming later
 
-- Smaller builds that load faster: compressed textures, and an **Optimized** build that leaves out the parts of .NET
-  and the engine that your game doesn't use. An Optimized build takes longer to make, so normal builds stay quick.
+- Smaller builds that load faster: an **Optimized** build that leaves out the parts of .NET and the engine that your
+  game doesn't use. An Optimized build takes longer to make, so normal builds stay quick.
 - macOS.
