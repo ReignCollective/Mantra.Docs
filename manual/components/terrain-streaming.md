@@ -111,8 +111,10 @@ Saving a terrain you opened from its file writes **only what changed**: the edit
 end, so a save that's cut short (a crash, a power cut) leaves the terrain as it was. Once more than half of the file is
 old copies of tiles, the next save writes it afresh.
 
-That makes saving quick, but it is still one file: Git LFS stores a whole new copy each time a commit changes it. Changing
-only foliage settings [doesn't touch it](foliage.md#how-foliage-is-stored).
+That makes saving quick, but it is still one file: Git LFS stores a whole new copy each time a commit changes it. For a big
+terrain in version control, [save it in blocks](terrain.md#saving-in-blocks): many small files, of which an edit changes
+only the ones it touches. It streams the same. Changing only foliage settings
+[doesn't touch the ground's files](foliage.md#how-foliage-is-stored) either way.
 
 Terrain files also keep **coarse copies** of the terrain: every 2nd sample of 2 x 2 tiles, every 4th of 4 x 4 tiles, and
 so on, up to a handful of copies that cover the whole map. They add about a third to the file, and far
