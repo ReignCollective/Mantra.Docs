@@ -25,6 +25,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Avatars and retargeting](retargeting.md) | Playing a clip made for one character on another with a different skeleton. |
 | [Foot Placement](foot-placement.md) | Puts a character's feet on the ground that is there: slopes, stairs and rough terrain. |
 | [Limb IK](limb-ik.md) | Puts a hand or foot exactly on a target while the animation plays: both hands on a weapon, a hand on a door handle. |
+| [Look At](look-at.md) | Turns a head and eyes, or the whole upper body, to something: people who watch the player, aiming a weapon, turrets. |
 | [The Mannequin](mannequin.md) | The built-in jointed figure, ready to animate: a stand-in player or crowd. |
 | [Materials and textures](materials.md) | What surfaces are made of: lit or unlit, tiling, presets; texture formats (PNG, JPEG, TGA, BMP) and their wrap and filter settings. |
 | [Transparent materials](transparency.md) | Glass, holograms and objects that fade out, with refraction and frosted glass. |
