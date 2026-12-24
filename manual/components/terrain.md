@@ -70,7 +70,8 @@ The rest of the component is grouped in foldouts:
   1 fades all the way from the middle for gentle hills. It is 0.7 to start.
 - Every stroke is one step of Edit > Undo, however long it was.
 - Sculpting is off while the game plays; stop first.
-- Saving the scene also writes every terrain changed since, to its own `.terrain` file.
+- Saving the scene also writes every terrain changed since, to its own `.terrain` file (and its
+  [foliage settings](foliage.md#how-foliage-is-stored) to the small `.meta` file beside it).
 
 ### Erosion
 
@@ -207,7 +208,8 @@ Each sample also holds:
 - **a hole flag**: a square with any open corner is open. Nothing is drawn there and nothing collides with it, so a
   hole is the entrance to a cave or a tunnel built from ordinary meshes below.
 
-The file also holds the terrain's [foliage](foliage.md): grass density and placed objects, per tile.
+The file also holds the terrain's [foliage](foliage.md): grass density and placed objects, per tile. The foliage layers'
+settings are in the `.meta` file beside it (see [How foliage is stored](foliage.md#how-foliage-is-stored)).
 
 A big terrain file **streams**: only the tiles around players, cameras and moving things are in memory and solid, and
 the rest is read from the file as they travel. See [Big terrains (streaming)](terrain-streaming.md).
@@ -400,7 +402,7 @@ meters from its first sample.
 | `TryGetHeight(float x, float z, out float height)` | The height at a point; false off the terrain or over a hole. |
 | `GetNormal(float x, float z)`, `IsHole(float x, float z)` | The surface direction, and whether a point is open. |
 | `Raycast(Ray ray, float maxDistance, out float distance)` | The first hit along a ray, in the terrain's space. |
-| `Save(string path)`, `Load(string path)` | Writes and reads `.terrain` files (compressed). |
+| `Save(string path)`, `Load(string path)` | Writes and reads `.terrain` files (compressed), with the foliage layers' settings in the `.meta` file beside them. |
 
 Read, change and write back a whole area in one go with `GetHeights` and `SetHeights`. This script digs a round pond
 wherever it is placed on a terrain:

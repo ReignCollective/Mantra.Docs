@@ -1,8 +1,8 @@
 # Foliage: grass and trees on a terrain
 
 A terrain can carry **foliage**: grass that covers the ground in its thousands, and objects such as trees, bushes and
-rocks placed one by one. You paint both onto the ground with the Foliage tool, and they stay with the terrain: saved in
-its `.terrain` file, standing on the ground wherever you sculpt it later, and gone where you cut a hole.
+rocks placed one by one. You paint both onto the ground with the Foliage tool, and they stay with the terrain: saved
+beside its ground, standing on it wherever you sculpt it later, and gone where you cut a hole.
 
 Foliage is grouped in **layers**. Each layer is either:
 
@@ -235,6 +235,21 @@ In the terrain's file, per tile:
 - each grass layer's **density**, one byte per square of ground (0 none, 255 full), only for tiles that have any;
 - each **object**: where it stands on the tile, its size, its turn, its layer and which of the layer's prefabs it is
   (16 bytes). Its height comes from the ground when it is drawn.
+
+The **layers' settings** (their prefabs, density, colors, distances, shadows and so on) are in the terrain's `.meta`
+file, a small text file beside it that also holds its ID:
+
+- Changing a setting, or adding a layer, writes only that small file. The `.terrain` file, which can be hundreds of MB,
+  stays exactly as it was, so version control such as Git LFS doesn't store another copy of it. Painting, sculpting and
+  removing a layer that has something painted do change the `.terrain` file.
+- Commit both files, and keep them together when you move the terrain outside the editor.
+- The `.terrain` file has a copy of the settings from the last time it was written itself. That copy is used when the
+  `.meta` file has no settings (a terrain from before they were kept there), and when something else has replaced the
+  `.terrain` file with settings of its own since.
+- If two people change settings at once, version control may leave a merge conflict in the `.meta` file. The Console says
+  so when the terrain loads, and Mantra doesn't write over the file until you have sorted it out.
+- A script or tool should save straight to the terrain's own path. Saving under another name and moving the file into
+  place works, but writes the whole terrain again.
 
 [Terrain Modifiers](terrain-modifiers.md#trees-and-grass) can hide objects and thin grass where they reach, without
 changing what is stored: turn the modifier off and everything is back.
