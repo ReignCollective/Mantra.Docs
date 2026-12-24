@@ -4,8 +4,8 @@ The [Atmosphere sky](sky.md) can have clouds, from a few white ones on a summer 
 They are lit by the sun and the moon: white at noon, red at sunset, silver around a full moon and black on a night
 without one. They cover the sun, the moon and the stars as they pass.
 
-The light on the ground goes with them. The scene dims as a cloud passes in front of the sun, loses its shadows
-under a closed sky, and the ambient light, the reflections and [fog in the sky's color](fog.md#fog-in-the-skys-color)
+The light on the ground goes with them. Their soft shadows drift over the land, a closed sky leaves no sharp shadows,
+and the ambient light, the reflections and [fog in the sky's color](fog.md#fog-in-the-skys-color)
 turn grey with the sky.
 
 ## Turning them on
@@ -28,7 +28,7 @@ every frame.
 | Drift X, Drift Z | `CloudDrift` | `(8, 0)` | How fast they move along the world's X and Z while playing, in meters per second. |
 | Offset X, Offset Z | `CloudOffset` | `(0, 0)` | How far they have moved, in meters. Another number is another part of the sky. |
 | Age | `CloudAge` | `0` | How long they have been changing shape, in seconds. Clouds build up in one place and melt away in another. |
-| Shade Light | `CloudsShadeLight` | on | The scene's directional lights dim as clouds pass in front of them. |
+| Shade Light | `CloudsShadeLight` | on | The clouds throw soft shadows from the scene's directional lights. |
 
 While playing, the engine moves `CloudOffset` and `CloudAge` along at the start of every frame.
 
@@ -103,8 +103,16 @@ It works on a server without a graphics card and gives every player the same ans
 float sun = sky.CloudsLetThrough(Scene.World.Origin.ToAbsolute(Transform.Position), sky.SunDirection);
 ```
 
-The engine already dims directional lights this way, at the camera's place. A script that wants to do it itself
-turns `CloudsShadeLight` off and multiplies the light's intensity by this number.
+The clouds' shadows are made from the same numbers: a place where this returns 0.3 gets 0.3 of the sunlight. A script that
+wants to dim the light itself turns `CloudsShadeLight` off and multiplies the light's intensity by this number.
+
+## Shadows on the ground
+
+Every place is shaded by the cloud between it and the light, so shadows cross the land with the wind, lie further from
+their clouds as the sun sinks and show on far hills. They are a few hundred meters soft at the edge and follow the weather,
+not every wisp of a cloud. They cost one look at a small picture for each light, and are the same with every quality.
+
+[Fog](fog.md) and light through [water](../components/water.md) dim evenly instead, by the light at the camera.
 
 ## Quality
 
