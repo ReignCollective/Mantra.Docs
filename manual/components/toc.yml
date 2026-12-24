@@ -26,6 +26,8 @@
   href: sprite-animation.md
 - name: Avatars and retargeting
   href: retargeting.md
+- name: Limb IK
+  href: limb-ik.md
 - name: The Mannequin
   href: mannequin.md
 - name: Materials and textures
