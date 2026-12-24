@@ -17,6 +17,8 @@ There are two kinds of fog, chosen with **Mode**:
   spot light, lets sunlight fall through it in shafts between trees and through windows, brightens toward the sun,
   drifts in patches if you want, and goes dark at night.
 
+Both can [thin out with height](#height-fog), so mist lies in the valleys and the hilltops stay clear.
+
 ## Simple fog
 
 | Setting | Property | Default | What it does |
@@ -26,7 +28,9 @@ There are two kinds of fog, chosen with **Mode**:
 | Color | `Color` | light grey-blue | The fog's color, as it is drawn (linear RGB). |
 | Color From | `ColorSource` | `Color` | `FogColorSource.Color` draws the Color as it is. `FogColorSource.Sky` takes the sky's color, tinted by Color ([below](#fog-in-the-skys-color)). |
 | Falloff | `Falloff` | `Exponential` | How the fog thickens with distance (below). |
-| Density | `Density` | `0.01` | How quickly exponential fog closes in, per meter. |
+| Density | `Density` | `0.01` | How quickly exponential fog closes in, per meter, at the base height. |
+| Height Falloff | `HeightFalloff` | `0` | How quickly the fog thins out going up, per meter ([height fog](#height-fog)). 0 is the same everywhere. |
+| Base Height | `BaseHeight` | `0` | The world height, in meters, where the fog is exactly as thick as set. Shown when Height Falloff is above 0. |
 | Start Distance | `StartDistance` | `0` | No fog closer to the camera than this, in meters. |
 | End Distance | `EndDistance` | `300` | Linear fog: where the fog is complete, in meters. |
 | Max Opacity | `MaxOpacity` | `1` | The most the fog can hide, 0 to 1. Below 1, even the far distance and the sky show faintly through it. |
@@ -52,6 +56,9 @@ This also matters when the camera is high up over a terrain: past the terrain's 
 the sky, which is dark ground in the built-in sky. Horizon Fade covers that band in fog. Lit fog does the same with
 its **Height Falloff**.
 
+Simple fog can have both. Horizon Fade then takes care of the horizon, and the sky above it is hidden only by the fog
+that really lies in front of it: a camera down in the mist sees no sky, one on a hilltop sees all of it.
+
 The three falloffs, for a distance *d* past the start distance:
 
 | `FogFalloff` | How much it hides | Looks like |
@@ -62,6 +69,33 @@ The three falloffs, for a distance *d* past the start distance:
 
 Because simple fog is drawn as its color, a scene that should stay absolutely dark needs black simple fog. The Scene
 Lighting panel's darkness check lists simple fog that is not black as a source of light.
+
+## Height fog
+
+With **Height Falloff** above 0, fog of either kind is thickest low down and thins out going up: valleys fill with
+mist, hill tops poke out of it, and the sky overhead stays clear while the horizon fades away. The density halves
+every `0.69 / HeightFalloff` meters of height: a falloff of `0.05` halves it every 14 m, `0.005` every 140 m. Put
+**Base Height** at the valley floor or the water level. Below it the fog keeps getting thicker.
+
+With a falloff of 0 the fog is the same everywhere, so the whole sky is fogged too. To keep the sky clear, give simple
+fog a [Horizon Fade](#fog-only-at-the-horizon), or turn **Fog Background** off.
+
+Linear fog thins out as well: End Distance is where it is complete at the base height, and higher up it takes longer.
+
+### From haze to mist
+
+A scene has one fog, and simple fog in the sky's color can be both the haze of a clear day and the mist of a cold
+morning. These are good places to start, with **Color From** set to **Sky**, a white **Color**, **Fog Background** on
+and a **Horizon Fade** of about 4:
+
+| | Density | Height Falloff | Looks like |
+| --- | --- | --- | --- |
+| Clear day | `0.0001` to `0.0008` | `0` | Far hills turn pale and melt into the sky. |
+| Morning mist | `0.01` to `0.02` | `0.03` to `0.05` | The valley floor disappears, trees fade within a hundred meters, hilltops stand clear. |
+
+To go smoothly from one to the other, change the falloff evenly and the density by equal factors, as in the
+[weather example](#morning-mist-that-burns-off) below. Then the fog at every height goes straight from the one to the
+other. Changing the density evenly instead makes the fog swell up the hills halfway before it settles.
 
 ## Lit fog
 
@@ -84,7 +118,7 @@ absolutely dark.
 | Color | `Color` | light grey-blue | How much light the fog scatters, per channel (linear RGB). White scatters all of it. |
 | Intensity | `Intensity` | `1` | Multiplies the light the fog scatters. 1 is physically right; raise it for bright, milky fog. |
 | Density | `Density` | `0.01` | How thick the fog is, per meter, at the base height. See the table below. |
-| Height Falloff | `HeightFalloff` | `0` | How quickly the fog thins out going up (and thickens going down), per meter. 0 is the same everywhere. |
+| Height Falloff | `HeightFalloff` | `0` | How quickly the fog thins out going up (and thickens going down), per meter ([height fog](#height-fog)). 0 is the same everywhere. |
 | Base Height | `BaseHeight` | `0` | The world height, in meters, where the fog has exactly its Density. Shown when Height Falloff is above 0. |
 | Start Distance | `StartDistance` | `0` | No fog closer to the camera than this, in meters. |
 | Max Opacity | `MaxOpacity` | `1` | The most the fog can hide, 0 to 1. |
@@ -110,16 +144,6 @@ hides `1 - e^(-Density × d)` of what is behind it:
 | `0.01` | 100 m | 300 m | Mist |
 | `0.05` | 20 m | 60 m | Thick fog |
 | `0.2` | 5 m | 15 m | Smoke, or a horror game's "can't see your hand" fog |
-
-### Height fog
-
-With **Height Falloff** above 0, lit fog is thickest low down and thins out going up: valleys fill with mist, hill
-tops poke out of it, and the sky overhead stays clear while the horizon fades away. The density halves every
-`0.69 / HeightFalloff` meters of height: a falloff of `0.05` halves it every 14 m, `0.005` every 140 m. Put
-**Base Height** at the valley floor or the water level.
-
-With a falloff of 0 the fog is the same everywhere, so the whole sky is fogged too (or turn **Fog Background** off
-to keep the sky clear).
 
 ### Light shafts
 
@@ -180,8 +204,8 @@ fog.EndDistance = 150f;
 
 | Member of `FogSettings` | What it is |
 | --- | --- |
-| `Enabled`, `Mode`, `Color`, `ColorSource`, `Falloff`, `Density`, `StartDistance`, `EndDistance`, `MaxOpacity`, `FogBackground`, `HorizonFade` | The simple fog settings above (lit fog uses all but `ColorSource`, `Falloff`, `EndDistance` and `HorizonFade`). |
-| `Intensity`, `HeightFalloff`, `BaseHeight`, `LightGlow`, `LocalLights`, `LightShafts`, `Noise`, `NoiseSize`, `Wind`, `VolumeDistance` | The lit fog settings above. |
+| `Enabled`, `Mode`, `Color`, `ColorSource`, `Falloff`, `Density`, `HeightFalloff`, `BaseHeight`, `StartDistance`, `EndDistance`, `MaxOpacity`, `FogBackground`, `HorizonFade` | The simple fog settings above (lit fog uses all but `ColorSource`, `Falloff`, `EndDistance` and `HorizonFade`). |
+| `Intensity`, `LightGlow`, `LocalLights`, `LightShafts`, `Noise`, `NoiseSize`, `Wind`, `VolumeDistance` | The lit fog settings above. |
 | `IsVisible` | True when the fog is enabled and can be seen. |
 | `GivesLight` | True for simple fog that shows and is not black (it adds its color to the image). |
 | `Transmittance(from, to)` | How much of what is at `to` shows through the fog seen from `from`, 0 to 1. 1 when the fog is off. Useful for gameplay: whether an enemy is hidden in the fog. It works out the smooth fog, without Noise. |
@@ -224,6 +248,49 @@ public class FogBank : Component
         // Move the density toward the target smoothly, the same speed at any frame rate.
         float t = 1f - MathF.Exp(-Time.DeltaTime * 3f / Seconds);
         fog.Density += (_target - fog.Density) * t;
+    }
+}
+```
+
+### Morning mist that burns off
+
+One fog that starts the day as mist in the valleys and clears to a light haze. Set **Mist** from your weather or time
+of day: 1 is the mist, 0 the clear day, and anything between looks right too. Put it on any object in a scene with a sky.
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+public class MorningMist : Component
+{
+    [Range(0f, 1f)] public float Mist = 1f;
+    public float SecondsToClear = 120f;
+    public float ValleyFloor = 0f;
+
+    public float HazeDensity = 0.0003f;
+    public float MistDensity = 0.015f;
+    public float MistFalloff = 0.04f;
+
+    protected override void Start()
+    {
+        FogSettings fog = Scene.World.ActiveScene!.Settings.Fog;
+        fog.Enabled = true;
+        fog.Mode = FogMode.Simple;
+        fog.Falloff = FogFalloff.Exponential;
+        fog.ColorSource = FogColorSource.Sky;
+        fog.Color = Vector3.One;
+        fog.FogBackground = true;
+        fog.HorizonFade = 4f;
+        fog.BaseHeight = ValleyFloor;
+    }
+
+    protected override void Update()
+    {
+        Mist = MathF.Max(Mist - Time.DeltaTime / SecondsToClear, 0f);
+
+        FogSettings fog = Scene.World.ActiveScene!.Settings.Fog;
+        fog.HeightFalloff = MistFalloff * Mist;
+        fog.Density = HazeDensity * MathF.Pow(MistDensity / HazeDensity, Mist);   // equal factors, not equal steps
     }
 }
 ```
