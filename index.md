@@ -67,6 +67,7 @@ This manual is about making games with it, mostly through scripts.
 | [Building your game](manual/editor/building.md) | Making a game that runs on its own, for Linux and Windows |
 | [Plugins](manual/editor/plugins.md) | Turning on optional parts of the engine, such as Networking |
 | [Hiding and locking objects in the Scene view](manual/editor/scene-visibility.md) | The Hierarchy's eye and pointer buttons |
+| [Panels and layouts](manual/editor/layout.md) | Arranging panels, what the editor remembers for the next start, and saved layouts |
 | [Interface size and high-DPI displays](manual/editor/interface-size.md) | The editor on 125%, 150% and 200% displays, UI Zoom and Text Size |
 
 ## Tools

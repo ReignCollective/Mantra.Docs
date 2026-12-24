@@ -37,7 +37,7 @@ to the project as usual, so the next Play starts with it too, unless a script se
 Play (a component that applies the player's saved settings, for example).
 
 The **VSync** button in the Game view's toolbar is for you, not the game: once you click it, your choice holds through
-every Play and Stop until you close the project, whatever the game's scripts set. `Graphics.VSync` still reads the
+every Play and Stop, and after a restart of the editor, whatever the game's scripts set. `Graphics.VSync` still reads the
 game's own value. Changing **VSync** in **Settings > Graphics** drops the button's choice.
 
 ## Anti-aliasing
