@@ -42,6 +42,7 @@ Each layer is a foldout of its own, named after the layer. Every change is one s
 | **Follow Slope** | 0.6 / 0 | 0 stands every plant straight up, 1 leans it with the slope. |
 | **Simplify Far Plants** (grass) | on | Draws plants a few meters away with fewer triangles than up close, for prefabs that bring no levels of detail of their own. See [Detailed grass](#detailed-grass). |
 | **Cast Shadows** | off / on | Draws the layer into the sun's shadows. Trees should; dense grass costs more for little gain. |
+| **Shadow Opacity** | 0.5 / 1 | How dark the layer's shadows are, from 0 (none) to 1 (solid). Works with **Cast Shadows** off too. See [Lighter shadows](#lighter-shadows). |
 | **Far Shadow LOD** (objects) | 1 Level Cheaper | How much cheaper the shadows of prefabs with levels of detail are in the sun's two far cascades: **Same as Drawn**, 1 to 3 levels cheaper, or **Card** (always the last level). See [Shadows](#shadows). |
 | **Remove Layer** | | Deletes the layer and everything painted with it (undoable). |
 
@@ -192,6 +193,17 @@ the light is held back by the leaves it would cross, those of the tree itself an
 distant woods stay as dark as near ones, with lit tops and dark bases, and don't turn pale where the shadows end. It is
 automatic for tree layers with **Cast Shadows** on, for the built-in trees and for prefabs whose leaves use a cut-out
 (Masked) material. The ground under those trees still has no shadows, so a longer Shadow Distance helps where that shows.
+
+### Lighter shadows
+
+**Shadow Opacity** sets how dark one layer's shadows are, for all of its prefabs. It fades both kinds:
+
+- the shadows the layer casts from the sun with **Cast Shadows** on;
+- the small [contact shadows](camera.md) at the plants' feet. The camera's **Contact Shadows** adds these on its own, so
+  grass has them even with **Cast Shadows** off.
+
+Grass starts at 0.5: its blades are so thin that solid shadows under them can flicker like static. Raise it for a
+stronger look, or lower it if the ground under the grass still looks restless. Trees and other objects start at 1.
 
 ## Performance
 
