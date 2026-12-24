@@ -36,6 +36,10 @@ Every benchmark runs under the same conditions, so two runs can be compared:
   objects your scripts move would stand still. If the scripts have compile errors, the benchmark fails with that
   reason (from a terminal, the editor exits with code 2) instead of measuring the game without them.
 
+- **Ray-traced glass and water are ready first.** While the graphics driver still compiles their shaders (see
+  [Glass and water](reflections.md#glass-and-water)), they draw without traced reflections, which costs less, so the
+  warm-up goes on until that is done.
+
 - **Multiplayer scenes play on their own.** In a scene that uses [networking](../scripting/networking.md), a benchmark
   starts no server and joins no players, whatever **Play As** is set to: a joining player would take the camera, and no
   two sessions are the same.
