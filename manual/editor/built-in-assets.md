@@ -13,6 +13,7 @@ below your project's Assets folder, in one folder per kind.
 | Decals | Asphalt Crack, Asphalt Patch, Pothole, Oil Stain, Worn Road Line, Fallen Leaves: materials for [decals](../components/decals.md#built-in-decals) on roads and worn places. Their pictures are made by the engine, so they can't be copied |
 | Skies | Default Sky, and Atmosphere, which [follows the sun](../scripting/sky.md) from day to night |
 | Textures | Soft Dot, Smoke, Spark, Ring (particles), Water Ripples, Water Foam, Water Caustics, Moon |
+| Light Cookies | Flashlight Cookie, Window Cookie, Blinds Cookie, Leaves Cookie, Clouds Cookie, Lantern Cookie: pictures for a light's [Cookie](../components/light.md#light-cookies) slot |
 | Audio Clips | Tone, Noise, Blip, Music, Birds |
 | Acoustic Materials | Generic, Brick, Concrete, Ceramic Tile, Gravel, Carpet, Glass, Plaster, Wood, Metal, Rock, Foliage, Fabric, Water |
 | Characters | [The Mannequin](../components/mannequin.md): its model, Mannequin Avatar, and the clips Mannequin Idle, Walk, Run, Jump, Wave, Sit and T-Pose |
