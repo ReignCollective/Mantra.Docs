@@ -11,7 +11,8 @@ Each scene has one fog, saved in its `.scene` file. Edit it in the **Fog** secti
 There are two kinds of fog, chosen with **Mode**:
 
 - **Simple** (the default): a color that covers things more the further away they are. Pick the color and how
-  quickly it closes in. It is drawn exactly as its color, whatever the lights and the camera's exposure.
+  quickly it closes in. It is drawn exactly as its color, whatever the lights and the camera's exposure, unless it
+  takes its [color from the sky](#fog-in-the-skys-color).
 - **Lit**: a fog lit by the scene's own lights, the way real fog is. It glows around lamps, shows the cone of a
   spot light, lets sunlight fall through it in shafts between trees and through windows, brightens toward the sun,
   drifts in patches if you want, and goes dark at night.
@@ -23,6 +24,7 @@ There are two kinds of fog, chosen with **Mode**:
 | Enabled | `Enabled` | off | Turns the scene's fog on. |
 | Mode | `Mode` | `Simple` | `FogMode.Simple` or `FogMode.Lit`. |
 | Color | `Color` | light grey-blue | The fog's color, as it is drawn (linear RGB). |
+| Color From | `ColorSource` | `Color` | `FogColorSource.Color` draws the Color as it is. `FogColorSource.Sky` takes the sky's color, tinted by Color ([below](#fog-in-the-skys-color)). |
 | Falloff | `Falloff` | `Exponential` | How the fog thickens with distance (below). |
 | Density | `Density` | `0.01` | How quickly exponential fog closes in, per meter. |
 | Start Distance | `StartDistance` | `0` | No fog closer to the camera than this, in meters. |
@@ -30,6 +32,15 @@ There are two kinds of fog, chosen with **Mode**:
 | Max Opacity | `MaxOpacity` | `1` | The most the fog can hide, 0 to 1. Below 1, even the far distance and the sky show faintly through it. |
 | Fog Background | `FogBackground` | on | Fogs the sky or background color too, as if it were at the camera's far clip. |
 | Horizon Fade | `HorizonFade` | `0` | With Fog Background on: how far above the horizon, in degrees, the fog reaches into the sky. 0 fogs the whole sky. |
+
+### Fog in the sky's color
+
+Set **Color From** to **Sky** and the fog takes the color the sky has at the horizon, in the direction you look. Far
+hills melt into the sky behind them: orange toward a sunset, blue-grey away from it. It works with every sky, and
+with the [Atmosphere sky](sky.md) it follows the sun through the day and goes dark at night.
+
+This fog has the sky's real brightness, so it obeys the camera's exposure like everything else. **Color** then tints
+it: white leaves the sky's color as it is. In a scene without a sky it is black.
 
 ### Fog only at the horizon
 
@@ -165,7 +176,7 @@ fog.EndDistance = 150f;
 
 | Member of `FogSettings` | What it is |
 | --- | --- |
-| `Enabled`, `Mode`, `Color`, `Falloff`, `Density`, `StartDistance`, `EndDistance`, `MaxOpacity`, `FogBackground`, `HorizonFade` | The simple fog settings above (lit fog uses all but `Falloff`, `EndDistance` and `HorizonFade`). |
+| `Enabled`, `Mode`, `Color`, `ColorSource`, `Falloff`, `Density`, `StartDistance`, `EndDistance`, `MaxOpacity`, `FogBackground`, `HorizonFade` | The simple fog settings above (lit fog uses all but `ColorSource`, `Falloff`, `EndDistance` and `HorizonFade`). |
 | `Intensity`, `HeightFalloff`, `BaseHeight`, `LightGlow`, `LocalLights`, `LightShafts`, `Noise`, `NoiseSize`, `Wind`, `VolumeDistance` | The lit fog settings above. |
 | `IsVisible` | True when the fog is enabled and can be seen. |
 | `GivesLight` | True for simple fog that shows and is not black (it adds its color to the image). |
