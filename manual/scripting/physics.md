@@ -206,15 +206,17 @@ screen that was hit. Clicks on [UI drawn onto a screen](../components/render-tex
 | `SphereCast(origin, radius, direction, out hit, ...)` | The first thing a sphere moving along a line would touch. |
 | `BoxCast(center, halfExtents, orientation, direction, out hit, ...)` | The same for a box. |
 | `CapsuleCast(point1, point2, radius, direction, out hit, ...)` | The same for a capsule (the centers of its end spheres, and its radius). |
+| `SphereCastAll`, `BoxCastAll`, `CapsuleCastAll` | Every collider the moving shape touches, each once, nearest first. |
 | `OverlapSphere(center, radius, ...)` | Every collider touching a sphere. |
 | `OverlapBox(center, halfExtents, orientation, ...)` | Every collider touching a box. |
 | `OverlapCapsule(point1, point2, radius, results, ...)` | Every collider touching a capsule. |
 | `CheckSphere(center, radius, ...)` | Whether anything touches the sphere ("is there room here?"). |
 
-Every query takes the same optional last two arguments:
+Every query takes the same optional last arguments:
 
 - `layers`: a `LayerMask` of the layers to hit. By default every layer but **Ignore Raycast**.
 - `triggers`: `QueryTriggers.Ignore` (the default) skips trigger colliders, `QueryTriggers.Collide` hits them.
+- `ignore`: a GameObject to pass through, with all its children. See [below](#queries-that-start-at-an-object).
 
 A ray that starts inside a collider does not hit that collider. The `direction` does not need to be normalized.
 
@@ -248,10 +250,51 @@ public class LaserSight : Component
 }
 ```
 
+### Queries that start at an object
+
+A sphere, box or capsule that starts out touching a collider can hit it right away, at distance 0. So when a character
+feels for the ground from its own middle, the first thing in the way is often the character itself. Pass the character
+as `ignore`, and the query goes through it and everything under it (hands, a carried item) as if they weren't there:
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// Feels how far the ground is under four points of a body. Put it on the character.
+public class GroundFeeler : Component
+{
+    public float Radius { get; set; } = 0.1f;
+    public float Reach { get; set; } = 2f;
+    public Vector2 HalfSize { get; set; } = new(0.2f, 0.6f);   // how far the points are to the side and ahead
+
+    public float Nearest { get; set; }   // shown in the inspector while playing
+
+    protected override void FixedUpdate()
+    {
+        Nearest = Reach;
+        for (int i = 0; i < 4; i++)
+        {
+            float side = i % 2 == 0 ? -HalfSize.X : HalfSize.X;
+            float ahead = i < 2 ? -HalfSize.Y : HalfSize.Y;
+            Vector3 from = Transform.Position + Transform.Right * side + Transform.Forward * ahead;
+
+            if (Scene.Physics.SphereCast(from, Radius, -Vector3.UnitY, out RaycastHit hit, Reach, ignore: GameObject))
+                Nearest = MathF.Min(Nearest, hit.Distance);
+        }
+    }
+}
+```
+
+This is also cheaper than collecting every hit and skipping the character's own. To leave out many objects at once, put
+them on a [layer](#layers) and use `layers`.
+
 ### Queries without garbage
 
-The forms that return arrays (`RaycastAll`, `OverlapSphere`, `OverlapBox` without a `results` argument) allocate a new
-array each call. For queries every frame, pass a `Span` you keep instead, and use the count it returns:
+The forms that return one hit allocate nothing. The shapes they cast are kept and used again, so casting the same few
+sizes over and over, hundreds of times a frame, is fine.
+
+The forms that return arrays (`RaycastAll`, `SphereCastAll`, `OverlapSphere` and the like without a `results` argument)
+allocate a new array each call. For queries every frame, pass a `Span` you keep instead, and use the count it returns:
 
 ```csharp
 using System.Numerics;
