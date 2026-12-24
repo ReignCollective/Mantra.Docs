@@ -122,4 +122,5 @@ A view uses the 128 volumes nearest its camera, up to 200 meters away. A dedicat
 - Give walls some thickness, or at least no gaps: a slit lets in as much light as it would in life.
 - Two walls closer together than **Detail** (a chimney shaft, a narrow cupboard) may share one light. Lower **Detail** if
   that shows.
+- Its rooms stay dry when the scene [gets wet](../scripting/wet-surfaces.md).
 - Fog and water surfaces inside a building are not dimmed.

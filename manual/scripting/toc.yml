@@ -50,6 +50,8 @@
   href: clouds.md
 - name: Fog
   href: fog.md
+- name: Wet surfaces and puddles
+  href: wet-surfaces.md
 - name: Input
   href: input.md
 - name: The mouse cursor

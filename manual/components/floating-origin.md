@@ -32,7 +32,7 @@ When the world moves, everything that has a position moves with it, the same fra
 - [decals placed from code](decals.md#many-decals-from-code) in world space;
 - sound sources and the listener (no Doppler jump);
 - water: its waves, ripples and foam stay where they were in the world;
-- fog height and drifting fog, grass wind, motion blur and anti-aliasing history, shadow cascades;
+- fog height and drifting fog, puddles, grass wind, motion blur and anti-aliasing history, shadow cascades;
 - debug lines and shapes;
 - in the editor, the Scene view's camera.
 
