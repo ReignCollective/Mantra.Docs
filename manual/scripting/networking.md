@@ -13,7 +13,8 @@ Pressing **Play** in the editor can [start a whole session](#trying-it-in-the-ed
 each player gets only what's near it: see [Large worlds and many players](networking-large-worlds.md). To move every
 player to a new level, and show animation the same on every machine, see [Scenes and animation](networking-scenes-animation.md).
 For a player's own movement that answers at once on a slow connection, and shots checked where the shooter saw their
-target, see [Prediction and lag compensation](networking-prediction.md).
+target, see [Prediction and lag compensation](networking-prediction.md). To save a character for each player and know
+them when they come back, see [Who a player is](networking-players.md).
 
 ## Turning it on
 
@@ -182,9 +183,10 @@ is playing.
 | --- | --- |
 | `IsServer`, `IsClient`, `IsHost` | Which one it is. A [host](networking-hosting.md#scripts-on-a-host) is both a server and a client. |
 | `State` | `Connecting` (a client that hasn't been let in yet), `Running` or `Stopped`. |
-| `Clients` | On a server: the clients that have joined, in the order they joined. Each has an `Id` (1, 2, 3...), its `Address`, its `ConnectionData`, its `RoundTripTime`, its `PlayerObject` and `Kick(reason)`. |
+| `Clients` | On a server: the clients that have joined, in the order they joined. Each has an `Id` (1, 2, 3...), its [`PlayerId`](networking-players.md), its `Address`, its `ConnectionData`, its `RoundTripTime`, its `PlayerObject` and `Kick(reason)`. |
 | `MaxPlayers` | On a server or host: how many players can be in the game at once (**Max Players**), for a line such as "12 / 48 players". 0 on a client. |
 | `LocalClientId` | On a client: its id on the server. |
+| `LocalPlayerId` | On a client or host: [who its own player is](networking-players.md) to the server. |
 | `Port` | The port it listens on or connects to. |
 | `TickRate` | How many times a second the server sends the game's state. A client learns it from the server when it joins. |
 | `Time` | The session's clock: the server's tick and time, also on clients. See [Smooth on every machine](#smooth-on-every-machine). |
@@ -211,6 +213,7 @@ is playing.
 | --- | --- | --- |
 | **Port** | 7777 | The UDP port a server listens on and clients connect to. |
 | **Max Players** | 16 | How many clients a server lets in at once. |
+| **Same Player** | Replace | What a server does when somebody joins who is already playing on it. See [The same player twice](networking-players.md#the-same-player-twice). |
 | **Tick Rate** | 30 | How many times a second the server sends the game's state (1 to 128). Fast games use more, slow or very large ones less. |
 | **Timeout (s)** | 10 | Seconds without hearing from the other side before a connection counts as lost. |
 | **Message Limit** | 64 | The largest message, in kilobytes, a server takes from a client. A client that sends a larger one is disconnected. |
@@ -309,6 +312,7 @@ What it doesn't do:
 - **It doesn't prove which server a player joined.** Somebody who controls the network, or gives a player a wrong
   address, can put their own server in the way. Such a server can also try to guess the password from the client's
   proof, so choose a long one if it matters.
+- **It doesn't keep a connection alive.** Somebody who controls the network can still cut it.
 - **It doesn't stop cheating.** Players can still change their own game, so let the server
   [check what clients ask for](#who-can-call-the-server).
 - **It doesn't hide that somebody is playing**, or how much is sent. Searches of the
@@ -941,6 +945,7 @@ The command line sets up one run of the server, so one build can run many server
 | `--port <n>` | The port a server listens on, or a client connects to when its address names none. |
 | `--max-players <n>` | How many players the server lets in at once. |
 | `--tick-rate <n>` | How many times a second the server sends the game's state (1 to 128). |
+| `--profile <name>` | Play as another player than usual. See [Several players on one computer](networking-players.md#several-players-on-one-computer). |
 | `--password <text>` | The password the server asks for, or a client sends. |
 | `--relevance-range <m>`, `--no-relevance` | Change the **Relevance Range**, or turn relevance off. See [Who gets what](networking-large-worlds.md#who-gets-what). |
 | `--bandwidth-budget <KB/s>` | The most the server sends each player a second (0: no limit). |

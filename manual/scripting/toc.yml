@@ -66,6 +66,8 @@
   href: physics.md
 - name: Networking
   href: networking.md
+- name: "Networking: who a player is"
+  href: networking-players.md
 - name: "Networking: large worlds"
   href: networking-large-worlds.md
 - name: "Networking: scenes and animation"
