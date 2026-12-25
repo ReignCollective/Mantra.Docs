@@ -107,7 +107,8 @@ owns it, whether it's a player and, on a server, how many clients have it.
 
 With **Networking Off**, press **Play**, then use the **Networking** menu:
 
-1. Choose **Networking > Start Server**. The Console says `Networking: server started on port 7777.`
+1. Choose **Networking > Start Server**. The Console says `Networking: server started on port 7777.` and the
+   server's [fingerprint](#your-own-servers).
 2. In a second copy of the editor, or in a built copy of your game, press **Play** and choose
    **Networking > Start Client**. It joins the address in **Settings > Networking > Testing in the Editor > Connect To**
    (`127.0.0.1`, this computer, by default).
@@ -187,6 +188,7 @@ is playing.
 | `MaxPlayers` | On a server or host: how many players can be in the game at once (**Max Players**), for a line such as "12 / 48 players". 0 on a client. |
 | `LocalClientId` | On a client: its id on the server. |
 | `LocalPlayerId` | On a client or host: [who its own player is](networking-players.md) to the server. |
+| `ServerFingerprint` | What players' games [know the server by](#your-own-servers). |
 | `Port` | The port it listens on or connects to. |
 | `TickRate` | How many times a second the server sends the game's state. A client learns it from the server when it joins. |
 | `Time` | The session's clock: the server's tick and time, also on clients. See [Smooth on every machine](#smooth-on-every-machine). |
@@ -309,9 +311,10 @@ more and sent about half a KB/s more, and the server's time per tick didn't chan
 
 What it doesn't do:
 
-- **It doesn't prove which server a player joined.** Somebody who controls the network, or gives a player a wrong
-  address, can put their own server in the way. Such a server can also try to guess the password from the client's
-  proof, so choose a long one if it matters.
+- **It doesn't know the right server on the first visit.** After that, players' games notice when
+  [another server takes its place](#the-same-server-as-before). But the first time, somebody who controls the network, or gives
+  a player a wrong address, can put their own server in the way. Such a server can also try to guess the password from the
+  client's proof, so choose a long one if it matters.
 - **It doesn't keep a connection alive.** Somebody who controls the network can still cut it.
 - **It doesn't stop cheating.** Players can still change their own game, so let the server
   [check what clients ask for](#who-can-call-the-server).
@@ -320,6 +323,76 @@ What it doesn't do:
 
 Every player and the server need the game built with the same networking version. A game from before encryption can't
 join a newer server, or the other way round: the player is told which of the two needs an update.
+
+## The same server as before
+
+A server has a key too, which stays the same after a restart. The first time a player joins a server, their game remembers
+which one it was. If another one answers at that address later, the game doesn't join, and doesn't even tell it who the player
+is. The session stops with `ServerChanged`: *This isn't the server you joined before at this address, so your game didn't
+join. It may have been set up anew, or somebody may be pretending to be it.*
+
+You don't have to set anything up for this. But a server's owner can lose its key, or an address can go to another server, and
+then players need a way to join anyway. Ask them, and forget the old server if they say yes:
+
+```csharp
+using Mantra.Engine;
+using Mantra.Networking;
+
+public class JoinMenu : Component
+{
+    private NetworkSession? _session;
+
+    // The text to show, or null.
+    public string? Message { get; private set; }
+
+    // Whether to show a "Join anyway" button under it.
+    public bool CanJoinAnyway { get; private set; }
+
+    public void Join(string address)
+    {
+        (Message, CanJoinAnyway) = (null, false);
+        _session = Network.StartClient(address);
+        _session.Stopped += info => (Message, CanJoinAnyway) = (info.Message, info.Reason == DisconnectReason.ServerChanged);
+    }
+
+    // The button's click. Only for a player who knows why the server changed.
+    public void JoinAnyway()
+    {
+        string address = _session!.ServerAddress!;
+        KnownServers.Forget(address, _session.Port);
+        Join(address);
+    }
+}
+```
+
+- **Local addresses aren't remembered**, such as `localhost`, `192.168.1.20` or a computer's name, because they often go from
+  one computer to another.
+- **The list is in `known-servers.json`**, in [Application.UserDataFolder](application.md). Each address and port is a server of
+  its own.
+
+### Keep a copy of the server's key
+
+A dedicated server or a host makes its key the first time it starts, in `server.key` in its user data folder. **Back this file
+up, and don't share it.** Without it, every player who joined before is told that the server changed. Whoever has it can
+pretend to be your server.
+
+If that folder is wiped with every update, as in many containers, keep the key somewhere else with `--server-key <file>`,
+`"ServerKey"` in [server.json](#serverjson) or `NetworkOptions.ServerKeyFile`. The server makes the file if there is none. It
+doesn't start with a damaged one.
+
+### Your own servers
+
+A server's log says its **fingerprint** when it starts, such as `server-syyx1dny0xyqnzmd7z6skktyzg10n1pa`. It isn't a secret. A
+game that comes with the addresses of its own servers can also bring their fingerprints. Then the first visit is checked too:
+
+<!-- fragment -->
+```csharp
+NetworkOptions options = NetworkOptions.FromSettings();
+options.ExpectedServer = "server-syyx1dny0xyqnzmd7z6skktyzg10n1pa";
+Network.StartClient("play.example.com", options);
+```
+
+Scripts can read the fingerprint in `NetworkSession.ServerFingerprint`, on the server and on its clients.
 
 ## When a connection ends
 
@@ -337,6 +410,7 @@ a sentence you can show the player.
 | `TimedOut` | Nothing arrived from the other side for longer than the timeout. |
 | `ProtocolError` | A message couldn't be read or was too large, or the client made too many calls, so the connection was closed. Also when messages were changed on the way. |
 | `ConnectionLost` | The connection closed for another reason, such as a network error. |
+| `ServerChanged` | On a client: another server than before answered, so the game didn't join. See [The same server as before](#the-same-server-as-before). |
 
 When a server stops, its clients' sessions stop with `ServerStopped`. The server doesn't get `ClientLeft` for them.
 
@@ -950,6 +1024,7 @@ The command line sets up one run of the server, so one build can run many server
 | `--relevance-range <m>`, `--no-relevance` | Change the **Relevance Range**, or turn relevance off. See [Who gets what](networking-large-worlds.md#who-gets-what). |
 | `--bandwidth-budget <KB/s>` | The most the server sends each player a second (0: no limit). |
 | `--server-name <text>`, `--no-lan`, `--lan-port <n>` | The name players searching the local network see, don't answer them, or search on another port. See [Finding games on the local network](networking-hosting.md#finding-games-on-the-local-network). |
+| `--server-key <file>` | Where the server keeps [its key](#keep-a-copy-of-the-servers-key). |
 | `--server-config <file>` | Read this file instead of the `server.json` beside the program. |
 | `--headless` | Run with no window, graphics or sound. A Server Build always has it. |
 | `--net-lag <ms>`, `--net-jitter <ms>`, `--net-loss <percent>` | Pretend network trouble, as in [Trying a bad connection](#trying-a-bad-connection). Development builds only; a release build ignores them. |
@@ -981,6 +1056,7 @@ A `server.json` beside the program holds the same values, so you can keep a serv
   "QuarterRateDistance": 200,  // meters
   "TransformHistory": 1,       // seconds
   "MaxRewind": 200,            // milliseconds
+  "ServerKey": "server.key",   // a file, beside this one unless it names a folder
   "ServerName": "Harbor test server",
   "LanDiscovery": true,
   "LanPort": 7776,
