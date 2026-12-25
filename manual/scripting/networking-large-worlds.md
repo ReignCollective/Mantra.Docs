@@ -335,8 +335,8 @@ The 12 km Network Load Test, with 48 bots driving [predicted](networking-predict
 | --- | --- |
 | Networking time per tick | 1.3 to 1.5 ms |
 | Moving the 48 characters | about 0.45 ms a physics step |
-| Each player receives | about 3 KB/s (spread out, each has about 2 objects in sight) |
-| Each player sends | 1.2 to 1.5 KB/s |
+| Each player receives | about 4 KB/s (spread out, each has about 2 objects in sight) |
+| Each player sends | about 1.6 KB/s |
 | Server memory | about 1.1 GB; about 560 MB with only the 48 players |
 | Server start | under a second |
 

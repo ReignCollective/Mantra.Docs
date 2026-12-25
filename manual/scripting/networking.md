@@ -233,8 +233,8 @@ To change them for one session, start from `NetworkOptions.FromSettings()` and p
 
 | Option | What it does |
 | --- | --- |
-| `Password` | On a server: the password clients need to join (empty: anyone can join). On a client: the password it sends. It isn't encrypted, so it keeps strangers out of a private game but shouldn't protect anything valuable. It's never a project setting, because project settings ship inside every copy of the game. |
-| `ConnectionData` | On a client: up to 512 bytes the server reads before it lets the client in, such as a player name. |
+| `Password` | On a server: the password clients need to join (empty: anyone can join). On a client: the password it sends. The password itself is never sent, only proof of knowing it (see [Encryption](#encryption)). It's never a project setting, because project settings ship inside every copy of the game. |
+| `ConnectionData` | On a client: up to 512 bytes the server reads before it lets the client in, such as a player name. It travels encrypted. |
 | `ServerName` | On a server or host: its name in [searches of the local network](networking-hosting.md#naming-a-game) (empty: the computer's name). |
 | `Conditions` | Pretend network trouble. See [Trying a bad connection](#trying-a-bad-connection). |
 | `Transport` | How messages travel. By default this is UDP. |
@@ -290,6 +290,33 @@ public class PlayerNames : Component
 
 A client already in can be sent away with `client.Kick("reason")`. The client's session stops with that reason.
 
+## Encryption
+
+Everything a server and its clients send each other is encrypted, from the password and `ConnectionData` to every call
+and movement. There is nothing to turn on, and it can't be turned off.
+
+- **Nobody on the way can read it**, such as others on the same Wi-Fi. Each connection has its own keys, which are
+  thrown away when it ends, so a recording can't be read later either.
+- **Nobody on the way can change it.** A message that was changed, made up or sent a second time is never delivered. If
+  it was a reliable one, the connection ends with `ProtocolError`.
+- **The password never leaves the player's computer.** The client only proves that it knows it.
+
+It costs little: 16 to 19 bytes a message. In a test with 48 players on a 12 km map, each player received about 1 KB/s
+more and sent about half a KB/s more, and the server's time per tick didn't change measurably.
+
+What it doesn't do:
+
+- **It doesn't prove which server a player joined.** Somebody who controls the network, or gives a player a wrong
+  address, can put their own server in the way. Such a server can also try to guess the password from the client's
+  proof, so choose a long one if it matters.
+- **It doesn't stop cheating.** Players can still change their own game, so let the server
+  [check what clients ask for](#who-can-call-the-server).
+- **It doesn't hide that somebody is playing**, or how much is sent. Searches of the
+  [local network](networking-hosting.md#finding-games-on-the-local-network) aren't encrypted either.
+
+Every player and the server need the game built with the same networking version. A game from before encryption can't
+join a newer server, or the other way round: the player is told which of the two needs an update.
+
 ## When a connection ends
 
 `Stopped` and `ClientLeft` come with a `DisconnectInfo`. Its `Reason` says what happened, and its `Message` says it in
@@ -304,7 +331,7 @@ a sentence you can show the player.
 | `Refused` | On a client: the server didn't let it in. The message says why. |
 | `ConnectionFailed` | On a client: the server couldn't be reached (a wrong address, no server running there, no network). |
 | `TimedOut` | Nothing arrived from the other side for longer than the timeout. |
-| `ProtocolError` | A message couldn't be read or was too large, or the client made too many calls, so the connection was closed. |
+| `ProtocolError` | A message couldn't be read or was too large, or the client made too many calls, so the connection was closed. Also when messages were changed on the way. |
 | `ConnectionLost` | The connection closed for another reason, such as a network error. |
 
 When a server stops, its clients' sessions stop with `ServerStopped`. The server doesn't get `ClientLeft` for them.
