@@ -1,7 +1,7 @@
 # Graphics settings
 
 The **Graphics** page of the Settings panel holds what the game starts with: how edges are smoothed (anti-aliasing),
-vsync, a frame rate cap, how many frames may be in flight, the best reflections water may use and how soft shadows are drawn. They are saved with the project in `ProjectSettings/Graphics.json`. The static `Graphics`
+vsync, a frame rate cap, how many frames may be in flight, the best reflections water may use, how soft shadows are drawn and how far foliage is drawn. They are saved with the project in `ProjectSettings/Graphics.json`. The static `Graphics`
 class changes them while the game runs, for an options menu.
 
 | Member of `Graphics` | What it is |
@@ -18,6 +18,8 @@ class changes them while the game runs, for an options menu.
 | `LodBias` | Scales how big objects with [levels of detail](../components/level-of-detail.md) count as on screen: above 1 keeps detailed levels further away, below 1 switches sooner. Default `1`. Each camera's `LodBias` multiplies it. |
 | `LodSkipLevels` | Draws everything with levels of detail this many levels cheaper than its size asks for (never past its last level). Default `0`; 1 or 2 for low settings. |
 | `ShadowLodSkipLevels` | Casts shadows this many levels cheaper than what is drawn, in every sun cascade (0 to 4, never past the last level). Default `0`; 1 for low settings. See [Settings for the whole game](../components/level-of-detail.md#settings-for-the-whole-game). |
+| `TreeDistanceScale` | Scales how far away trees, bushes and rocks painted on terrains are drawn (0.01 to 10). Default `1`; 0.5 draws them half as far. See [Distances for the whole game](../components/foliage.md#distances-for-the-whole-game). |
+| `GrassDistanceScale` | The same for painted grass and flowers. Default `1`. |
 | `RayTracingSupported` | Whether the GPU can trace rays, so that `Hybrid` and `RayTraced` are more than `ScreenSpace`. Read-only. |
 | `MaxMsaaSamples` | The most MSAA samples the graphics card can do (1, 2, 4 or 8). Read-only. |
 | `Changed` | An event raised when any of these settings changes. |
