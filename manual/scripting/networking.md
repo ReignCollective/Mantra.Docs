@@ -332,7 +332,7 @@ is. The session stops with `ServerChanged`: *This isn't the server you joined be
 join. It may have been set up anew, or somebody may be pretending to be it.*
 
 You don't have to set anything up for this. But a server's owner can lose its key, or an address can go to another server, and
-then players need a way to join anyway. Ask them, and forget the old server if they say yes:
+then players need a way to join anyway. Ask them, and trust the new server if they say yes:
 
 ```csharp
 using Mantra.Engine;
@@ -359,14 +359,17 @@ public class JoinMenu : Component
     public void JoinAnyway()
     {
         string address = _session!.ServerAddress!;
-        KnownServers.Forget(address, _session.Port);
+        KnownServers.Trust(address, _session.ServerFingerprint, _session.Port);
         Join(address);
     }
 }
 ```
 
+- `KnownServers.Trust` trusts only the server the player was told about. `KnownServers.Forget(address)` forgets the old one and
+  trusts whichever answers next.
 - **Local addresses aren't remembered**, such as `localhost`, `192.168.1.20` or a computer's name, because they often go from
-  one computer to another.
+  one computer to another. Nor are addresses without a dot that a transport of your own uses. `ExpectedServer`, below, checks
+  those too.
 - **The list is in `known-servers.json`**, in [Application.UserDataFolder](application.md). Each address and port is a server of
   its own.
 

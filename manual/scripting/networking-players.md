@@ -42,15 +42,29 @@ public class CharacterSaves : Component
 
         server.ClientLeft += (client, info) =>
         {
-            if (_characters.Remove(client.PlayerId, out Character? character))
-                File.WriteAllText(FileOf(client.PlayerId), JsonSerializer.Serialize(character));
+            Save(client.PlayerId);
+            _characters.Remove(client.PlayerId);
         };
+    }
+
+    private void Save(PlayerId player)
+    {
+        if (!_characters.TryGetValue(player, out Character? character))
+            return;
+
+        // Beside the old save first, so a full disk or a crash halfway can't spoil it.
+        string file = FileOf(player);
+        File.WriteAllText(file + ".new", JsonSerializer.Serialize(character));
+        File.Move(file + ".new", file, overwrite: true);
     }
 }
 ```
 
 `ClientLeft` doesn't run for players who are still there when the server stops, so save them all in `Stopped` too, and
 every few minutes in case the server crashes.
+
+By the time `ClientLeft` runs, the player's object is gone and `client.PlayerObject` is null. To save where a player was, keep
+it in the character while they play. The example is for one connection per player, so not for **Same Player: Allow**.
 
 | Member | What it is |
 | --- | --- |
@@ -99,9 +113,9 @@ public class RecoveryCodeMenu : Component
             PlayerIdentity.Restore(typed);
             Message = "Welcome back! Join a server to play your character.";
         }
-        catch (FormatException e)
+        catch (Exception e) when (e is FormatException or NetworkException)
         {
-            Message = e.Message;   // What is wrong with the code, in a sentence.
+            Message = e.Message;   // What is wrong with the code, or why the key couldn't be saved.
         }
     }
 }
@@ -109,8 +123,8 @@ public class RecoveryCodeMenu : Component
 
 - `PlayerIdentity.IsNew` is true when the key was made since the game was started. A player who quits before writing the
   code down isn't new the next time, so also show the code in your settings menu, when they ask for it.
-- `PlayerIdentity.Restore` counts from the next time the player joins. The key they had before is kept in a file beside
-  the new one. Capitals, spaces and dashes don't matter, and it notices typing mistakes. `PlayerIdentity.IsRecoveryCode`
+- `PlayerIdentity.Restore` counts from the next time the player joins. A copy of the key they had before is kept in a file
+  beside the new one. Capitals, spaces and dashes don't matter, and it notices typing mistakes. `PlayerIdentity.IsRecoveryCode`
   checks a code without using it.
 - **Whoever has the code can play as that player.** Treat it like a password: don't log it, don't send it to a server, and
   don't leave it on screen, where a stream could show it.
