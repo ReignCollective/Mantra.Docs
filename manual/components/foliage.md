@@ -133,6 +133,41 @@ tenth of **Card Distance**. Prefabs without levels stop at **Draw Distance**.
 A baked card has no size of its own in the LOD Group, so it is never culled for being small. Give it a size to thin
 out the farthest trees: a tree smaller on screen than its last level's size isn't drawn, near or far.
 
+### Distances for the whole game
+
+Two settings scale the distances of every foliage layer on every terrain, for a game's low and high settings or a slider
+in its options menu. They are in **Settings > Graphics > Foliage**, and scripts can change them while the game runs:
+
+| Setting | In scripts | What it scales |
+| --- | --- | --- |
+| **Tree Distance** | `Graphics.TreeDistanceScale` | How far objects layers (trees, bushes, rocks) draw: their **Draw Distance** and **Card Distance**. |
+| **Grass Distance** | `Graphics.GrassDistanceScale` | How far grass layers draw: their **Draw Distance**. |
+
+Both are 1 by default and go from 0.01 to 10: 0.5 draws half as far, 2 twice as far. Twice as far is four times the
+ground to cover with grass, so go above 1 with care. The [Canopy Tint](#woods-past-the-draw-distance) moves along and starts
+where the trees now end.
+
+```csharp
+using Mantra.Engine;
+
+/// <summary>What an options menu calls when the player moves its two foliage sliders.</summary>
+public class FoliageOptions : Component
+{
+    // The Draw Distance (or the Card Distance, if it is longer) that the forest was set up with, in meters.
+    public float ForestDistance { get; set; } = 6000f;
+
+    /// <summary>How far to draw trees, in meters.</summary>
+    public void SetTreeDistance(float meters) => Graphics.TreeDistanceScale = meters / ForestDistance;
+
+    /// <summary>How far to draw grass, as a share of what each grass layer is set to.</summary>
+    public void SetGrassDistance(float share) => Graphics.GrassDistanceScale = share;
+}
+```
+
+Use these rather than changing a layer's **Draw Distance** from a script. The layers belong to the terrain, so changing
+them would change the terrain you are editing too, and the plants would have to be set up again. The scales leave the
+terrain alone, cost next to nothing to change, and go back to the project's values at Stop.
+
 ### Woods past the draw distance
 
 Past the distance a forest draws to, the terrain shows its bare ground, so distant wooded hills turn the color of leaf
@@ -266,6 +301,7 @@ changing what is stored: turn the modifier off and everything is back.
 | `TerrainData.RemoveFoliageLayer(id)` | Removes a layer and everything painted with it. |
 | `TerrainData.FoliageLayers`, `GetFoliageLayer(id)` | The layers. |
 | `TerrainData.MarkFoliageLayersChanged()` | Call after changing a layer's settings. |
+| `Graphics.TreeDistanceScale`, `Graphics.GrassDistanceScale` | Scale how far every layer draws, for a game's options menu. See [Distances for the whole game](#distances-for-the-whole-game). |
 | `FoliageLayer.DrawDistance`, `CardDistance` | How far the layer draws, and how far its prefabs' last level draws past that (0: no further). |
 | `FoliageLayer.Translucency` | How much sunlight shines through the layer's plants (see [Light through leaves](#light-through-leaves)). |
 | `FoliageLayer.CanopyTint`, `CanopyColor` | How strongly the ground is colored where the layer's objects are too far away to draw (0: off), and the color (linear). |
