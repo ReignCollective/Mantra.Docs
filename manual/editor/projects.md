@@ -73,7 +73,8 @@ Scripts: loaded the last build (no script changed since)
   the scene loads. The "of work" figure adds up every thread's time, so it can be longer than the whole start; what
   matters is how long the main thread **waited** for them, which shows up in the first frames. The driver keeps what it
   compiled, so later starts are much faster than the first one, and after a driver update or a new version of Mantra
-  (whose shaders changed) it compiles them again. The "cache" part says whether a kept cache was found.
+  (whose shaders changed) it compiles them again. The "cache" part says whether a kept cache was found. In the Profiler,
+  a frame that waited for one shows it as **Wait.Pipeline**.
 - **Textures decoded when first drawn** should be 0 after a normal start. Each one there made the first frame wait.
 
 The file is rewritten at every start (the scripts line is filled in once a build that was still running finishes). It

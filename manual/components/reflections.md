@@ -45,6 +45,11 @@ space first and rays where that finds nothing. See [Water](water.md#reflections)
 
 In the Reflections draw mode, traced glass and water are blue like any other surface.
 
+The first time a computer runs them, the graphics driver has to compile the shaders that trace rays from glass and water,
+which can take many seconds. The game doesn't stop for it: until they are ready, glass is plain see-through glass that
+reflects probes and the sky, and Ray Traced water uses screen space only. Their traced reflections appear as soon as they
+can. The compiled shaders are kept, so later starts have them much sooner.
+
 ## For the whole game
 
 `Graphics.Reflections` is the best method any camera may use: each camera uses its own **Reflections** up to it. It is
