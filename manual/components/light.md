@@ -54,9 +54,19 @@ Point and spot light falls off with the inverse square of the distance, and is w
 | `FogIntensity` | `float` | `1` | How strongly the light lights the scene's [lit fog](../scripting/fog.md#lit-fog): 1 is physical, 0 leaves the fog alone (the light still lights surfaces), above 1 strengthens its glow and light shafts. Never negative. |
 | `Cookie` | texture | none | A picture the light shines through, multiplied into its light: see [Light cookies](#light-cookies). In a script it is the asset's path, such as `"Textures/Beam.png"`, or a built-in such as `BuiltinCookies.Flashlight`; `""` for none. |
 | `CookieSize` | `float` | `10` | Directional, with a cookie: how many meters one copy of the picture covers. At least 0.01. |
+| `OnlyForCamera` | `Camera?` | none | The one camera whose picture this light counts for. Empty: it lights the world, for every camera. See [Lights for one camera](#lights-for-one-camera). |
 
 Values that cannot be right are kept in range by the setters: a negative intensity becomes 0, an inner angle is
 clamped, and so on.
+
+## Lights for one camera
+
+A light whose **Only For Camera** names a camera is only in that camera's picture. It lights nothing for the other
+cameras or in the Scene view, and it is left out of baked light. Use it for a lamp that belongs to a picture and
+not to the world: the studio light on a character shown in the UI, or a light that helps only the player see.
+
+It works together with the camera's **Light From**. On **Scene** the light is added to the scene's own; on **Own** the
+camera has only the lights made for it: see [Light of its own](camera.md#light-of-its-own).
 
 ## Light cookies
 

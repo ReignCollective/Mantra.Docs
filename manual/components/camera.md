@@ -31,6 +31,7 @@ enable one and disable the others (see the example below).
 | `OcclusionCulling` | `bool` | `true` | Leaves out what is wholly hidden behind the terrain or other objects (a forest behind a hill, the rooms behind a wall), so it is not drawn. The picture is the same either way; only the time it takes changes. Shadows are not affected. See [Occlusion culling](occlusion-culling.md). |
 | `Priority` | `int` | `0` | When several cameras are on, the game shows the one with the highest priority. |
 | `TargetTexture` | `string` | `""` | A [render texture](render-textures.md) to draw into instead of the screen: a `.rtex` file, or one made in code. A camera with a target is never the game's camera. The **Make Screen** button under the camera makes a texture, a screen material and a screen in one step. |
+| `ShownObjects` | `List<GameObject?>` | empty | **Show Only** in the inspector: the only objects this camera draws, each with everything under it. Empty draws everything. See [Showing only some objects](#showing-only-some-objects). |
 
 ### Exposure
 
@@ -65,6 +66,24 @@ dim lamp-lit lounge dark, and Max EV 14 leaves a clear sky above a noon sun a li
 A new scene starts in that daylight: a 100,000 lux sun, the built-in sky lighting the shade, and a Main Camera on
 these defaults, 5 m back from a 1 m cube that rests on a 50 x 50 m floor (both in the
 [Default Material](mesh-renderer.md#default-material); the floor has a Box Collider and its top at Y 0).
+
+### Lighting
+
+Whose light is in the camera's picture. The rows after the first show, and count, only with **Light From** set to
+**Own**: see [Light of its own](#light-of-its-own).
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Lighting` | `CameraLighting` | `Scene` | **Light From** in the inspector. `Scene`: lit like everything else, by the scene's lights, sky, baked light, fog and rain. `Own`: lit only by the lights whose [Only For Camera](light.md#lights-for-one-camera) is this camera, and by the settings below. |
+| `AmbientSource` | `AmbientSource` | `None` | Where its ambient light comes from: `None`, `Color`, `Gradient` or `Sky`. |
+| `AmbientColor` | `Vector3` (color) | `(0, 0, 0)` | With `Color`: the ambient light, linear RGB. |
+| `AmbientSkyColor`, `AmbientEquatorColor`, `AmbientGroundColor` | `Vector3` (color) | `(0, 0, 0)` | With `Gradient`: the ambient light from above, from the sides and from below. |
+| `AmbientIntensity` | `float` | `1` | Multiplies the ambient light. Never negative. |
+| `ReflectionSource` | `ReflectionSource` | `None` | What smooth surfaces reflect besides the lights: `None`, or `Sky`. Bare metal looks almost black with nothing to reflect. |
+| `ReflectionIntensity` | `float` | `1` | With `Sky`: multiplies the reflections. Never negative. |
+| `Sky` | `string` | the built-in sky | The sky picture (`.hdr`, or a built-in sky) that ambient light and reflections use when they are set to `Sky`. It is never seen itself. |
+| `SkyIntensity` | `float` | `1` | Multiplies the sky. Never negative. |
+| `SkyRotation` | `float` | `0` | Turns the sky around the vertical axis, in degrees. |
 
 ### Effects
 
@@ -103,6 +122,9 @@ a camera property: it is one setting for the whole game, in **Settings > Graphic
 | `UnhideObject(GameObject gameObject)` | Draws an object hidden with `HideObject` again. `false` when it was not hidden. |
 | `UnhideAllObjects()` | Draws every hidden object again. |
 | `HiddenObjects` | The objects this camera doesn't draw (read only). |
+| `ShowOnly(params GameObject[] objects)` | This camera draws these objects, with everything under them, and nothing else. It replaces `ShownObjects`. With no objects it draws nothing. See [Showing only some objects](#showing-only-some-objects). |
+| `ShowEverything()` | Draws the whole scene again after `ShowOnly`. |
+| `ShowsOnlySome` | Whether the camera draws only some objects (read only). |
 
 ## Round or flat far end
 
@@ -143,6 +165,48 @@ keep their head.
 - The list is not saved with the scene: a script fills it at run time. Hiding an object twice does nothing.
 - Screen-space effects can only use what the camera drew, so the hidden parts leave no ambient occlusion or contact
   shadows, and no screen-space reflection. Ray-traced and planar reflections show them.
+
+## Showing only some objects
+
+`ShowOnly` makes a camera draw the objects you give it, each with everything under it, and nothing else. The rest of the
+scene is not in its picture and costs it nothing, however big the world is. In the inspector, the same list is the
+camera's **Show Only**.
+
+The usual use is a live picture of a character or an item in the UI: give the camera a
+[render texture](render-textures.md) with a **Transparent** background, and show that in an Image. The camera can film
+the real character, where they stand in the world, wearing what they wear. No copy of them hidden away somewhere is
+needed. The example [A live portrait of the player](#a-live-portrait-of-the-player) does this.
+
+- Objects put under a shown one later (a hat, a held item) are drawn too, and ones taken out from under it are not.
+- The rest of the scene casts no shadow on the shown objects, isn't reflected in them and doesn't stand in front of
+  them, since this camera draws as if it weren't there. Its lights still light them, unless the camera has
+  [light of its own](#light-of-its-own).
+- Other cameras, and the Scene view, draw everything as before.
+- Terrain, water, decals, particles, sprites, World canvases and mesh texts are drawn only when they are, or are under, a shown object.
+- When every shown object is destroyed, the camera draws nothing. It doesn't go back to the whole scene until
+  `ShowEverything()`. Empty slots in the list don't count.
+- `HideObject` still works: it hides parts of what is shown.
+- The list is saved with the scene.
+
+## Light of its own
+
+With **Light From** set to **Own**, nothing of the scene's light is in the camera's picture: no sun, lamps, sky, baked
+light, fog or rain. The picture looks the same at noon, at midnight and in a cellar. It is lit by:
+
+- the lights whose **Only For Camera** is this camera, which light nothing in the world
+  (see [Lights for one camera](light.md#lights-for-one-camera)),
+- the camera's own ambient light and reflections, set under **Lighting**,
+- glowing materials, as always.
+
+With none of these the picture is black. Where the camera sees nothing it is black too, or what its render texture's
+**Background** says. The scene's shading style (such as toon shading) still applies, so a character looks like
+themselves.
+
+Set the camera's **Exposure** to suit its lights, on **Manual** so that the brightness never changes. At EV100 0, a lamp of
+about 20 to 30 cd two or three meters away is bright.
+
+The built-in [test scene](../tools/test-scenes.md) `portrait` (**Debug > New Portrait Test**) shows all of this: a
+character in a yard, and a picture of them in the UI with three lamps of its own.
 
 ## Notes
 
@@ -335,6 +399,81 @@ public class HideOwnHead : Component
     }
 }
 ```
+
+### A live portrait of the player
+
+```csharp
+using System.Numerics;
+using Mantra.Engine;
+
+// On a UI Image, such as in an inventory screen: shows the character live, on their own, in a studio light that the
+// world doesn't see. The camera hangs in front of the character and follows them wherever they go.
+public class CharacterPortrait : Component
+{
+    public GameObject? Character;
+    public Vector3 CameraOffset = new(0f, 1.1f, 4f);   // from the character: in front of them, at chest height
+
+    private RenderTexture? _picture;
+    private GameObject? _studio;
+
+    protected override void Start()
+    {
+        if (Character is null || GameObject.GetComponent<Image>() is not { } image)
+            return;
+
+        _picture = new RenderTexture(512, 768) { Name = "Portrait", Background = RenderBackground.Transparent };
+        image.Texture = _picture;
+        image.PreserveAspect = true;
+
+        _studio = Scene.CreateGameObject("Portrait Studio");
+        GameObject eye = Scene.CreateGameObject("Portrait Camera", _studio.Transform);
+        eye.Transform.LocalPosition = CameraOffset;
+        eye.Transform.LocalEulerAngles = new Vector3(0f, 180f, 0f);   // looking back at them
+
+        Camera camera = eye.AddComponent<Camera>();
+        camera.TargetTexture = _picture;
+        camera.FieldOfViewDegrees = 30f;
+        camera.ExposureMode = ExposureMode.Manual;
+        camera.Exposure = 0f;
+        camera.Reflections = ReflectionMethod.ProbesAndSky;
+
+        camera.ShowOnly(Character);
+        camera.Lighting = CameraLighting.Own;
+        camera.AmbientSource = AmbientSource.Color;
+        camera.AmbientColor = new Vector3(0.06f, 0.07f, 0.09f);
+
+        AddLamp(camera, new Vector3(1.6f, 2.4f, 2.6f), 24f);    // the main one, from the front
+        AddLamp(camera, new Vector3(-1.5f, 2.6f, -2f), 28f);    // one from behind, for a bright edge
+    }
+
+    private void AddLamp(Camera camera, Vector3 position, float candela)
+    {
+        GameObject lamp = Scene.CreateGameObject("Portrait Lamp", _studio!.Transform);
+        lamp.Transform.LocalPosition = position;
+        Light light = lamp.AddComponent<Light>();
+        light.Type = LightType.Point;
+        light.Intensity = candela;
+        light.OnlyForCamera = camera;
+    }
+
+    protected override void LateUpdate()
+    {
+        if (_studio is null || Character is null)
+            return;
+
+        _studio.Transform.Position = Character.Transform.Position;
+        _studio.Transform.Rotation = Character.Transform.Rotation;
+    }
+
+    protected override void OnDestroy()
+    {
+        _picture?.Dispose();
+        _studio?.Destroy();
+    }
+}
+```
+
+While the inventory is closed nothing shows the texture, so the camera doesn't draw and costs nothing.
 
 ### Clicking on things in the world
 

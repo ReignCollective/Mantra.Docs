@@ -78,13 +78,18 @@ shows it live. Two items in the Hierarchy's right click > **Create UI** menu set
   current folder), keeping its shape. Set any camera's **Target Texture** to that file and it shows there: a
   rear-view mirror, a minimap, a second player's view.
 - **3D Preview**: a 3D object shown in the UI with nothing around it, for a character or an item in a menu. It makes a
-  512 x 512 render texture with a **Transparent** background, a small lit stage far below the scene (a cube as the
-  subject, a camera that sees no further than the stage and reflects only the sky, and a point light), and a 300 x 300 Image showing it in the
-  selected canvas (or the scene's first one, or a new one). Swap the cube for your model, and spin it in a script.
+  512 x 512 render texture with a **Transparent** background, a small stage far below the scene (a cube as the
+  subject, a camera and a point light), and a 300 x 300 Image showing it in the selected canvas (or the scene's first
+  one, or a new one). The camera [shows only](camera.md#showing-only-some-objects) the stage and has
+  [light of its own](camera.md#light-of-its-own), so the scene's time of day and weather don't change the picture. Swap the cube for your model, and spin it in a script.
   One undo step takes it all back.
 
 Use a **Color** render texture in the UI. The UI is drawn after the picture is finished, so an HDR texture would show
 its raw light values, too bright or too dark.
+
+To show an object that is already in the scene, such as the player's own character, no stage is needed: put the
+object in the camera's **Show Only** list, and the camera draws it where it stands, without the world around it. See
+[Showing only some objects](camera.md#showing-only-some-objects).
 
 An Image showing a render texture counts as seeing it for [Only When Seen](#only-when-seen), so a preview in a hidden
 menu costs nothing.
@@ -213,6 +218,8 @@ are kept from frame to frame and redrawn only when they need to be. To keep it c
 - Turn off effects the feed doesn't need on its camera (Ambient Occlusion, Contact Shadows, Bloom), and use
   **Anti-aliasing Off** or **FXAA**. A feed camera with ray-traced reflections builds its own ray scene each time it
   draws: **Screen Space** or **Probes** reflections skip that.
+- When the picture is of a few objects, list them in the camera's
+  [Show Only](camera.md#showing-only-some-objects): the rest of the scene then costs it nothing.
 
 In the Profiler, `Render.RenderTextures` is the CPU time spent drawing them and `GPU.RenderTextures` their GPU time
 (every feed's view, picture and smaller copies; it counts in GPU busy), and the counters
