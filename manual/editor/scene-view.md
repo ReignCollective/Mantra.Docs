@@ -47,6 +47,28 @@ selects the desk. Clicking where nothing is drawn, such as the sky, clears the s
 
 Objects made [unpickable in the Hierarchy](scene-visibility.md) are skipped: the click goes on to what is behind them.
 
+## Moving and rotating objects
+
+The handles on the selected object move and rotate it. The menus at the top left of the Scene view pick how they work.
+They fade away while the pointer is elsewhere or still; right-click one and pick **Pin** to keep it showing.
+
+The **Transform Mode** menu picks the handle: **Move** (`Q`), **Rotate** (`E`), or **Rect** (`T`) for
+[UI objects](ui-editing.md#the-rect-tool). Drag an arrow to move along one axis, a small square to move in a plane, or a
+ring to rotate. Each drag is one undo step, and **Escape** during a drag puts the object back.
+
+The **Transform Space** menu above it picks which way the handles point:
+
+- **World** (the default): along the world's axes, however the object is turned. The green arrow is always straight up.
+- **Local**: along the object's own axes, so you can slide a crate along the ramp it lies on or turn a leaning
+  pole around its own length.
+
+With several objects selected, the handles sit on the last one selected and, in Local, follow that one's axes. A move
+takes all of them the same way, so they stay together. A rotation turns each object in place: around the same world
+axis in World, each around its own axis in Local.
+
+Local also turns the handle on a spline's points, to the axes of the spline's object. Like the other view settings, the
+choice is saved with the editor's layout.
+
 ## The View Gizmo
 
 The View Gizmo in the top-right corner of the Scene view always shows which way the world's axes point from where you
