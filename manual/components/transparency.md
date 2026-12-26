@@ -37,7 +37,7 @@ after **None**), or set the reference from a script:
 
 | Reference | What it is |
 | --- | --- |
-| `BuiltinMaterials.Glass` (`"builtin:Glass"`) | Clear glass: nearly invisible, with reflections and highlights. |
+| `BuiltinMaterials.Glass` (`"builtin:Glass"`) | Clear glass: no color of its own (alpha 0), only reflections and highlights, so a dim room behind it keeps its colors in daylight. |
 | `BuiltinMaterials.RefractiveGlass` (`"builtin:Refractive Glass"`) | Clear glass that bends what is behind it, faintly green where it is thick (lenses, glass balls, bottles). |
 | `BuiltinMaterials.FrostedGlass` (`"builtin:Frosted Glass"`) | Rough glass: what is behind it shows blurred (shower doors, frosted windows, ice). |
 | `BuiltinMaterials.Hologram` (`"builtin:Hologram"`) | A glowing cyan Additive surface with soft edges. |
