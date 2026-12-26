@@ -91,8 +91,9 @@ run there, start the editor or the game with the environment variable `MANTRA_NO
 ## What rays see
 
 Rays look into the [ray scene](../editor/draw-modes.md#the-ray-scene): every visible Mesh Renderer (unless its
-**Visible In Reflections** is off) and the terrain as a coarse stand-in, glass included. Water, foliage, particles,
-world canvases and 3D text are not in it, so they show in reflections only through screen space.
+**Visible In Reflections** is off), the terrain as a coarse stand-in, and the painted
+[trees near the camera](foliage.md#trees-in-reflections), glass included. Water, grass, particles, world canvases and
+3D text are not in it, so they show in reflections only through screen space.
 
 What a ray hits is lit simply, which is what keeps rays cheap:
 
@@ -101,6 +102,7 @@ What a ray hits is lit simply, which is what keeps rays cheap:
   volumes and its own glow. On High, point and spot lights light it too: the 32 nearest the camera that reach within
   the rays' range, in view or not, each with a shadow ray.
 - A shiny surface seen in a reflection shows probes and the sky, not a second reflection.
+- Leaves (cut-out materials with **Translucency** or **Crown Depth**) don't show the sky as a sheen.
 - See-through surfaces are seen as their surface, as much as they are opaque; through the rest the reflection shows
   probes and the sky.
 - Terrain shows the color and material of its first layer only.
@@ -141,7 +143,7 @@ blurring anything the real surface would show sharp. Mirror-smooth surfaces are 
 The Profiler shows the work on the GPU as **GPU.RayScene** (keeping the ray scene up to date), **GPU.RayTrace** (the
 rays) and **GPU.RayDenoise** (blending frames, smoothing and scaling up). Rays from glass and water are traced as they are drawn,
 so their cost is part of **GPU.Transparent** and **GPU.Water**, and grows with how much of the screen they cover. The
-ray scene's size shows in the counters **Rays.Instances**, **Rays.Triangles** and **Rays.GeometryMemory**.
+ray scene's size shows in the counters **Rays.Instances**, **Rays.Plants** (painted trees), **Rays.Triangles** and **Rays.GeometryMemory**.
 
 Measured on an RTX 5060 Ti with a 1920 x 1080 Game view:
 

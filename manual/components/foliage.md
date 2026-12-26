@@ -44,6 +44,7 @@ Each layer is a foldout of its own, named after the layer. Every change is one s
 | **Cast Shadows** | off / on | Draws the layer into the sun's shadows. Trees should; dense grass costs more for little gain. |
 | **Shadow Opacity** | 0.5 / 1 | How dark the layer's shadows are, from 0 (none) to 1 (solid). Works with **Cast Shadows** off too. See [Lighter shadows](#lighter-shadows). |
 | **Far Shadow LOD** (objects) | 1 Level Cheaper | How much cheaper the shadows of prefabs with levels of detail are in the sun's two far cascades: **Same as Drawn**, 1 to 3 levels cheaper, or **Card** (always the last level). See [Shadows](#shadows). |
+| **Visible in Reflections** (objects) | on | Shows the layer in ray-traced reflections, near the camera. See [Trees in reflections](#trees-in-reflections). |
 | **Remove Layer** | | Deletes the layer and everything painted with it (undoable). |
 
 ## Painting foliage
@@ -240,6 +241,28 @@ automatic for tree layers with **Cast Shadows** on, for the built-in trees and f
 Grass starts at 0.5: its blades are so thin that solid shadows under them can flicker like static. Raise it for a
 stronger look, or lower it if the ground under the grass still looks restless. Trees and other objects start at 1.
 
+### Trees in reflections
+
+[Ray-traced reflections](reflections.md) show painted trees and other objects near the camera, behind it too, so a shop
+window reflects the trees across the street. **Ray Tracing Quality** sets how many:
+
+| Ray Tracing Quality | Reach | At most |
+| --- | --- | --- |
+| **Low** | 60 m | 500 plants |
+| **Medium** | 150 m | 2,000 plants |
+| **High** | 300 m | 6,000 plants |
+
+Where there are more plants than that, the nearest are kept, and the farthest shrink away. No plant is reflected past
+its layer's own draw distance.
+
+- A prefab with levels of detail is reflected one level cheaper than it is drawn, and never as its card: a card is one
+  flat picture turned to the camera. A prefab that is only a card isn't reflected.
+- Reflected trees stand still. The wind doesn't move them.
+- Turn **Visible in Reflections** off for layers nobody would miss in a mirror, such as pebbles or small bushes. That
+  leaves more of the plants for the trees.
+- Grass is never reflected by rays. Like all foliage, it still shows in Screen Space and Hybrid reflections where it is
+  in view.
+
 ## Performance
 
 Foliage is drawn entirely by the GPU: compute shaders scatter the grass, cull everything to the camera and to each
@@ -256,6 +279,8 @@ so the GPU shades each corner about once instead of once per triangle that uses 
 - Tree shadows can cost several times the trees themselves, since up to four cascades draw them. The profiler's
   **Foliage.ShadowTriangles** counter shows the triangles all cascades cast; **Far Shadow LOD** and **Skip Shadow LOD
   Levels** are what bring it down (see [Shadows](#shadows)).
+- Trees in ray-traced reflections cost a little for each plant kept: the profiler's **Rays.Plants** counter shows how
+  many, and **GPU.RayScene** and **GPU.RayTrace** what they add. Layers with **Visible in Reflections** off add nothing.
 - One view holds up to 4 million plants, counting the camera and every shadow cascade. Placed objects only take room
   for what is in view, so even millions of painted trees rarely come close. If a view would need more, the farthest
   plants are left out first, and the profiler's **Foliage.Dropped** counter says how many.
@@ -307,6 +332,7 @@ changing what is stored: turn the modifier off and everything is back.
 | `FoliageLayer.CanopyTint`, `CanopyColor` | How strongly the ground is colored where the layer's objects are too far away to draw (0: off), and the color (linear). |
 | `FoliageLayer.SimplifyFarPlants` | **Simplify Far Plants**: cheaper versions of a grass layer's prefabs a few meters away (default true). |
 | `FoliageLayer.ShadowLodOffset` | **Far Shadow LOD**: how many levels cheaper the far cascades cast (default 1), or `FoliageLayer.ShadowCard` for always the last level. |
+| `FoliageLayer.VisibleInReflections` | **Visible in Reflections**: whether ray-traced reflections show the layer's objects near the camera (default true). |
 | `TerrainData.GetDensity(layer, x, z)`, `SetDensity(layer, x, z, value)` | A grass layer's density (0 to 1) at a point, in the terrain's own space. |
 | `TerrainData.FillDensityFromPaint(layer, paintLayer, threshold)` | Grass everywhere from a [terrain layer](terrain.md#terrain-layers), by its `Id` (the **Follow** button). |
 | `TerrainData.AddInstance(layer, prefab, x, z, scale, yaw)` | Places one object. |
