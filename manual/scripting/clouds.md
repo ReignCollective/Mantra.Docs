@@ -25,7 +25,7 @@ every frame.
 | --- | --- | --- | --- |
 | Cover | `CloudCover` | `0` | How much of the sky they cover: 0 none, 0.3 fair weather, 0.6 mostly cloudy, 1 a closed sky. |
 | Thickness | `CloudThickness` | `0.3` | 0 is low and white, 1 is towering with dark undersides. A storm is a Cover of 1 with a Thickness near 1. |
-| High Clouds | `HighClouds` | `0` | How much of the sky has thin, wispy [clouds of ice](#high-clouds) far above the others: 0 none, 0.4 some streaks, 1 most of the sky. |
+| High Clouds | `HighClouds` | `0` | How much of the sky has thin, wispy [clouds of ice](#high-clouds) far above the others: 0 none, 0.4 a few large patches with clear sky between, 1 most of the sky. |
 | Height | `CloudHeight` | `1400` | How high their undersides are, in meters above the world's zero height, 300 to 8,000. |
 | Drift X, Drift Z | `CloudDrift` | `(8, 0)` | How fast they move along the world's X and Z while playing, in meters per second. |
 | Offset X, Offset Z | `CloudOffset` | `(0, 0)` | How far they have moved, in meters. Another number is another part of the sky. |
@@ -39,6 +39,9 @@ Clouds are made to be seen from below. A camera near them or above them sees the
 ## High clouds
 
 On many days the only clouds are thin white streaks very high up. **High Clouds** draws those, with or without **Cover**.
+They come in large patches with clear sky between. The higher the setting, the larger the patches, until they meet. Raise it
+slowly and the first ones grow from nothing. As they drift, a patch may take a while to come by at a low setting.
+
 They move with the same Drift, Offset and Age as the others, and light up in color at sunset. The sun shines through them, so
 they throw no shadows and `CloudsLetThrough` doesn't count them.
 
