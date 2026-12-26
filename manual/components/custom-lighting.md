@@ -146,6 +146,8 @@ vec3 Light(LightInput light, LightSurface s)
 | `ToonSpecular(light, s, size, softness)` | A flat, sharp-edged highlight, 0 to 1: bigger on rougher surfaces, none above roughness 0.85. `size` 1 is about a satin surface's. |
 | `Rim(s, width, softness)` | A band along the outline as the camera sees it, 0 to 1, `width` (0 to 1) of the way in from the edge. |
 | `StandardLight(light, s)` | What Mantra's own lighting gives for the light: a smooth falloff and a highlight from roughness and metallic, in its shadow. Mix toward it to keep some realism. |
+| `ShadowAt(light, position)` | How much of the light reaches another place, 1 lit to 0 in shadow. For use in `Light`: see [The light at another place](#the-light-at-another-place). |
+| `SunShadowAt(position)` | The same for the main sun or moon, in `Surface`, `Light` and `Indirect`. |
 | `StandardIndirect(ind, s)` | What Mantra adds for the indirect light when a shader has no `Indirect`. |
 | `ScreenPixels(screenUv)` | The pixel's place on screen in pixels, as if the screen were 1080 pixels high, so screen patterns keep their size at any resolution. |
 | `Hatching(screenUv, darkness, spacing)` | Pen hatching drawn on screen: how much ink covers the pixel, 0 to 1. `darkness` 0 to 1: lines that thicken, then a second set across them past 0.5. `spacing`: pixels between lines (at 1080p). |
@@ -153,6 +155,29 @@ vec3 Light(LightInput light, LightSurface s)
 
 Give properties names of their own: a texture property called `Ramp` hides the `Ramp` helper (the samples call theirs
 `RampMap`).
+
+## The light at another place
+
+`light.shadow` is the shadow at the pixel itself. Two helpers ask about a place beside it:
+
+- **`ShadowAt(light, position)`**, in `Light`: how much of that light reaches `position`. On the side turned away from a
+  light, `light.shadow` is always 0; ask a little way toward the light instead to learn whether the light gets through
+  there. That is how an ear, hair or a leaf glows with the sun behind it: see
+  [Light from behind](#light-from-behind).
+- **`SunShadowAt(position)`**, in `Surface`, `Light` and `Indirect`: how much of the main sun or moon reaches
+  `position`. For light a surface should know about without being in it: whether there is sunlight around a face
+  whose eyes are in the shade of its brow, for one. It is 1 when no sun casts shadows.
+
+Both read the shadow maps, so they need no colliders and see everything that casts a shadow. Good to know:
+
+- They are as exact as the shadow maps are. Near the camera, one of the sun's shadow pixels covers about a centimeter,
+  farther off more, so very thin parts can come out patchy. Painting the thin places in the mesh's vertex
+  colors, and multiplying with that, keeps the glow where it belongs.
+- Contact shadows (the [camera](camera.md)'s) are left out, and an object with **Receive Shadows** off always gets 1.
+- Each call costs about as much as looking up the light's own shadow. Ask only where the answer matters, as the
+  example below does with `light.nDotL < 0.0`.
+- `Surface` also runs where nothing is lit (the depth pass and the shadow maps). `SunShadowAt` is 1 there, so use it for
+  color, not for what `o.alpha` cuts out.
 
 ## Built-in samples
 
@@ -264,6 +289,36 @@ vec3 Light(LightInput light, LightSurface s)
     float direct = max(light.nDotL, 0.0) * shadow;
     vec3 tint = mix(WrapTint, vec3(1.0), direct);   // warmer where the light only wraps
     return s.baseColor * light.color * wrapped * tint * 1.6;
+}
+```
+
+### Light from behind
+
+Ears, hair, leaves and paper glow when the light is behind them. `ShadowAt` looks from `Thickness` meters toward the light: what
+is thinner than that has its lit side there, so the light comes through; what is thicker is still in its own shadow, and stays dark.
+
+```glsl
+[Color] vec3 Color = vec3(0.8, 0.6, 0.5);
+[Color] [ToolTip("The light's color once it came through")]
+vec3 ThroughColor = vec3(1.0, 0.25, 0.1);
+
+[Range(0.002, 0.1)] [ToolTip("The thickest part the light comes through, in meters")]
+float Thickness = 0.015;
+
+void Surface(SurfaceInput i, inout SurfaceOutput o)
+{
+    o.baseColor = Color;
+}
+
+vec3 Light(LightInput light, LightSurface s)
+{
+    vec3 result = StandardLight(light, s);
+    if (light.nDotL < 0.0)
+    {
+        float through = ShadowAt(light, s.worldPosition + light.direction * Thickness);
+        result += s.baseColor * ThroughColor * light.color * -light.nDotL * through * 0.5;
+    }
+    return result;
 }
 ```
 

@@ -91,7 +91,7 @@ perspective, since size on screen depends on distance.
 A group with only one level shows a **Generate Levels** button. It turns on **Generate LODs** in the import settings
 of the models that level draws, then adds LOD1, LOD2... after it: copies of level 0 in which every mesh draws its
 cheaper version. The sizes come from the model's import settings. One undo step takes it all back, the import
-setting included. When nothing can be made (built-in meshes, skinned meshes, meshes under 500 triangles), the status
+setting included. When nothing can be made (built-in meshes, meshes under 500 triangles), the status
 bar says why.
 
 ## Meshes with levels
@@ -110,7 +110,7 @@ outline, its UV seams and its hard edges. A mesh lit flat (hard edges everywhere
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| **Generate LODs** | off | Makes cheaper versions of every mesh. Meshes with hand-made levels, meshes bent by bones and meshes under 500 triangles are left alone. |
+| **Generate LODs** | off | Makes cheaper versions of every mesh. Meshes with hand-made levels and meshes under 500 triangles are left alone. |
 | **LOD Levels** | 3 | How many cheaper versions to make, 1 to 4 (fewer when a mesh can't lose more triangles without changing shape). |
 | **LOD 0 Size (%)**, **LOD 1 Size (%)**... | 25, 10, 3, 1 | The screen size of each level, for generated and hand-made levels alike. |
 | **Cull Below (%)** | 0 | Below this share of the view's height the mesh is not drawn. 0 draws the last level however small. |
@@ -119,7 +119,18 @@ outline, its UV seams and its hard edges. A mesh lit flat (hard edges everywhere
 one level in the preview, as it looks far away.
 
 A Mesh Renderer that draws a mesh with levels shows two more settings: **LOD Bias** (as a group's Bias) and **Force
-LOD Level** (as a group's Force Level). Skinned meshes have no levels of their own: put them in a LOD Group.
+LOD Level** (as a group's Force Level). [Skinned Mesh Renderers](skinned-mesh-renderer.md)
+show them too.
+
+### Characters
+
+**Generate LODs** works for meshes bent by bones and meshes with [blend shapes](blend-shapes.md) too. Every level keeps its
+bones, weights and shapes, so a character far away moves and talks as it does up close, and only the level being drawn is
+bent. Places that bend apart, such as lips and eyelids, stay apart in every level.
+
+Hair made of cards (many small separate strips) keeps its triangles: a strip is all outline, so there is nothing to
+take away without changing its shape. For hair that costs too much far away, make a simpler one in your modeling program
+and name the two `Hair_LOD0` and `Hair_LOD1`.
 
 ## Levels inside levels
 

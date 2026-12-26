@@ -83,6 +83,7 @@ You can add your own functions, constants and `#include` files, like any GLSL: s
 | `worldTangent` | `vec4` | xyz: the mesh's tangent (0 if it has none), w: the bitangent's sign. |
 | `viewDirection` | `vec3` | From the surface toward the camera, normalized. |
 | `vertexColor` | `vec3` | The mesh's vertex colors, linear (white if it has none). |
+| `vertexAlpha` | `float` | The vertex colors' alpha, 0 to 1 (1 if the mesh has none): a fourth number to paint, next to the color's three. |
 | `time` | `float` | Seconds: the game's time while playing. In the editor it keeps running, so moving shaders move. |
 | `isFrontFace` | `bool` | True when the camera sees the side the mesh's normals point to. |
 | `cameraPosition` | `vec3` | Where the camera is, in the world. |
@@ -151,6 +152,7 @@ motion vectors, so motion blur and TAA follow the movement.
 | `objectPosition` | `vec3` | The vertex in the mesh's own space: the same wherever the object is, so patterns stick to it. |
 | `uv` | `vec2` | The mesh's texture coordinates as they are. |
 | `vertexColor` | `vec3` | The mesh's vertex colors, linear (white if it has none): good for painting where a mesh may move. |
+| `vertexAlpha` | `float` | The vertex colors' alpha, 0 to 1 (1 if the mesh has none). |
 | `time` | `float` | Seconds, the same clock as `SurfaceInput.time`. |
 | `cameraPosition` | `vec3` | Where the camera is, in the world. |
 | `viewPosition` | `vec3` | Where the vertex is seen from: the camera, or the light while drawing shadows (as `SurfaceInput.viewPosition`). |
@@ -173,7 +175,7 @@ Keep in mind:
 
 ## Properties
 
-Declare a property at the top level of the file, with an optional default after `=`. Up to 16 per shader.
+Declare a property at the top level of the file, with an optional default after `=`. Up to 32 per shader.
 
 | Type | Field in the material | Read it as |
 | --- | --- | --- |
@@ -227,6 +229,8 @@ Every shader can use these functions (they are in `Mantra/Surface.glsl`, in the 
 | `GradientNoise(p)` | Smooth gradient noise, 0 to 1, for a 2D or 3D point: softer and less blocky than `ValueNoise`. |
 | `CellNoise(p)` | Cellular noise for a 2D or 3D point: the distance to the nearest of randomly placed points (cracks, scales, cells). |
 | `DitherThreshold(screenUv)` | A threshold, 0 to 1, that changes from pixel to pixel in a fine, even pattern. Set `o.alpha` to `fade > DitherThreshold(i.screenUv) ? 1.0 : 0.0` with Alpha Mode Masked for a screen-door fade. |
+| `TemporalDither(screenUv)` | The same, but with Temporal AA the threshold is another one every frame and the anti-aliasing smooths it, so what is cut out by it looks partly see-through instead of showing the pattern: thin hair, fur, leaves, fades. Without Temporal AA it is `DitherThreshold`. For cutting out only: in a color it can flicker. |
+| `SunShadowAt(position)` | How much of the main sun reaches a place in the world: see [The light at another place](custom-lighting.md#the-light-at-another-place). |
 | `DepthBehind(i.worldPosition)` | For see-through materials: how far behind the pixel the solid surface seen through it is, in meters (0 where they meet). Divide by a distance and clamp for a soft edge in `o.alpha`. Elsewhere (solid materials, shadows, reflections, bakes) it is 1000000. |
 | `RainStopsAt(i.worldPosition)` | The height rain falls down to at a place while the scene is [wet](../scripting/wet-surfaces.md#rain-that-stops-at-roofs): the top of the highest thing there, or -1000000 where nothing is in its way. |
 | `InShadowPass()` | True while the shader draws into a shadow map, so a `VertexOffset` can place a shadow differently from the surface. |
