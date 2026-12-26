@@ -78,7 +78,8 @@ green and blue the same way as Hybrid.
 
 Ray-traced reflections do not look into the scene as the game draws it, but into a lighter copy made for tracing
 rays: every Mesh Renderer that is visible, the terrain as a coarse stand-in (about one triangle every 2 m, holes
-included), and nothing else. Water, foliage, particles, world canvases and 3D text are left out. **Ray Scene** shows
+included), the painted [trees near the camera](../components/foliage.md#trees-in-reflections), and nothing else.
+Water, grass, particles, world canvases and 3D text are left out. **Ray Scene** shows
 that copy with each surface's color and texture and no lighting, so you can check what reflections will be able to
 show:
 
@@ -89,7 +90,8 @@ show:
 
 To leave an object out of reflections (a small detail that would never be seen in one, or something that should
 not show in mirrors), turn off **Visible In Reflections** on its [Mesh Renderer](../components/mesh-renderer.md). It
-is still drawn everywhere else.
+is still drawn everywhere else. Painted trees have the same switch on their
+[foliage layer](../components/foliage.md#trees-in-reflections).
 
 The ray scene is only built while something uses it, so a project that does not use ray tracing pays nothing for
 it. A mesh is prepared for ray tracing the first time it is needed, a few at a time over the next frames, so a new
@@ -115,4 +117,4 @@ The Profiler panel shows the lines' own time on the GPU as **GPU.Wireframe**.
 
 **Reflections** costs about the same as **Lit**. **Ray Scene** builds the ray scene every frame and traces one ray
 per pixel: the Profiler shows the building as **GPU.RayScene** and the tracing as **GPU.RayTrace**, and the
-**Rays.Instances**, **Rays.Triangles** and **Rays.GeometryMemory** counters show how big the ray scene is.
+**Rays.Instances**, **Rays.Plants**, **Rays.Triangles** and **Rays.GeometryMemory** counters show how big the ray scene is.
