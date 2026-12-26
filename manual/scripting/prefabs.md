@@ -44,9 +44,12 @@ A changed value gets a blue mark at its left edge, and the bar at the top of the
 In the Hierarchy, the same blue mark just before a name shows which objects have changes. A copy's top object has it
 when anything in the copy was changed, so you can see it with the copy collapsed.
 
-The top object's own name, position, rotation, scale, Active, Static and layer are never marked or counted. The name,
-position and rotation are always each copy's own. The scale, Active, Static and layer follow the prefab for as long
-as they are the same as the prefab's, and are the copy's own once you change them.
+The top object's name, position, rotation and scale are never marked or counted, as copies are placed each in their own
+way. The name, position and rotation are always the copy's own. The scale follows the prefab until you change it on the
+copy; to make it follow again, set it back to the prefab's scale.
+
+The top object's Active, Static and layer follow the prefab too. Changed on the copy, they are marked and counted like
+any other change, and reverting one makes the copy follow the prefab again.
 
 What a copy can't do is take away part of its prefab: deleting one of the prefab's own child objects or removing one of
 its components is refused. Turn the object off instead (untick **Active**), edit the prefab itself, or unpack the copy
