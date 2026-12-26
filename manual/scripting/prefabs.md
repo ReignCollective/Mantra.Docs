@@ -41,8 +41,15 @@ Select a copy and edit it in the **Properties** panel as usual. A copy can:
 - get new components and new child objects.
 
 A changed value gets a blue mark at its left edge, and the bar at the top of the Properties panel counts the changes.
-The top object's name, position, rotation, scale, Active, Static and layer are never counted: every copy has its
-own.
+In the Hierarchy, the same blue mark just before a name shows which objects have changes. A copy's top object has it
+when anything in the copy was changed, so you can see it with the copy collapsed.
+
+The top object's name, position, rotation and scale are never marked or counted, as copies are placed each in their own
+way. The name, position and rotation are always the copy's own. The scale follows the prefab until you change it on the
+copy; to make it follow again, set it back to the prefab's scale.
+
+The top object's Active, Static and layer follow the prefab too. Changed on the copy, they are marked and counted like
+any other change, and reverting one makes the copy follow the prefab again.
 
 What a copy can't do is take away part of its prefab: deleting one of the prefab's own child objects or removing one of
 its components is refused. Turn the object off instead (untick **Active**), edit the prefab itself, or unpack the copy
@@ -62,6 +69,17 @@ be undone with Ctrl+Z, and undoing it puts the prefab file back too.
 
 On a copy, the components that come from the prefab stay in the prefab's order. Components you added to the copy can
 be moved up and down among themselves, below the prefab's own.
+
+## Changing a prefab from the Assets panel
+
+Click a prefab in the Assets panel, and the Properties panel shows its top object. Change a value there, and every copy
+in your open scenes follows right away. A copy that has its own value there keeps it, and copies in other scenes
+follow when you open those scenes. The file is saved as you go, so there is nothing to save afterwards, and Ctrl+Z
+takes a change back.
+
+This shows only the prefab's top object. To change its child objects, click **Open** at the top of the panel (see
+below). While the game plays, or while that prefab is open behind another one, its values are shown but can't be
+changed.
 
 ## Editing a prefab on its own
 
@@ -158,5 +176,6 @@ only until you press Stop: the prefab file is never changed by a running game.
 ## Prefabs in the scene file
 
 For the curious, a placed copy is saved in the `.scene` file as one entry with `"prefab"` (the prefab's ID), its own
-transform, and two lists: `"overrides"` (each changed value) and `"added"` (components it added). Child objects it
-added follow as ordinary entries. Prefab files use the same layout as scenes, with one object at the top.
+position and rotation, and two lists: `"overrides"` (each changed value) and `"added"` (components it added). The top
+object's scale, Active, Static and layer are there only where they differ from the prefab's. Child objects it added
+follow as ordinary entries. Prefab files use the same layout as scenes, with one object at the top.
