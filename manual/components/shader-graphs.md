@@ -149,7 +149,7 @@ Parameter** node. Types: Float, Int, Bool, Vector2, Vector3, Vector4, Color and 
 - A **Texture** parameter's value is a texture picked from the project. Exposed, each material can pick its own and
   starts with this one; not exposed, every material uses this one.
 
-A shader holds at most 16 properties: exposed parameters, Texture parameters and Texture Constants all count.
+A shader holds at most 32 properties: exposed parameters, Texture parameters and Texture Constants all count.
 
 **Renaming** an exposed parameter keeps what materials set: the graph remembers the names it had, and a material that
 saved a value under an old name still uses it. The next time you change that field on the material, the value moves
@@ -414,7 +414,7 @@ on an input to see its type and, for some, what it reads while nothing is linked
 | Screen UV |  | Out | Where the pixel is on screen: (0, 0) top-left, (1, 1) bottom-right. |
 | Time |  | Time, Sine, Cosine | Seconds: the game's time while playing; in the editor it keeps running. Also its sine and cosine, for things that swing. |
 | UV |  | Out | The mesh's texture coordinates, with the material's Tiling and Offset (in Vertex Offset: the mesh's own). |
-| Vertex Color |  | Out | The mesh's vertex colors, linear (white when it has none). |
+| Vertex Color |  | Out, Alpha | The mesh's vertex colors, linear (white when it has none), and their alpha (1 when it has none). |
 | View Direction |  | Out | The direction from the surface toward the camera, normalized. |
 | World Normal |  | Out | The direction the mesh's surface faces, in the world (its smooth normal). |
 | World Position |  | Out | Where the point is in the world, in meters (in Vertex Offset: before it moves). |

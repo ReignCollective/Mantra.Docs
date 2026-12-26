@@ -21,6 +21,9 @@ folder on your path.
     # After two seconds of physics (and scripts, when the project's scripts are built)
     mrender Assets/Scenes/Tower.scene --simulate 2
 
+    # Six seconds of film at 30 pictures a second, after 8 frames to settle: walk_1.png to walk_180.png
+    mrender Assets/Scenes/Walk.scene --play 30 --frames 188 --keep 180 --out walk.png
+
 A scene's project is the folder above its `Assets` folder; its materials, textures, skies, models, prefabs and terrains
 are found there. When the project's scripts have been built (by opening it in the editor), their components load
 too; otherwise they are left empty and a warning says so.
@@ -53,6 +56,7 @@ too; otherwise they are left empty and a warning says so.
 | `--move <dx,dy,dz>` | | Slide the camera this many meters each frame, still looking the same way, to see how effects that blend frames (anti-aliasing, reflections, fog) hold up in motion. |
 | `--keep <n>` | `1` | Write each of the last `n` frames (`name_1.png` to `name_n.png`) instead of only the last. With `--move`, a short sequence to compare frame by frame. |
 | `--simulate <seconds>` | `0` | Play the scene this long before the picture. |
+| `--play <fps>` | | Keep playing the scene while it is drawn, one step of 1/fps seconds a frame. With `--keep` the pictures are a film. |
 | `--project <folder>` | | The project, when the scene file is not inside one. |
 | `--verbose` | | Also print the graphics setup steps. |
 
