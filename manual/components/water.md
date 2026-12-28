@@ -523,9 +523,10 @@ for no extra drawing. Something that moves shows its shadow in the reflection on
 camera's shadow maps do not reach (behind the camera, far off) is lit by the sun without a shadow in the reflection.
 
 A planar reflection is only drawn for water that can be seen. Water inside the view but hidden behind walls (a pool
-two rooms away) shows no pixel, and after three such frames in a row its mirrored view is no longer drawn. When the
-water comes back into sight, it uses screen-space reflection for one frame, then its planar reflection again from the
-next. So a level can have planar water in one room without the rooms around it paying for it. The profiler shows the mirrored view under `GPU.PlanarReflection` (and `Render.PlanarReflection`
+two rooms away) shows no pixel, and after three such frames in a row its mirrored view is no longer drawn. Water that
+has not been seen yet counts as hidden too. When water comes into sight, it uses screen-space reflection for a frame or
+two, then its planar reflection. The first frame of a newly opened scene draws every water's planar
+reflection at once. So a level can have planar water in one room without the rooms around it paying for it. The profiler shows the mirrored view under `GPU.PlanarReflection` (and `Render.PlanarReflection`
 on the CPU), and the water's own drawing under `GPU.Water`. `Render.PlanarReflectionDrawn` counts the objects the
 mirrored views drew, and with `--profile-gpu-work` their work is counted in two parts: `PlanarReflection.Shadows` (the
 mirrored view's own shadow maps, now only those of point and spot lights) and `PlanarReflection.Scene` (the rest of it). See [Counting GPU work](../tools/gpu-work.md).

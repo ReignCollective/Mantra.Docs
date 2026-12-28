@@ -1,12 +1,13 @@
 # Graphics settings
 
 The **Graphics** page of the Settings panel holds what the game starts with: how edges are smoothed (anti-aliasing),
-vsync, a frame rate cap, how many frames may be in flight, the best reflections water may use, how soft shadows are drawn and how far foliage is drawn. They are saved with the project in `ProjectSettings/Graphics.json`. The static `Graphics`
+the size the game is drawn at (render scale), vsync, a frame rate cap, how many frames may be in flight, the best reflections water may use, how soft shadows are drawn and how far foliage is drawn. They are saved with the project in `ProjectSettings/Graphics.json`. The static `Graphics`
 class changes them while the game runs, for an options menu.
 
 | Member of `Graphics` | What it is |
 | --- | --- |
 | `AntiAliasing` | How every camera smooths jagged edges: an `AntiAliasing` value (below). Default `Msaa4x`. |
+| `RenderScale` | The size the game is drawn at, as a share of the size it shows at: `0.5` (50%) to `2` (200%). Default `1`. See [Render scale](#render-scale). |
 | `VSync` | Present on the monitor's refresh. Default `true`. |
 | `TargetFrameRate` | The most frames per second to render, or `0` for unlimited (the default). |
 | `WaterReflections` | The best reflections any [water](../components/water.md) may use: `Planar` (the default: each water's own setting), `RayTraced`, `ScreenSpace` or `ProbesAndSky`. |
@@ -70,6 +71,48 @@ frames, so they stay sharper while the camera runs past, at the price of slightl
 An MSAA level the graphics card cannot do uses the nearest one it can: the next lower level, or 4x on a card without
 2x (every card can do 4x). `Graphics.MaxMsaaSamples` is the most it can do. Every mode keeps
 exact black: a part of the image with no light stays exactly black whatever the mode.
+
+## Render scale
+
+The game is normally drawn with as many pixels as the screen has. **Settings > Graphics > Resolution > Render Scale (%)**
+changes that, from 50 to 200, and the picture is then brought to the screen's size. The number is about the picture's width
+and height, so the pixels go with its square:
+
+| Render Scale | Drawn for a 1920 x 1080 screen | Pixels |
+| --- | --- | --- |
+| 50 | 960 x 540 | a quarter |
+| 67 | 1286 x 724 | less than half |
+| 75 | 1440 x 810 | a little over half |
+| 100 | 1920 x 1080 | the default |
+| 150 | 2880 x 1620 | 2.25 times |
+| 200 | 3840 x 2160 | 4 times |
+
+**Below 100** is for speed. Most of the graphics card's work goes with the number of pixels, so when it is what holds the
+frame rate back, this is the setting that helps the most. It does nothing for a game held back by the CPU.
+
+- With **TAA**, every frame's fewer pixels fall in slightly different places, and the full-size picture is built up from many
+  frames. A still view stays nearly as sharp as at 100; motion looks a little softer. Use TAA below 100.
+- With any other anti-aliasing, each frame is simply enlarged, so everything looks softer.
+
+**Above 100** is for quality, when the graphics card has time to spare. Every pixel on the screen is the average of several
+drawn ones, so edges, leaves, grass and fine textures are smoother and steadier. It works with every anti-aliasing mode. 200
+takes about four times the graphics card's time and memory of 100, and MSAA multiplies that memory again, so try 125 or 150 first.
+
+A script sets it as a share, where `1` is 100%:
+
+<!-- fragment -->
+```csharp
+Graphics.RenderScale = 0.67f;   // faster: less than half the pixels
+Graphics.RenderScale = 1.5f;    // smoother: more than twice the pixels
+```
+
+What to know:
+
+- The game's UI is always drawn at the screen's size, so text stays sharp at every scale.
+- It applies to the Game view and the game. The Scene view and [render textures](../components/render-textures.md) keep their own size.
+- The Game view's **Stats** show **Drawn at**, the size the scene is really drawn at, whenever that differs from the resolution.
+- A change starts the blending of frames afresh, and may pause the game for a moment while images of the new size are
+  made. Change it from a menu, not every frame.
 
 ## An options menu
 

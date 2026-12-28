@@ -40,7 +40,7 @@ before it records, so each run starts from a settled heap and runs before and af
 
 `--profile-graphics` changes one of the game-wide [graphics settings](../scripting/graphics.md) for the run only, as
 `setting=value`, as many times as you need: `Reflections` (`ProbesAndSky`, `ScreenSpace`, `Hybrid`, `RayTraced`),
-`RayTracingQuality` (`Low`, `Medium`, `High`; `Quality` for short), `WaterReflections`, `AntiAliasing`,
+`RayTracingQuality` (`Low`, `Medium`, `High`; `Quality` for short), `WaterReflections`, `AntiAliasing`, `RenderScale` (0.5 to 2),
 `SoftShadows` (`Low`, `Medium`, `High`, `RayTraced`), `CloudQuality` (`Off`, `Flat`, `Volumetric`) and `FramesInFlight` (`1`, `2`). The
 project's **Settings > Graphics** page stays as it was.
 
