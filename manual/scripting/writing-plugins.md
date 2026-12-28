@@ -36,7 +36,7 @@ turn it on in **Settings > Plugins**.
   "id": "studio.weather",
   "name": "Weather",
   "version": "1.0.0",
-  "engine": "0.3",
+  "engine": "0.4",
   "description": "Rain, snow and wind.",
   "dependencies": []
 }
