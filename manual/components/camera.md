@@ -89,9 +89,9 @@ Whose light is in the camera's picture. The rows after the first show, and count
 
 In the inspector these are under the **Effects** foldout, with ambient occlusion and contact shadows in the
 **Advanced** foldout inside it; their sizes show only while they are on. None of these ever adds light: a scene that is absolutely dark stays black with every
-effect on. Anti-aliasing is not
-a camera property: it is one setting for the whole game, in **Settings > Graphics** (see
-[Graphics settings](../scripting/graphics.md)).
+effect on. Anti-aliasing and [render scale](../scripting/graphics.md#render-scale)
+(the size the game is drawn at, 50% to 200%) are not camera properties: they are settings for the whole game, in
+**Settings > Graphics** (see [Graphics settings](../scripting/graphics.md)).
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
