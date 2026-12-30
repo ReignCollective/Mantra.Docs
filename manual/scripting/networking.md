@@ -44,7 +44,8 @@ To try two players:
    `Server: Networking: server started on port 7777.` Then the editor joins: `Networking: joined 127.0.0.1:7777 as
    client 1.`
 3. A window opens for player 2 and joins as client 2. Its lines are marked `Player 2:`.
-4. Press **Stop**. The server stops and the window closes. Closing the editor does the same.
+4. Press **Stop**. The server stops and the window closes. Closing the editor does the same, and if the editor ever
+   crashes, they close by themselves within a few seconds.
 
 The players are your game as it would run from the project folder (see [Without a build](#without-a-build)), with the
 plugins the project turns on. The first time, and after an engine update, the editor may first prepare the player

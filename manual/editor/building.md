@@ -297,6 +297,7 @@ A few options help when testing a build from a terminal:
 | `--data <folder>` | Play another build's `Data` folder. If it was made for another version of the runtime, the game still starts, with a warning in the log. |
 | `--headless` | Run with no window, graphics or sound, for a server or a test player. See [Dedicated servers](../scripting/networking.md#dedicated-servers). |
 | `--quit-after <frames>` or `--quit-after <seconds>s` | Quit by itself, for automated tests (`--quit-after 600`, `--quit-after 10s`). |
+| `--quit-with-input` | Quit when its standard input closes. A program that starts the game through a pipe, such as a test tool, uses it so the game never outlives it, even after a crash. |
 | `--profile-run [frames]` | Record the game with the profiler, then quit. See below. |
 | `--capture <folder>`, `--screenshot <file>` | Save pictures of the game while it plays, or a single one. See [Frame Capture](frame-capture.md#from-the-command-line). |
 
