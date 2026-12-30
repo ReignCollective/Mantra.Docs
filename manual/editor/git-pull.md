@@ -1,9 +1,9 @@
 # Pulling changes from git
 
 When your project is in a git repository, two buttons show at the top right of the editor, after the scene's name: a
-small one that chooses a branch, and **Pull**.
+small one that chooses a branch, and one that gets new commits.
 
-- **Gray Pull:** you have everything there is. Clicking it looks again.
+- **Gray Fetch:** you have everything there is. Clicking it looks for new commits now, without changing your project.
 - **Blue Pull:** the server has something new. The number says how many commits, and the tooltip lists them. Click it to
   get them.
 
@@ -42,6 +42,6 @@ You can't pull while the game plays, or while light bakes or a build runs.
 
 The editor looks for new commits every 3 minutes, and when you come back to its window from another program. It doesn't look
 while the game plays. **Settings > Editor > Git > Check Every (min)** changes the time; with 0 it only looks when the project
-opens or its branch changes, and when you click **Pull**.
+opens or its branch changes, and when you click **Fetch**.
 
-If it can't reach the server, the tooltip of **Pull** says why.
+If it can't reach the server, the button's tooltip says why.
