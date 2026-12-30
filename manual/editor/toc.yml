@@ -1,5 +1,7 @@
 - name: Projects and bringing in files
   href: projects.md
+- name: Pulling changes from git
+  href: git-pull.md
 - name: Built-in assets
   href: built-in-assets.md
 - name: Playing your game in the editor
