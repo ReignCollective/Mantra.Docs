@@ -23,3 +23,19 @@ A few pages hold lists instead of single settings:
 
 Resetting while the game plays works like any other change on the page: what applies at once is seen at once, and the rest
 waits for the next Play.
+
+## How often the editor draws
+
+While you aren't playing, the editor draws at your monitor's refresh rate. When you switch to another program it slows down
+to 10 frames a second, so an editor left open doesn't keep the graphics card (and its fans) busy. Click back into it, or just
+move the pointer over it, and it's at full speed again. Minimized, it draws nothing.
+
+It stays at full speed without the focus while the game plays or is paused, and while it bakes light, builds a game or opens
+a scene.
+
+**Settings > Editor > Frame Rate** changes this:
+
+- **Unfocused Cap** turns the slowdown on or off. Turn it off if you watch moving water or clouds in the Scene view while
+  you work in another window.
+- **Cap (fps)** below it is how often the editor draws then (1 to 60).
+- **Frame Rate Cap** limits the editor while vsync is off, which only happens while a game plays.
