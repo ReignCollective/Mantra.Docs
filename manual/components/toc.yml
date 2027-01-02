@@ -106,6 +106,8 @@
   href: buoyancy.md
 - name: Game UI
   href: ui.md
+- name: Painting UI Images with a shader
+  href: ui-image-shaders.md
 - name: UI controls and events
   href: ui-controls.md
 - name: UI layout

@@ -63,6 +63,7 @@ Every built-in component, with all of its properties and working examples. Each 
 | [Water](water.md) | Pools, lakes of any shape, rivers with waterfalls, and oceans, with waves, reflections and currents. |
 | [Buoyancy](buoyancy.md) | Makes a Rigidbody float in water: boats, crates, driftwood. |
 | [Game UI](ui.md) | Canvas, Canvas Scaler, RectTransform, Image, Text and Canvas Group: menus and HUDs. |
+| [Painting UI Images with a shader](ui-image-shaders.md) | A material on an Image: shines, foil cards, ripples and other moving pictures in a UI. |
 | [UI controls and events](ui-controls.md) | Button, Toggle, Toggle Group, Slider, Progress Bar, On Click lists, and pointer events for your own components. |
 | [UI layout](ui-layout.md) | Horizontal, Vertical and Grid Layout, Layout Element, Content Size Fitter, Aspect Ratio Fitter and Safe Area. |
 | [UI scrolling](ui-scrolling.md) | Scroll View, Scrollbar, Rect Mask, and Virtual List for very long lists. |
