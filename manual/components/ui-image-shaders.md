@@ -52,9 +52,9 @@ properties are fields of the material, so a slow golden shine and a quick white 
 `void Image(ImageInput i, inout vec4 color)` runs for every pixel of the Image. Mantra runs it when the shader has one
 with exactly these types.
 
-`color` starts as what the Image shows by itself: its picture times its **Color**, with any [Canvas
-Group](ui.md#canvas-group) fade and the tint of a [button's state](ui-controls.md#looks-and-states-selectable) already in it.
-It is linear, with how solid the pixel is in `color.a`.
+`color` starts as what the Image shows by itself: its picture times its **Color**, with the tint of a [button's
+state](ui-controls.md#looks-and-states-selectable) already in it. It is linear, with how solid the pixel is in `color.a`.
+[Canvas Group](ui.md#canvas-group) fades come after the shader, so a painted Image fades with its menu whatever the shader does.
 
 `i` says where the pixel is:
 
@@ -69,9 +69,8 @@ It is linear, with how solid the pixel is in `color.a`.
 
 Things to know:
 
-- **Multiply `color.a`, don't set it.** A Canvas Group's fade is in it, so a shader that sets `color.a = 1.0` (or the
-  whole `color`) stays solid while the menu around it fades out. In the same way, setting `color.rgb` to a color of
-  your own hides a button's pressed and highlighted tint.
+- **On a button, change `color.rgb` rather than replace it.** The pressed and highlighted tint is in it, so a shader that
+  sets a color of its own hides them.
 - **For a place on the Image, use `i.position / i.size + 0.5`**, which runs from 0 to 1 from the bottom left. `i.uv` is for
   reading pictures: on a sprite it covers only part of the sheet, and on a Sliced Image it stretches with the slices.
 - **Keep sizes in UI units** (`i.position`) for patterns that should look the same on Images of any size.
@@ -134,8 +133,8 @@ void Image(ImageInput i, inout vec4 color)
 }
 ```
 
-This script sets **Tilt** from where the mouse is on the screen. Put it on any object and drag the card's Image and its
-Canvas into the slots.
+This script tilts one card by where the mouse is from its middle. Put it on the card's Image, and drag the Canvas into the
+slot.
 
 ```csharp
 using System.Numerics;
@@ -143,25 +142,33 @@ using Mantra.Engine;
 
 public sealed class CardTilt : Component
 {
-    public Image Card = null!;      // an Image with a foil material
-    public Canvas Canvas = null!;   // the canvas it is on
+    public Canvas Canvas = null!;   // the canvas the card is on
 
     private Material _foil = null!;
 
-    protected override void Start() => _foil = Materials.Load(Card.Material);
+    // This card's own copy of the foil material, so the other cards keep their tilt.
+    protected override void Start() => _foil = GameObject.GetComponent<Image>()!.OwnMaterial();
 
     protected override void Update()
     {
-        // -1 to 1 from one side of the screen to the other, both ways.
-        Vector2 tilt = Input.MousePosition / Canvas.ScreenSize * 2f - Vector2.One;
-        _foil.SetVector("Tilt", new Vector4(tilt, 0f, 0f));
+        // -1 to 1 from one side of the screen to the other, both ways, and 0 with the mouse over the card's middle.
+        Vector2 card = new(Transform.Position.X, Transform.Position.Y);
+        Vector2 tilt = (Input.MousePosition - card) / Canvas.ScreenSize * 2f;
+        _foil.SetVector("Tilt", new Vector4(Vector2.Clamp(tilt, -Vector2.One, Vector2.One), 0f, 0f));
     }
 }
 ```
 
-`Materials.Load` gives the material that every Image using that file shares, so all of them change together. For cards that
-each tilt their own way, give each its own material file. Stop puts the material back as its file says. See [Setting values
-from scripts](custom-shaders.md#setting-values-from-scripts) for the other types.
+There are three ways to change a material from a script, the same as for a Mesh Renderer:
+
+- **`image.OwnMaterial()`** copies the Image's material the first time it is called, and returns the same copy after that. Only
+  this Image changes.
+- **`Materials.Load("Cards/Foil.mat")`** gives the material that every Image using that file shares, so all of them change.
+  Stop puts it back as its file says.
+- **`image.SetMaterial(material)`** paints the Image with a material made in code, which several Images can share, or with one
+  from `Materials.Load`.
+
+See [Setting values from scripts](custom-shaders.md#setting-values-from-scripts) for how to set each type of property.
 
 ## What it costs
 
@@ -180,5 +187,3 @@ Built games ship the shader compiled, like every custom shader.
 
 - Only Images take a material, not Text.
 - [Shader graphs](shader-graphs.md) can't paint Images: write the `Image` function in a `.shader` file.
-- A script can't give an Image a material of its own (one made in code, or a copy for a single Image), as it can for a
-  Mesh Renderer.
