@@ -112,7 +112,8 @@ mode too.
   says where on the canvas. So the screen needs a collider, and things in front of it block the pointer, as they
   would block a real finger. Screen canvases on top still come first.
 - **Cost.** The UI is drawn into the texture only when something in it changed (or a script calls `Render()`): a
-  screen whose UI stands still costs nothing per frame. **Update**, **Every N Frames** and **Only When Seen** apply
+  screen whose UI stands still costs nothing per frame. One with an Image [painted by a shader](ui-image-shaders.md) is
+  drawn at every update. **Update**, **Every N Frames** and **Only When Seen** apply
   as for cameras.
 - **With a camera.** When a camera also draws into the texture, the canvas draws over its picture: a security feed
   with its time stamp, a viewfinder with its frame.

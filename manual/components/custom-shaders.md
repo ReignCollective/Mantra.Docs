@@ -69,6 +69,9 @@ A shader can also have a **`vec3 VertexOffset(VertexInput v)`** that moves the m
 LightSurface s)`** that Mantra runs for each light, and an optional **`vec3 Indirect(IndirectInput ind,
 LightSurface s)`** for ambient light and reflections: see [Custom lighting](custom-lighting.md).
 
+A shader can also paint the Images of a UI, with a **`void Image(ImageInput i, inout vec4 color)`** beside `Surface` or in
+place of it: see [Painting UI Images with a shader](ui-image-shaders.md).
+
 You can add your own functions, constants and `#include` files, like any GLSL: see [Shared code](#shared-code).
 
 ### SurfaceInput
@@ -385,7 +388,8 @@ the Rust Shader made as a graph.
 ## How costly is a shader?
 
 Select the shader: under its status, Properties shows its **cost per pixel**, with a `VertexOffset` its **cost
-per vertex**, and with [custom lighting](custom-lighting.md#how-costly-is-it) the cost of `Light` and `Indirect`:
+per vertex**, with [custom lighting](custom-lighting.md#how-costly-is-it) the cost of `Light` and `Indirect`, and with an
+[`Image` function](ui-image-shaders.md) its cost per pixel of an Image:
 about how many operations each function does, counting the helpers it calls, and how many texture reads. It also lists the **passes** Mantra makes from it (lit, depth, see-through, shadows and so on). The count is
 taken before the GPU's own compiler tidies the code, so use it to compare shaders, or two versions of one shader,
 not as a time. A loop's body counts once, however many times it runs. For a real measure, use the Profiler panel
