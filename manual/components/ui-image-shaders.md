@@ -97,8 +97,9 @@ A shader can have a `Surface` function, an `Image` function, or both:
 | `Image` only | The material's standard look. | The shader paints it. |
 | Both | The shader's surface. | The shader paints it. |
 
-An Image also shows as it is without a material while its shader compiles for the first time, or when the shader has an
-error from the start. The error is in the Console and in the shader's Properties.
+While its shader compiles for the first time, which takes a moment in the editor, the Image isn't drawn yet. When the shader
+has an error from the start, the Image shows as it is without a material; the error is in the Console and in the shader's
+Properties.
 
 ## Example: a foil card that follows the mouse
 
